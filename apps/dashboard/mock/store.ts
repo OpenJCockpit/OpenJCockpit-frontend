@@ -101,8 +101,65 @@ export interface QueueState {
   items: Rec[];
 }
 export const queues = new Map<string, QueueState>();
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
+/** A spread of statuses so the queue dashboard shows every row variant. Positions are derived. */
+function seedQueueItems(projectId: string): Rec[] {
+  const base = (specFile: string, status: string, extra: Rec = {}): Rec => ({
+    id: nextId('qi'),
+    projectId,
+    specFile,
+    workflowId: 'wf1',
+    workflowName: 'Spec to pull request',
+    autoMerge: false,
+    position: null,
+    status,
+    pullRequestUrls: [],
+    createdBy: 'dev',
+    createdAt: minutesAgo(120),
+    ...extra,
+  });
+  return [
+    base('specs/001-keyvault-secret-spi.md', 'MERGED', {
+      autoMerge: true,
+      workflowRunId: 'run-seed-1',
+      runStatus: 'COMPLETED',
+      pullRequestUrls: ['https://github.com/OpenJCockpit/OpenJCockpit/pull/101'],
+      startedAt: minutesAgo(110),
+      finishedAt: minutesAgo(80),
+    }),
+    base('specs/002-secret-ref-columns.md', 'FAILED', {
+      failureReason: 'MERGE_CONFLICT',
+      workflowRunId: 'run-seed-2',
+      runStatus: 'COMPLETED',
+      pullRequestUrls: ['https://github.com/OpenJCockpit/OpenJCockpit/pull/102'],
+      startedAt: minutesAgo(75),
+      finishedAt: minutesAgo(55),
+    }),
+    base('specs/003-openbao-adapter.md', 'RUNNING', {
+      workflowRunId: 'run-seed-3',
+      runStatus: 'RUNNING',
+      startedAt: minutesAgo(12),
+    }),
+    base('specs/004-secret-broker-endpoint.md', 'AWAITING_MERGE', {
+      workflowRunId: 'run-seed-4',
+      runStatus: 'COMPLETED',
+      pullRequestUrls: ['https://github.com/OpenJCockpit/OpenJCockpit/pull/104'],
+      startedAt: minutesAgo(40),
+      finishedAt: minutesAgo(25),
+    }),
+    base('specs/005-rotate-ui.md', 'QUEUED', { autoMerge: true, createdAt: minutesAgo(30) }),
+    base('specs/006-secrets-health-endpoint.md', 'QUEUED', { createdAt: minutesAgo(20) }),
+    base('specs/007-audit-events.md', 'QUEUED', { createdAt: minutesAgo(10) }),
+  ];
+}
+
 export const queueOf = (projectId: string) =>
-  perProject(queues, projectId, () => ({ state: 'ACTIVE', autoMergeAllowed: false, items: [] }));
+  perProject(queues, projectId, () => ({
+    state: 'ACTIVE',
+    autoMergeAllowed: false,
+    items: seedQueueItems(projectId),
+  }));
 
 export const gitCredentials = new Map<string, Rec>();
 export const integrationConfigs = {

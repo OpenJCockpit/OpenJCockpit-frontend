@@ -111,7 +111,7 @@ describe('WorkflowOverview', () => {
       <WorkflowOverview
         project={{
           id: 'p1',
-          name: 'Acme',
+          name: WORKFLOW.projectName,
           gitUrl: 'https://github.com/org/repo.git',
           active: 1,
           newProject: 0,
