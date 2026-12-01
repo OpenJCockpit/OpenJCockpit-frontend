@@ -11,17 +11,18 @@ import {
 import { nextName } from './patch';
 import type { ConfigFormProps } from '../types';
 import styles from './forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type Field = { name: string; value: string; parseJson?: boolean };
 type TransformConfig =
   { mode: 'fields'; fields: Field[] } | { mode: 'code'; code: string; outputSchema?: unknown };
 
-const MODES = [
-  { value: 'fields', label: 'Fields' },
-  { value: 'code', label: 'Code' },
-];
-
 function TransformFormImpl({ config, issues, onChange }: ConfigFormProps<TransformConfig>) {
+  const { t } = useTranslation('workflowDesigner');
+  const modes = [
+    { value: 'fields', label: t('inputForm.fields') },
+    { value: 'code', label: t('transformForm.code') },
+  ];
   const changeMode = (mode: string) => {
     if (mode === 'code') onChange({ mode: 'code', code: '' });
     else onChange({ mode: 'fields', fields: [] });
@@ -30,19 +31,19 @@ function TransformFormImpl({ config, issues, onChange }: ConfigFormProps<Transfo
   return (
     <>
       <SelectField
-        label="Mode"
+        label={t('hiddenForms.mode')}
         path="mode"
         issues={issues}
         value={config.mode}
-        options={MODES}
+        options={modes}
         onChange={changeMode}
       />
       {config.mode === 'fields' ? (
         <ListField<Field>
-          label="Fields"
+          label={t('inputForm.fields')}
           path="fields"
           issues={issues}
-          itemLabel="Field"
+          itemLabel={t('inputForm.field')}
           items={config.fields}
           onChange={(fields) => onChange({ fields })}
           createItem={(items) => ({
@@ -55,21 +56,21 @@ function TransformFormImpl({ config, issues, onChange }: ConfigFormProps<Transfo
           renderItem={(f, i, update) => (
             <>
               <TextField
-                label="Name"
+                label={t('forms.name')}
                 path={`fields[${i}].name`}
                 issues={issues}
                 value={f.name}
                 onChange={(name) => update({ ...f, name })}
               />
               <TemplatedInput
-                label="Value"
+                label={t('forms.value')}
                 path={`fields[${i}].value`}
                 issues={issues}
                 value={f.value}
                 onChange={(value) => update({ ...f, value })}
               />
               <CheckboxField
-                label="Parse as JSON"
+                label={t('hiddenForms.parseAsJson')}
                 checked={f.parseJson === true}
                 onChange={(checked) => update({ ...f, parseJson: checked ? true : undefined })}
               />
@@ -79,7 +80,7 @@ function TransformFormImpl({ config, issues, onChange }: ConfigFormProps<Transfo
       ) : (
         <>
           <TextAreaField
-            label="Code"
+            label={t('hiddenForms.code')}
             path="code"
             issues={issues}
             className={styles.mono}
@@ -87,14 +88,12 @@ function TransformFormImpl({ config, issues, onChange }: ConfigFormProps<Transfo
             value={config.code}
             onChange={(code) => onChange({ code })}
           />
-          <p className={styles.hint}>
-            Raw code, not templated — upstream data is bound however the consuming runtime does it.
-          </p>
+          <p className={styles.hint}>{t('transformForm.codeHint')}</p>
           <JsonField
-            label="Output schema"
+            label={t('hiddenForms.outputSchema')}
             path="outputSchema"
             issues={issues}
-            hint="Optional JSON Schema documenting the return shape, for readers only."
+            hint={t('hiddenForms.transformSchemaHint')}
             value={config.outputSchema}
             onChange={(outputSchema) => onChange({ outputSchema })}
           />

@@ -7,6 +7,7 @@ import FloatingCard from '../shared/FloatingCard';
 import { useAddNodeAtCenter } from '../canvas/useAddNodeAtCenter';
 import { focusNodeElement } from '../shared/useFocusNode';
 import styles from './Palette.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export default function Palette({
   registry = defaultRegistry,
@@ -16,6 +17,7 @@ export default function Palette({
   /** Node types offered; `null` offers every registered type. */
   allowedTypes?: ReadonlySet<string> | null;
 }) {
+  const { t } = useTranslation('workflowDesigner');
   const [query, setQuery] = useState('');
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -29,16 +31,16 @@ export default function Palette({
   const addNodeAtCenter = useAddNodeAtCenter();
 
   return (
-    <FloatingCard className={styles.palette} label="Node palette" side="left">
+    <FloatingCard className={styles.palette} label={t('palette.title')} side="left">
       <input
         type="search"
         className={styles.search}
-        placeholder="Search nodes…"
-        aria-label="Search nodes"
+        placeholder={t('palette.searchPlaceholder')}
+        aria-label={t('palette.search')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      {groups.length === 0 && <p className={styles.empty}>No matching nodes</p>}
+      {groups.length === 0 && <p className={styles.empty}>{t('palette.empty')}</p>}
       {groups.map((group) => (
         <section key={group.category}>
           <h2>{group.label}</h2>

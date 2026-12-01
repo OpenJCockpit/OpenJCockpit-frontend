@@ -3,6 +3,7 @@ import { defineForm } from './defineForm';
 import { KeyValueField, NumberField, SelectField, TemplatedInput } from './fields';
 import type { ConfigFormProps } from '../types';
 import styles from './forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type RetrievalConfig = {
   source: string;
@@ -15,28 +16,29 @@ type RetrievalConfig = {
 const SOURCES = builtInRetrievalSources.map((s) => ({ value: s.id, label: s.label }));
 
 function RetrievalFormImpl({ config, issues, onChange }: ConfigFormProps<RetrievalConfig>) {
+  const { t } = useTranslation('workflowDesigner');
   const source = getRetrievalSource(config.source);
   return (
     <>
       <SelectField
-        label="Source"
+        label={t('hiddenForms.source')}
         path="source"
         issues={issues}
         value={config.source}
         options={SOURCES}
-        placeholder="Choose a source…"
+        placeholder={t('retrievalForm.choose')}
         onChange={(source) => onChange({ source })}
       />
       {source?.description && <p className={styles.hint}>{source.description}</p>}
       <TemplatedInput
-        label="Query"
+        label={t('hiddenForms.query')}
         path="query"
         issues={issues}
         value={config.query}
         onChange={(query) => onChange({ query })}
       />
       <NumberField
-        label="Top K"
+        label={t('hiddenForms.topK')}
         path="topK"
         issues={issues}
         integer
@@ -45,7 +47,7 @@ function RetrievalFormImpl({ config, issues, onChange }: ConfigFormProps<Retriev
         onChange={(topK) => onChange({ topK })}
       />
       <NumberField
-        label="Min score"
+        label={t('hiddenForms.minScore')}
         path="minScore"
         issues={issues}
         min={0}
@@ -55,7 +57,7 @@ function RetrievalFormImpl({ config, issues, onChange }: ConfigFormProps<Retriev
         onChange={(minScore) => onChange({ minScore })}
       />
       <KeyValueField
-        label="Filters"
+        label={t('hiddenForms.filters')}
         path="filters"
         issues={issues}
         value={config.filters ?? {}}

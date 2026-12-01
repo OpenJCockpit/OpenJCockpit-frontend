@@ -7,6 +7,7 @@ import { buildSearchDocs, searchNodes, type SearchDoc } from './nodeSearch';
 import { focusNodeElement, useFocusNode } from '../shared/useFocusNode';
 import { useUiStore } from '../uiStore';
 import styles from './NodeSearchDialog.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 const LIST_ID = 'node-search-list';
 
@@ -31,6 +32,7 @@ function highlight(text: string, ranges: Array<[number, number]>) {
 }
 
 function SearchBody() {
+  const { t } = useTranslation('workflowDesigner');
   const setOpen = useUiStore((s) => s.setSearchOpen);
   const nodes = useWorkflowStore(selectNodes, sameGraphNodes);
   const issues = useWorkflowStore(selectIssues);
@@ -78,7 +80,7 @@ function SearchBody() {
 
   return (
     <Dialog
-      title="Search nodes"
+      title={t('search.title')}
       onClose={() => setOpen(false)}
       className={`${dialogTopClass} ${styles.search}`}
       initialFocus='[role="combobox"]'
@@ -87,12 +89,12 @@ function SearchBody() {
         className={styles.input}
         type="text"
         role="combobox"
-        aria-label="Find node"
+        aria-label={t('search.find')}
         aria-expanded="true"
         aria-controls={LIST_ID}
         aria-autocomplete="list"
         aria-activedescendant={hits.length > 0 ? `node-search-${current}` : undefined}
-        placeholder="Search by id, label, type or text. Try is:error"
+        placeholder={t('search.placeholder')}
         autoComplete="off"
         spellCheck={false}
         value={query}
@@ -104,10 +106,16 @@ function SearchBody() {
       />
       {hits.length === 0 ? (
         <p className={styles.empty} role="status">
-          No nodes match
+          {t('search.empty')}
         </p>
       ) : (
-        <ul id={LIST_ID} ref={listRef} role="listbox" aria-label="Nodes" className={styles.list}>
+        <ul
+          id={LIST_ID}
+          ref={listRef}
+          role="listbox"
+          aria-label={t('search.nodes')}
+          className={styles.list}
+        >
           {hits.map((hit, i) => {
             const doc = byId.get(hit.id) as SearchDoc;
             const entry = registry.get(doc.type);
@@ -141,7 +149,9 @@ function SearchBody() {
                     className={styles.dot}
                     data-level={doc.level}
                     role="img"
-                    aria-label={doc.level === 'error' ? 'Has errors' : 'Has warnings'}
+                    aria-label={t(
+                      doc.level === 'error' ? 'search.hasErrors' : 'search.hasWarnings',
+                    )}
                   />
                 )}
               </li>

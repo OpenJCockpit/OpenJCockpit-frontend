@@ -18,30 +18,35 @@ import { GRID_SIZE, snapPosition } from '../canvas/grid';
 import { useAutoLayout } from '../shared/useAutoLayout';
 import { focusNodeElement } from '../shared/useFocusNode';
 import { useUiStore } from '../uiStore';
+import { countLabel, nodeTypeLabel, tr } from '../../labels';
 
 const DUPLICATE_OFFSET = { x: GRID_SIZE * 2, y: GRID_SIZE * 2 };
 const PASTE_STAGGER = 32;
 
-const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+const plural = (n: number, noun: 'node' | 'edge') =>
+  countLabel(noun, n, `${n} ${noun}${n === 1 ? '' : 's'}`);
 
 /** What a freshly added node reads as in "Added …": its type's label, or "note"/"group" for an annotation. */
 function typeLabelOf(workflowStore: WorkflowStoreApi, id: string): string {
   const n = workflowStore.getState().nodes.find((node) => node.id === id);
-  if (!n) return 'node';
-  if (isAnnotationNode(n)) return n.data.annotation.kind === 'group' ? 'group' : 'note';
-  return registry.get(n.type ?? '')?.def.label ?? n.type ?? 'node';
+  if (!n) return tr('words.node', 'node');
+  if (isAnnotationNode(n)) {
+    return n.data.annotation.kind === 'group'
+      ? tr('words.group', 'group')
+      : tr('words.note', 'note');
+  }
+  const entry = registry.get(n.type ?? '');
+  return entry ? nodeTypeLabel(entry.def.type, entry.def.label) : (n.type ?? 'node');
 }
 
 /** Announces nodes just added: the single node's type when there's one, a count otherwise. */
 function announceAdded(workflowStore: WorkflowStoreApi, ids: string[]) {
   if (ids.length === 0) return;
-  useUiStore
-    .getState()
-    .showNotice(
-      ids.length === 1
-        ? `Added ${typeLabelOf(workflowStore, ids[0]!)}`
-        : `Added ${plural(ids.length, 'node')}`,
-    );
+  useUiStore.getState().showNotice(
+    tr('notices.added', 'Added {{what}}', {
+      what: ids.length === 1 ? typeLabelOf(workflowStore, ids[0]!) : plural(ids.length, 'node'),
+    }),
+  );
 }
 
 /** Duplicates the selection, leaving DOM focus on the first new node. Exposed for the inspector button. */
@@ -144,7 +149,11 @@ export function useEditorActions(): EditorActions {
           nodeIds.length > 0 && plural(nodeIds.length, 'node'),
           edgeIds.length > 0 && plural(edgeIds.length, 'edge'),
         ].filter((p): p is string => !!p);
-        if (parts.length > 0) useUiStore.getState().showNotice(`Deleted ${parts.join(', ')}`);
+        if (parts.length > 0) {
+          useUiStore
+            .getState()
+            .showNotice(tr('notices.deleted', 'Deleted {{what}}', { what: parts.join(', ') }));
+        }
       },
       selectAll: () => workflowStore.getState().selectAllNodes(),
       fitView: () => void fitView({ padding: 0.2, duration: 200 }),
@@ -154,7 +163,9 @@ export function useEditorActions(): EditorActions {
       autoLayout: () => {
         if (!workflowStore.getState().nodes.some(isWorkflowNode)) return;
         void runAutoLayout().then((ok) => {
-          if (ok) useUiStore.getState().showNotice('Auto-layout applied');
+          if (ok) {
+            useUiStore.getState().showNotice(tr('notices.layoutApplied', 'Auto-layout applied'));
+          }
         });
       },
       addNote: (at) => {

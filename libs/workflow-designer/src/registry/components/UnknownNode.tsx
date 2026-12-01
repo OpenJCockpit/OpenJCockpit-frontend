@@ -5,8 +5,10 @@ import { Handle, Position, useEdges, useInternalNode, type NodeProps } from '@xy
 import type { WorkflowFlowNode } from '@openjcockpit/workflow-designer-core';
 import { NodeBadge } from './NodeBadge';
 import styles from './BaseNode.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 function UnknownNodeImpl({ id, type: renderedType, data }: NodeProps<WorkflowFlowNode>) {
+  const { t } = useTranslation('workflowDesigner');
   // React Flow passes 'default' as the type when it falls back, so read the stored one.
   const type = useInternalNode(id)?.type ?? renderedType;
   const edges = useEdges();
@@ -34,9 +36,9 @@ function UnknownNodeImpl({ id, type: renderedType, data }: NodeProps<WorkflowFlo
       ))}
       <NodeBadge nodeId={id} />
       <div>⚠ {type}</div>
-      <div className={styles.unknownNote}>Unknown node type</div>
+      <div className={styles.unknownNote}>{t('unknown.note')}</div>
       <details className={styles.config}>
-        <summary>config</summary>
+        <summary>{t('unknown.config')}</summary>
         <pre>{JSON.stringify(data.config, null, 2)}</pre>
       </details>
       {sources.map((h, i) => (

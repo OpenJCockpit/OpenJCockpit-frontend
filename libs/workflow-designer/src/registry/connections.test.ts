@@ -138,7 +138,11 @@ describe('explainConnection', () => {
       '"Draft escalation" has no input port "out".',
     ],
   ])('refuses with %s', (reason, connection, message) => {
-    expect(explainConnection(connection, nodes, edges)).toEqual({ ok: false, reason, message });
+    expect(explainConnection(connection, nodes, edges)).toMatchObject({
+      ok: false,
+      reason,
+      message,
+    });
   });
 
   it('accepts a new edge', () => {
@@ -192,7 +196,7 @@ describe('type-mismatch', () => {
   const c = { source: 'llm1', target: 'dummy1', sourceHandle: 'out', targetHandle: 'in' };
 
   it('refuses a connection when both ports declare a type and they differ', () => {
-    expect(explainConnection(c, nodes, [])).toEqual({
+    expect(explainConnection(c, nodes, [])).toMatchObject({
       ok: false,
       reason: 'type-mismatch',
       message: '"llm1" outputs string, but "dummy1" expects number.',
@@ -231,7 +235,13 @@ describe('connectionCandidates', () => {
     expect(byId.has('jev1')).toBe(false); // never itself
     expect(byId.has('input1')).toBe(false); // input has no in port to receive it
     expect(byId.get('llm1')?.ports).toEqual([
-      { id: 'in', label: 'in', ok: false, message: 'These two ports are already connected.' },
+      {
+        id: 'in',
+        label: 'in',
+        ok: false,
+        message: 'These two ports are already connected.',
+        reason: 'duplicate',
+      },
     ]);
     expect(byId.get('out_high')?.ports).toEqual([{ id: 'in', label: 'in', ok: true }]);
     expect(byId.get('out_low')?.ports).toEqual([{ id: 'in', label: 'in', ok: true }]);
@@ -259,6 +269,7 @@ describe('connectionCandidates', () => {
           label: 'urgency: High',
           ok: false,
           message: 'These two ports are already connected.',
+          reason: 'duplicate',
         },
         { id: 'urgency.low', label: 'urgency: Low', ok: true },
       ]),

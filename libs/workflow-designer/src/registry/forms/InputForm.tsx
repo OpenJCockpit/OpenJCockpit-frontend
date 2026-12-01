@@ -2,6 +2,7 @@ import { defineForm } from './defineForm';
 import { CheckboxField, ListField, SelectField, TextField } from './fields';
 import { nextName, setKey } from './patch';
 import type { ConfigFormProps } from '../types';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type FieldType = 'string' | 'number' | 'boolean' | 'json';
 type InputConfig = { fields: { name: string; type: FieldType; required?: boolean }[] };
@@ -11,12 +12,13 @@ const TYPES: { value: FieldType; label: string }[] = (
 ).map((t) => ({ value: t, label: t }));
 
 function InputFormImpl({ config, issues, onChange }: ConfigFormProps<InputConfig>) {
+  const { t } = useTranslation('workflowDesigner');
   return (
     <ListField
-      label="Fields"
+      label={t('inputForm.fields')}
       path="fields"
       issues={issues}
-      itemLabel="Field"
+      itemLabel={t('inputForm.field')}
       items={config.fields}
       onChange={(fields) => onChange({ fields })}
       createItem={(items) => ({
@@ -29,20 +31,20 @@ function InputFormImpl({ config, issues, onChange }: ConfigFormProps<InputConfig
       renderItem={(f, i, update) => (
         <>
           <TextField
-            label="Name"
+            label={t('forms.name')}
             path={`fields[${i}].name`}
             issues={issues}
             value={f.name}
             onChange={(name) => update({ ...f, name })}
           />
           <SelectField
-            label="Type"
+            label={t('forms.type')}
             options={TYPES}
             value={f.type}
             onChange={(type) => update({ ...f, type: type as FieldType })}
           />
           <CheckboxField
-            label="Required"
+            label={t('inputForm.required')}
             checked={f.required === true}
             onChange={(r) => update(setKey(f, 'required', r ? true : undefined))}
           />

@@ -2,6 +2,7 @@ import { builtInProviders, getProvider } from '../providers';
 import { defineForm } from './defineForm';
 import { JsonField, NumberField, SelectField, TemplatedInput, TextField } from './fields';
 import type { ConfigFormProps } from '../types';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type LlmConfig = {
   provider: string;
@@ -16,11 +17,12 @@ type LlmConfig = {
 const PROVIDERS = builtInProviders.map((p) => ({ value: p.id, label: p.label }));
 
 function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
+  const { t } = useTranslation('workflowDesigner');
   const provider = getProvider(config.provider);
   return (
     <>
       <SelectField
-        label="Provider"
+        label={t('hiddenForms.provider')}
         path="provider"
         issues={issues}
         value={config.provider}
@@ -31,7 +33,7 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
       />
       {provider ? (
         <SelectField
-          label="Model"
+          label={t('hiddenForms.model')}
           path="model"
           issues={issues}
           value={config.model}
@@ -40,7 +42,7 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
         />
       ) : (
         <TextField
-          label="Model"
+          label={t('hiddenForms.model')}
           path="model"
           issues={issues}
           value={config.model}
@@ -49,7 +51,7 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
       )}
       <TemplatedInput
         multiline
-        label="System prompt"
+        label={t('hiddenForms.systemPrompt')}
         path="systemPrompt"
         issues={issues}
         value={config.systemPrompt ?? ''}
@@ -57,14 +59,14 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
       />
       <TemplatedInput
         multiline
-        label="Prompt"
+        label={t('forms.prompt')}
         path="prompt"
         issues={issues}
         value={config.prompt}
         onChange={(prompt) => onChange({ prompt })}
       />
       <NumberField
-        label="Temperature"
+        label={t('hiddenForms.temperature')}
         path="temperature"
         issues={issues}
         min={0}
@@ -74,7 +76,7 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
         onChange={(temperature) => onChange({ temperature })}
       />
       <NumberField
-        label="Max tokens"
+        label={t('hiddenForms.maxTokens')}
         path="maxTokens"
         issues={issues}
         integer
@@ -83,10 +85,10 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
         onChange={(maxTokens) => onChange({ maxTokens })}
       />
       <JsonField
-        label="Output schema"
+        label={t('hiddenForms.outputSchema')}
         path="outputSchema"
         issues={issues}
-        hint="A JSON Schema. When set, downstream nodes may reference any field of the result."
+        hint={t('hiddenForms.llmSchemaHint')}
         value={config.outputSchema}
         onChange={(outputSchema) => onChange({ outputSchema })}
       />

@@ -1,3 +1,4 @@
+import { annotationLabel, categoryLabel, nodeTypeLabel, variantLabel } from '../../labels';
 import type { AnnotationType, EditorNodeType, NodeCategory } from '../../registry';
 
 export interface PaletteEntry {
@@ -60,7 +61,7 @@ export function toEntries(
     .map((a) => ({
       key: `${a.kind}:default`,
       type: a.kind,
-      label: a.label,
+      label: annotationLabel(a.kind, a.label),
       icon: a.icon,
       category: 'annotations',
     }));
@@ -75,7 +76,7 @@ function toNodeEntries(types: EditorNodeType[]): PaletteEntry[] {
         {
           key: `${t.def.type}:default`,
           type: t.def.type,
-          label: t.def.label,
+          label: nodeTypeLabel(t.def.type, t.def.label),
           icon: t.icon,
           category: t.category,
         },
@@ -85,7 +86,7 @@ function toNodeEntries(types: EditorNodeType[]): PaletteEntry[] {
       key: `${t.def.type}:${v.id}`,
       type: t.def.type,
       variant: v.id,
-      label: v.label,
+      label: variantLabel(t.def.type, v.id, v.label),
       icon: v.icon ?? t.icon,
       category: t.category,
       config: v.config,
@@ -96,7 +97,7 @@ function toNodeEntries(types: EditorNodeType[]): PaletteEntry[] {
 export function groupByCategory(entries: PaletteEntry[]): PaletteGroup[] {
   return CATEGORY_ORDER.map((category) => ({
     category,
-    label: CATEGORY_LABELS[category],
+    label: categoryLabel(category, CATEGORY_LABELS[category]),
     items: entries.filter((e) => e.category === category),
   })).filter((g) => g.items.length > 0);
 }

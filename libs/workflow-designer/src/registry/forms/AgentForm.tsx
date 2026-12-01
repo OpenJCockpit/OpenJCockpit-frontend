@@ -3,6 +3,7 @@ import { defineForm } from './defineForm';
 import { CheckboxField, NumberField, SelectField, TemplatedInput } from './fields';
 import type { ConfigFormProps } from '../types';
 import styles from './forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type AgentConfig = {
   agentRef: string;
@@ -12,51 +13,52 @@ type AgentConfig = {
 };
 
 function AgentFormImpl({ config, issues, onChange }: ConfigFormProps<AgentConfig>) {
+  const { t } = useTranslation('workflowDesigner');
   const { agents, skills } = useHostCatalog();
   const knownSkills = new Set(skills.map((s) => s.id));
   const skillChoices = [
     ...skills.map((s) => ({ id: s.id, label: s.label })),
     ...config.tools
       .filter((id) => !knownSkills.has(id))
-      .map((id) => ({ id, label: `${id} (unknown)` })),
+      .map((id) => ({ id, label: t('forms.unknownRef', { id }) })),
   ];
   const toggle = (id: string, on: boolean) =>
-    onChange({ tools: on ? [...config.tools, id] : config.tools.filter((t) => t !== id) });
+    onChange({ tools: on ? [...config.tools, id] : config.tools.filter((tool) => tool !== id) });
 
   return (
     <>
       <SelectField
-        label="Agent"
+        label={t('agentForm.agent')}
         path="agentRef"
         issues={issues}
         value={config.agentRef}
-        placeholder="Choose an agent…"
+        placeholder={t('agentForm.choose')}
         options={agents.map((a) => ({ value: a.ref, label: a.label }))}
         onChange={(agentRef) => onChange({ agentRef })}
       />
       <TemplatedInput
         multiline
-        label="Prompt"
+        label={t('forms.prompt')}
         path="prompt"
         issues={issues}
         value={config.prompt}
         onChange={(prompt) => onChange({ prompt })}
       />
-      <div role="group" aria-label="Skills" className={styles.listField}>
-        <div className={styles.listTitle}>Skills</div>
-        {skillChoices.map((t) => (
+      <div role="group" aria-label={t('agentForm.skills')} className={styles.listField}>
+        <div className={styles.listTitle}>{t('agentForm.skills')}</div>
+        {skillChoices.map((skill) => (
           <CheckboxField
-            key={t.id}
-            label={t.label}
+            key={skill.id}
+            label={skill.label}
             path="tools"
             issues={[]}
-            checked={config.tools.includes(t.id)}
-            onChange={(on) => toggle(t.id, on)}
+            checked={config.tools.includes(skill.id)}
+            onChange={(on) => toggle(skill.id, on)}
           />
         ))}
       </div>
       <NumberField
-        label="Max steps"
+        label={t('agentForm.maxSteps')}
         path="maxSteps"
         issues={issues}
         integer

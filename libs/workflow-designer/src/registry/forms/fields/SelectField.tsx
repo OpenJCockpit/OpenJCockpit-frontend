@@ -1,4 +1,5 @@
 import { FieldShell, type FieldProps } from './FieldShell';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export interface SelectFieldProps extends FieldProps {
   value: string;
@@ -16,6 +17,7 @@ export function SelectField({
   required,
   ...shell
 }: SelectFieldProps) {
+  const { t } = useTranslation('workflowDesigner');
   const known = options.some((o) => o.value === value);
   return (
     <FieldShell {...shell} required={required}>
@@ -28,7 +30,9 @@ export function SelectField({
           onChange={(e) => onChange(e.target.value)}
         >
           {!known && value === '' && <option value="">{placeholder ?? ''}</option>}
-          {!known && value !== '' && <option value={value}>{`${value} (unknown)`}</option>}
+          {!known && value !== '' && (
+            <option value={value}>{t('forms.unknownRef', { id: value })}</option>
+          )}
           {options.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}

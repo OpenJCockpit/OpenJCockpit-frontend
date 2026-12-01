@@ -8,6 +8,7 @@ import {
 import { type VariableUse, useWorkflowStoreApi } from '../../store';
 import { coerceDefault } from '../../store/variables';
 import styles from './Variables.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 const TYPES: VariableType[] = ['string', 'number', 'boolean', 'json'];
 
@@ -36,6 +37,7 @@ export default function VariableRow({
   autoFocusName,
   onGoToNode,
 }: Props) {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const { name, type } = variable;
   const [nameDraft, setNameDraft] = useState(name);
@@ -71,10 +73,10 @@ export default function VariableRow({
     if (result.ok) return setError(undefined);
     setError(
       result.reason === 'invalid-name'
-        ? 'Use lowercase letters, digits and underscores, starting with a letter.'
+        ? t('variables.errors.invalidName')
         : result.reason === 'duplicate-name'
-          ? 'Another variable already uses this name.'
-          : 'Variable not found.',
+          ? t('variables.errors.duplicateName')
+          : t('variables.errors.notFound'),
     );
   };
 
@@ -89,12 +91,12 @@ export default function VariableRow({
     if (type === 'number') {
       const n = Number(defaultDraft);
       if (Number.isFinite(n)) setDefault(n);
-      else setNote('Not a number.');
+      else setNote(t('variables.notNumber'));
     } else if (type === 'json') {
       try {
         setDefault(JSON.parse(defaultDraft));
       } catch {
-        setNote('Invalid JSON.');
+        setNote(t('variables.invalidJson'));
       }
     } else {
       setDefault(defaultDraft);
@@ -104,7 +106,7 @@ export default function VariableRow({
   const changeType = (next: VariableType) => {
     setNote(
       variable.default !== undefined && coerceDefault(variable.default, next) === undefined
-        ? 'Default cleared.'
+        ? t('variables.defaultCleared')
         : undefined,
     );
     workflowStore.getState().updateVariable(name, { type: next });
@@ -121,7 +123,7 @@ export default function VariableRow({
       <div className={styles.fields}>
         <input
           ref={nameRef}
-          aria-label="Variable name"
+          aria-label={t('variables.name')}
           aria-invalid={error !== undefined || duplicate}
           aria-describedby={error ? errorId : undefined}
           value={nameDraft}
@@ -134,26 +136,26 @@ export default function VariableRow({
           pattern={SLUG_PATTERN.source}
         />
         <select
-          aria-label="Type"
+          aria-label={t('variables.type')}
           value={type}
           onChange={(e) => changeType(e.target.value as VariableType)}
         >
-          {TYPES.map((t) => (
-            <option key={t}>{t}</option>
+          {TYPES.map((typeName) => (
+            <option key={typeName}>{typeName}</option>
           ))}
         </select>
         {type === 'boolean' ? (
           <span className={styles.bool}>
             <input
               type="checkbox"
-              aria-label="Default"
+              aria-label={t('variables.default')}
               checked={variable.default === true}
               onChange={(e) => setDefault(e.target.checked)}
             />
             {variable.default !== undefined && (
               <button
                 type="button"
-                aria-label="Clear default"
+                aria-label={t('variables.clearDefault')}
                 onClick={() => setDefault(undefined)}
               >
                 ×
@@ -162,7 +164,7 @@ export default function VariableRow({
           </span>
         ) : type === 'json' ? (
           <textarea
-            aria-label="Default"
+            aria-label={t('variables.default')}
             rows={2}
             value={defaultDraft}
             onChange={(e) => setDefaultDraft(e.target.value)}
@@ -171,9 +173,9 @@ export default function VariableRow({
           />
         ) : (
           <input
-            aria-label="Default"
+            aria-label={t('variables.default')}
             type={type === 'number' ? 'number' : 'text'}
-            placeholder="no default"
+            placeholder={t('variables.noDefault')}
             value={defaultDraft}
             onChange={(e) => setDefaultDraft(e.target.value)}
             onBlur={commitText}
@@ -182,8 +184,8 @@ export default function VariableRow({
             }}
           />
         )}
-        <button type="button" aria-label={`Delete ${name}`} onClick={remove}>
-          Delete
+        <button type="button" aria-label={t('variables.deleteNamed', { name })} onClick={remove}>
+          {t('variables.delete')}
         </button>
       </div>
       {error && (
@@ -193,7 +195,7 @@ export default function VariableRow({
       )}
       {duplicate && !error && (
         <p className={styles.error} role="alert">
-          More than one variable is named &quot;{name}&quot;.
+          {t('variables.duplicate', { name })}
         </p>
       )}
       {note && (
@@ -203,22 +205,21 @@ export default function VariableRow({
       )}
       {confirmDelete && (
         <p className={styles.error} role="alert">
-          Used by {uses.length} {uses.length === 1 ? 'field' : 'fields'}. References will show as
-          errors.{' '}
+          {t('variables.deleteWarning', { count: uses.length })}{' '}
           <button type="button" onClick={() => workflowStore.getState().removeVariable(name)}>
-            Delete anyway
+            {t('variables.deleteAnyway')}
           </button>{' '}
           <button type="button" onClick={() => setConfirmDelete(false)}>
-            Cancel
+            {t('variables.cancel')}
           </button>
         </p>
       )}
       <div className={styles.uses}>
         {uses.length === 0 ? (
-          <span>Not used</span>
+          <span>{t('variables.notUsed')}</span>
         ) : (
           <button type="button" aria-expanded={showUses} onClick={() => setShowUses(!showUses)}>
-            Used by {uses.length} {uses.length === 1 ? 'field' : 'fields'}
+            {t('variables.usedBy', { count: uses.length })}
           </button>
         )}
         {showUses && (

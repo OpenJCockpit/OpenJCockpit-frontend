@@ -13,9 +13,11 @@ import styles from './NoteNode.module.scss';
 import { MIN_NOTE_SIZE, type AnnotationFlowNode } from '@openjcockpit/workflow-designer-core';
 import { NodeActionsContext } from '../issues';
 import { useEnterToEdit } from './useEnterToEdit';
+import { useTranslation } from '@openjcockpit/i18n';
 
 /** A sticky note. No handles, so it can never be connected. Double-click (or Enter, from the node itself) edits the text in place. */
 function NoteNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
+  const { t } = useTranslation('workflowDesigner');
   const actions = useContext(NodeActionsContext);
   const annotation = data.annotation;
   const text = annotation.kind === 'note' ? annotation.text : '';
@@ -61,14 +63,14 @@ function NoteNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
         <textarea
           ref={area}
           className={`${styles.editor} nodrag nowheel nopan`}
-          aria-label="Note text"
+          aria-label={t('note.text')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={onKeyDown}
         />
       ) : (
-        <div className={styles.text}>{text === '' ? 'Double-click to write a note' : text}</div>
+        <div className={styles.text}>{text === '' ? t('note.placeholder') : text}</div>
       )}
     </div>
   );

@@ -88,6 +88,7 @@ export const jevType = defineNodeType<JevConfig>({
         issues.push({
           code: 'jev-question-id',
           message: `Question id "${q.id}" must be a slug.`,
+          params: { id: q.id },
           path: `questions[${i}].id`,
         });
       }
@@ -98,6 +99,7 @@ export const jevType = defineNodeType<JevConfig>({
         issues.push({
           code: 'jev-options',
           message: `Choice question "${q.id}" needs at least 2 options.`,
+          params: { id: q.id },
           path: at,
         });
       }
@@ -105,6 +107,7 @@ export const jevType = defineNodeType<JevConfig>({
         issues.push({
           code: 'jev-option-duplicate',
           message: `Duplicate option id "${id}" in "${q.id}".`,
+          params: { id, question: q.id },
           path: at,
         });
       }
@@ -113,6 +116,7 @@ export const jevType = defineNodeType<JevConfig>({
       issues.push({
         code: 'jev-question-duplicate',
         message: `Duplicate question id "${id}".`,
+        params: { id },
         path: 'questions',
       });
     }

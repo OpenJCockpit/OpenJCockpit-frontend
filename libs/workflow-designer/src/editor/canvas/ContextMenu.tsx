@@ -23,23 +23,26 @@ import {
 import { memoryClipboard } from './clipboard';
 import { snapPosition } from './grid';
 import { groupByCategory, toEntries, V1_PALETTE_TYPES } from '../palette/paletteGroups';
-import { formatKeys, SHORTCUTS } from '../shared/shortcuts';
+import { formatKeys, SHORTCUTS, type ShortcutId } from '../shared/shortcuts';
 import { useEditorActions } from '../hooks/useEditorActions';
 import { focusNodeElement } from '../shared/useFocusNode';
 import { useUiStore, type ContextMenuState } from '../uiStore';
 import styles from './ContextMenu.module.scss';
 import formStyles from '../../registry/forms/forms.module.scss';
 import { cssVars } from '@openjcockpit/ui';
+import { useTranslation, type TFunction } from '@openjcockpit/i18n';
+import { connectionMessage } from '../../messages';
 
-const ID_RULE = 'Use lowercase letters, digits and underscores, starting with a letter.';
-const RENAME_ERRORS: Record<Exclude<RenameResult, { ok: true }>['reason'], string> = {
-  'invalid-id': ID_RULE,
-  'duplicate-id': 'Another node already uses this id.',
-  'not-found': 'The node no longer exists.',
-};
+const RENAME_ERROR_KEYS = {
+  'invalid-id': 'contextMenu.errors.invalidId',
+  'duplicate-id': 'contextMenu.errors.duplicateId',
+  'not-found': 'contextMenu.errors.notFound',
+} as const satisfies Record<Exclude<RenameResult, { ok: true }>['reason'], string>;
 
-const keysOf = (description: string) => {
-  const keys = SHORTCUTS.find((s) => s.description === description)?.keys;
+const SUBMENU_ARROW = '▸';
+
+const keysOf = (id: ShortcutId) => {
+  const keys = SHORTCUTS.find((s) => s.id === id)?.keys;
   return keys ? formatKeys(keys) : undefined;
 };
 
@@ -55,6 +58,7 @@ interface Item {
 
 /** A leaf (or, with more than one candidate port, a node item with its own port submenu) for one candidate node in a "Connect…" / "Connect to…" menu. */
 function connectNodeItem(
+  t: TFunction<'workflowDesigner'>,
   candidate: ConnectCandidateNode,
   onPick: (portId: string) => void,
   run: (fn: () => void) => () => void,
@@ -63,7 +67,7 @@ function connectNodeItem(
     const port = candidate.ports[0]!;
     return {
       label: candidate.label,
-      title: port.message,
+      title: port.message === undefined ? undefined : connectionMessage(t, port),
       disabled: !port.ok,
       onSelect: port.ok ? run(() => onPick(port.id)) : undefined,
     };
@@ -75,7 +79,7 @@ function connectNodeItem(
         heading: candidate.label,
         items: candidate.ports.map((port) => ({
           label: port.label,
-          title: port.message,
+          title: port.message === undefined ? undefined : connectionMessage(t, port),
           disabled: !port.ok,
           onSelect: port.ok ? run(() => onPick(port.id)) : undefined,
         })),
@@ -90,6 +94,7 @@ function connectNodeItem(
  * to connect to, so the caller can leave the entry off the menu entirely.
  */
 function buildConnectItem(
+  t: TFunction<'workflowDesigner'>,
   label: string,
   fromNodeId: string,
   fromDirection: 'out' | 'in',
@@ -128,7 +133,7 @@ function buildConnectItem(
   };
   const itemsFor = (fromPortId: string, candidates: ConnectCandidateNode[]) =>
     candidates.map((c) =>
-      connectNodeItem(c, (otherPortId) => connect(fromPortId, c.nodeId, otherPortId), run),
+      connectNodeItem(t, c, (otherPortId) => connect(fromPortId, c.nodeId, otherPortId), run),
     );
 
   if (groups.length === 1) {
@@ -153,6 +158,7 @@ export default function ContextMenu() {
 }
 
 function OpenMenu({ menu }: { menu: ContextMenuState }) {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const close = useUiStore((s) => s.closeContextMenu);
   const actions = useEditorActions();
@@ -231,31 +237,42 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
   );
 
   const items: Item[] = useMemo(() => {
-    const noun = many ? ` ${selectedCount} nodes` : '';
     if (kind === 'node') {
       return [
         {
-          label: `Duplicate${noun}`,
-          keys: keysOf('Duplicate selection'),
+          label: many
+            ? t('contextMenu.duplicateMany', { count: selectedCount })
+            : t('contextMenu.duplicate'),
+          keys: keysOf('duplicate'),
           onSelect: run(actions.duplicate),
         },
         {
-          label: `Copy${noun}`,
-          keys: keysOf('Copy selection'),
+          label: many ? t('contextMenu.copyMany', { count: selectedCount }) : t('contextMenu.copy'),
+          keys: keysOf('copy'),
           onSelect: run(() => actions.copy()),
         },
-        { label: `Cut${noun}`, keys: keysOf('Cut selection'), onSelect: run(() => actions.cut()) },
+        {
+          label: many ? t('contextMenu.cutMany', { count: selectedCount }) : t('contextMenu.cut'),
+          keys: keysOf('cut'),
+          onSelect: run(() => actions.cut()),
+        },
         ...(groupable >= 2
           ? [
               {
-                label: 'Group selection',
-                keys: keysOf('Group selection'),
+                label: t('contextMenu.group'),
+                keys: keysOf('group'),
                 onSelect: run(actions.groupSelection),
               },
             ]
           : []),
         ...(groupSelected
-          ? [{ label: 'Ungroup', keys: keysOf('Ungroup'), onSelect: run(actions.ungroupSelection) }]
+          ? [
+              {
+                label: t('contextMenu.ungroup'),
+                keys: keysOf('ungroup'),
+                onSelect: run(actions.ungroupSelection),
+              },
+            ]
           : []),
         ...(many || !nodeId
           ? []
@@ -269,7 +286,8 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
               const connect =
                 outPorts.length > 0
                   ? buildConnectItem(
-                      'Connect…',
+                      t,
+                      t('contextMenu.connect'),
                       nodeId,
                       'out',
                       outPorts,
@@ -283,7 +301,8 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
               const connectTo =
                 inPorts.length > 0
                   ? buildConnectItem(
-                      'Connect to…',
+                      t,
+                      t('contextMenu.connectTo'),
                       nodeId,
                       'in',
                       inPorts,
@@ -299,33 +318,35 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
         ...(many || !nodeId
           ? []
           : [
-              { label: 'Rename id…', onSelect: () => setEditing('id') },
+              { label: t('contextMenu.renameId'), onSelect: () => setEditing('id') },
               {
-                label: 'Copy id',
+                label: t('contextMenu.copyId'),
                 onSelect: run(() => {
                   const ui = useUiStore.getState();
                   const clipboard: Clipboard | undefined = navigator.clipboard;
-                  if (!clipboard) return ui.showNotice('Could not copy');
+                  if (!clipboard) return ui.showNotice(t('contextMenu.copyFailed'));
                   void clipboard.writeText(nodeId).then(
-                    () => ui.showNotice('Copied'),
-                    () => ui.showNotice('Could not copy'),
+                    () => ui.showNotice(t('contextMenu.copied')),
+                    () => ui.showNotice(t('contextMenu.copyFailed')),
                   );
                 }),
               },
             ]),
         {
-          label: `Delete${noun}`,
-          keys: keysOf('Delete selection'),
+          label: many
+            ? t('contextMenu.deleteMany', { count: selectedCount })
+            : t('contextMenu.delete'),
+          keys: keysOf('delete'),
           onSelect: run(actions.deleteSelection),
         },
       ];
     }
     if (kind === 'edge') {
       return [
-        { label: 'Edit label…', onSelect: () => setEditing('label') },
+        { label: t('contextMenu.editLabel'), onSelect: () => setEditing('label') },
         {
-          label: 'Delete',
-          keys: keysOf('Delete selection'),
+          label: t('contextMenu.deleteEdge'),
+          keys: keysOf('delete'),
           onSelect: run(actions.deleteSelection),
         },
       ];
@@ -333,7 +354,7 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
     const at = () => screenToFlowPosition({ x: menu.x, y: menu.y });
     return [
       {
-        label: 'Add node here',
+        label: t('contextMenu.addNode'),
         submenu: groupByCategory(toEntries(registry.list(), [], V1_PALETTE_TYPES)).map((g) => ({
           heading: g.label,
           items: g.items.map((entry) => ({
@@ -343,22 +364,30 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
               const id = workflowStore.getState().addNode(entry.type, position, entry.config);
               if (id) {
                 focusNodeElement(id);
-                useUiStore.getState().showNotice(`Added ${entry.label}`);
+                useUiStore.getState().showNotice(t('contextMenu.added', { label: entry.label }));
               }
             }),
           })),
         })),
       },
-      { label: 'Add note here', onSelect: run(() => actions.addNote(at())) },
+      { label: t('contextMenu.addNote'), onSelect: run(() => actions.addNote(at())) },
       {
-        label: 'Paste',
-        keys: keysOf('Paste'),
+        label: t('contextMenu.paste'),
+        keys: keysOf('paste'),
         disabled: memoryClipboard.get() === undefined,
         onSelect: run(() => actions.paste(at())),
       },
-      { label: 'Auto layout', keys: keysOf('Auto layout'), onSelect: run(actions.autoLayout) },
-      { label: 'Fit view', keys: keysOf('Fit view'), onSelect: run(actions.fitView) },
-      { label: 'Select all', keys: keysOf('Select all nodes'), onSelect: run(actions.selectAll) },
+      {
+        label: t('contextMenu.autoLayout'),
+        keys: keysOf('layout'),
+        onSelect: run(actions.autoLayout),
+      },
+      { label: t('contextMenu.fitView'), keys: keysOf('fit'), onSelect: run(actions.fitView) },
+      {
+        label: t('contextMenu.selectAll'),
+        keys: keysOf('selectAll'),
+        onSelect: run(actions.selectAll),
+      },
     ];
   }, [
     workflowStore,
@@ -375,6 +404,7 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
     screenToFlowPosition,
     menu.x,
     menu.y,
+    t,
   ]);
 
   const position = cssVars({ '--wfd-menu-x': pos.left, '--wfd-menu-y': pos.top });
@@ -396,13 +426,7 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
       {...position}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <MenuList
-        items={items}
-        label={
-          kind === 'node' ? 'Node actions' : kind === 'edge' ? 'Edge actions' : 'Canvas actions'
-        }
-        onEscape={close}
-      />
+      <MenuList items={items} label={t(`contextMenu.actions.${kind}`)} onEscape={close} />
     </div>
   );
 }
@@ -488,7 +512,11 @@ function MenuList({
             }}
           >
             <span>{item.label}</span>
-            {item.submenu ? <span aria-hidden="true">▸</span> : item.keys && <kbd>{item.keys}</kbd>}
+            {item.submenu ? (
+              <span aria-hidden="true">{SUBMENU_ARROW}</span>
+            ) : (
+              item.keys && <kbd>{item.keys}</kbd>
+            )}
           </button>
           {item.submenu && sub?.index === i && (
             <SubMenu
@@ -551,6 +579,7 @@ function EditPopover({
   target: string;
   onDone(): void;
 }) {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const initial = useWorkflowStore((s) =>
     mode === 'id'
@@ -570,7 +599,7 @@ function EditPopover({
     }
     const result = state.renameNode(target, text);
     if (result.ok) return onDone();
-    setError(RENAME_ERRORS[result.reason]);
+    setError(t(RENAME_ERROR_KEYS[result.reason]));
   };
 
   return (
@@ -589,7 +618,7 @@ function EditPopover({
       }}
     >
       <label>
-        {mode === 'id' ? 'Node id' : 'Edge label'}
+        {t(mode === 'id' ? 'contextMenu.nodeId' : 'contextMenu.edgeLabel')}
         <input
           value={text}
           spellCheck={false}

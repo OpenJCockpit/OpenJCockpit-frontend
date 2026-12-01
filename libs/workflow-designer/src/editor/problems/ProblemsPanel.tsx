@@ -13,6 +13,8 @@ import { useUiStore } from '../uiStore';
 import { useFocusIssue } from './useFocusIssue';
 import { cssVars } from '@openjcockpit/ui';
 import styles from './ProblemsPanel.module.scss';
+import { issueMessage } from '../../messages';
+import { useTranslation } from '@openjcockpit/i18n';
 
 const LIST_ID = 'problems-list';
 const MIN_HEIGHT = 80;
@@ -22,9 +24,11 @@ const KEY_STEP = 16;
 const clampHeight = (h: number) =>
   Math.round(Math.min(Math.max(h, MIN_HEIGHT), window.innerHeight * 0.7));
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const LEVELS = ['error', 'warning'] as const;
+const LEVEL_ICON = { error: '✕', warning: '!' } as const;
 
 export default function ProblemsPanel() {
+  const { t } = useTranslation('workflowDesigner');
   const open = useUiStore((s) => s.problemsOpen);
   const setOpen = useUiStore((s) => s.setProblemsOpen);
   const counts = useWorkflowStore(selectIssueCounts, shallow);
@@ -61,9 +65,12 @@ export default function ProblemsPanel() {
     (i) =>
       show[i.level] &&
       (needle === '' ||
-        [i.message, i.path, i.code, issueTarget(i, nodes, edges).label].some((text) =>
-          text?.toLowerCase().includes(needle),
-        )),
+        [
+          issueMessage(t, i),
+          i.path,
+          i.code,
+          issueTarget(i, nodes, edges, t('problems.workflow')).label,
+        ].some((text) => text?.toLowerCase().includes(needle))),
   );
 
   const isSelected = (issue: (typeof issues)[number]) => {
@@ -95,13 +102,13 @@ export default function ProblemsPanel() {
   };
 
   return (
-    <section className={styles.problems} aria-label="Problems">
+    <section className={styles.problems} aria-label={t('problems.title')}>
       {open && (
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a focusable separator is the ARIA window-splitter pattern; arrow keys resize it
         <div
           role="separator"
           aria-orientation="horizontal"
-          aria-label="Resize problems panel"
+          aria-label={t('problems.resize')}
           aria-valuenow={height}
           aria-valuemin={MIN_HEIGHT}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable so the splitter is keyboard-resizable
@@ -122,14 +129,14 @@ export default function ProblemsPanel() {
           aria-controls={LIST_ID}
           onClick={() => setOpen(!open)}
         >
-          Problems
+          {t('problems.title')}
           {!open && (counts.errors > 0 || counts.warnings > 0) && (
             <>
               <span className={styles.hidden}>
                 ,{' '}
                 {[
-                  counts.errors > 0 && plural(counts.errors, 'error'),
-                  counts.warnings > 0 && plural(counts.warnings, 'warning'),
+                  counts.errors > 0 && t('problems.errorCount', { count: counts.errors }),
+                  counts.warnings > 0 && t('problems.warningCount', { count: counts.warnings }),
                 ]
                   .filter(Boolean)
                   .join(', ')}
@@ -149,7 +156,7 @@ export default function ProblemsPanel() {
         </button>
         {open && (
           <div role="status" className={styles.counts}>
-            {(['error', 'warning'] as const).map((level) => (
+            {LEVELS.map((level) => (
               <button
                 key={level}
                 type="button"
@@ -157,14 +164,16 @@ export default function ProblemsPanel() {
                 aria-pressed={show[level]}
                 onClick={() => setShow({ ...show, [level]: !show[level] })}
               >
-                {level === 'error' ? `Errors ${counts.errors}` : `Warnings ${counts.warnings}`}
+                {t(level === 'error' ? 'problems.chipErrors' : 'problems.chipWarnings', {
+                  count: level === 'error' ? counts.errors : counts.warnings,
+                })}
               </button>
             ))}
             <input
               type="search"
               className={styles.search}
-              aria-label="Filter problems"
-              placeholder="Filter…"
+              aria-label={t('problems.filter')}
+              placeholder={t('problems.filterPlaceholder')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -187,14 +196,14 @@ export default function ProblemsPanel() {
         onKeyDown={onListKey}
       >
         {issues.length === 0 ? (
-          <p role="status">No problems.</p>
+          <p role="status">{t('problems.none')}</p>
         ) : visible.length === 0 ? (
-          <p>No problems match the filter.</p>
+          <p>{t('problems.noMatch')}</p>
         ) : (
           <ul>
             {visible.map((issue, index) => {
               const interactive = focusTargetOf(issue, edges) !== undefined;
-              const target = issueTarget(issue, nodes, edges);
+              const target = issueTarget(issue, nodes, edges, t('problems.workflow'));
               return (
                 <li
                   key={`${issue.code}:${issue.nodeId ?? ''}:${issue.edgeId ?? ''}:${issue.path ?? ''}:${index}`}
@@ -208,15 +217,12 @@ export default function ProblemsPanel() {
                     aria-disabled={interactive ? undefined : true}
                     onClick={interactive ? () => focusIssue(issue) : undefined}
                   >
-                    <span
-                      className={styles.icon}
-                      aria-label={issue.level === 'error' ? 'Error' : 'Warning'}
-                    >
-                      {issue.level === 'error' ? '✕' : '!'}
+                    <span className={styles.icon} aria-label={t(`level.${issue.level}`)}>
+                      {LEVEL_ICON[issue.level]}
                     </span>
                     <span className={styles.text}>
                       <span className={styles.target}>{target.label}</span>
-                      <span>{issue.message}</span>
+                      <span>{issueMessage(t, issue)}</span>
                       {issue.path && <code>{issue.path}</code>}
                     </span>
                   </button>

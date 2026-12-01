@@ -1,4 +1,9 @@
 import '@testing-library/jest-dom/vitest';
+import { createI18n } from '@openjcockpit/i18n';
+import { workflowDesignerResources } from './i18n';
+
+// createI18n registers the instance with react-i18next, so components translate without a provider.
+createI18n({ resources: workflowDesignerResources });
 
 // Files with `// @vitest-environment node` (the schema layer) have no DOM to stub.
 if (typeof window !== 'undefined') {

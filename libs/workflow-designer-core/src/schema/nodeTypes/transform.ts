@@ -40,6 +40,7 @@ export const transformType = defineNodeType({
           issues.push({
             code: 'transform-field-id',
             message: `Field name "${f.name}" must be a slug.`,
+            params: { name: f.name },
             path: `fields[${i}].name`,
           });
         }
@@ -48,6 +49,7 @@ export const transformType = defineNodeType({
         issues.push({
           code: 'transform-field-duplicate',
           message: `Duplicate field name "${name}".`,
+          params: { name },
           path: 'fields',
         });
       }

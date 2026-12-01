@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import styles from './FloatingCard.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 interface Props {
   className: string;
@@ -10,6 +11,7 @@ interface Props {
 
 /** A card floating over the canvas whose body can be collapsed to just its header. */
 export default function FloatingCard({ className, label, side, children }: Props) {
+  const { t } = useTranslation('workflowDesigner');
   const [collapsed, setCollapsed] = useState(false);
 
   return (
@@ -27,7 +29,9 @@ export default function FloatingCard({ className, label, side, children }: Props
           type="button"
           className={styles.toggle}
           aria-expanded={!collapsed}
-          aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${label.toLowerCase()}`}
+          aria-label={t(collapsed ? 'floatingCard.expand' : 'floatingCard.collapse', {
+            label: label.toLowerCase(),
+          })}
           onClick={() => setCollapsed((c) => !c)}
         >
           <svg

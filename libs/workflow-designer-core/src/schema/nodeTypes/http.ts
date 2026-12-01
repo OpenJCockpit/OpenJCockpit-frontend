@@ -51,6 +51,7 @@ export const httpType = defineNodeType({
       issues.push({
         code: 'http-body-ignored',
         message: `body is ignored for ${config.method} requests.`,
+        params: { method: config.method },
         path: 'body',
         level: 'warning',
       });
@@ -59,6 +60,7 @@ export const httpType = defineNodeType({
       issues.push({
         code: 'http-auth-ref-empty',
         message: 'tokenRef must not be empty.',
+        params: { field: 'tokenRef' },
         path: 'auth.tokenRef',
       });
     }
@@ -67,6 +69,7 @@ export const httpType = defineNodeType({
         issues.push({
           code: 'http-auth-ref-empty',
           message: 'usernameRef must not be empty.',
+          params: { field: 'usernameRef' },
           path: 'auth.usernameRef',
         });
       }
@@ -74,6 +77,7 @@ export const httpType = defineNodeType({
         issues.push({
           code: 'http-auth-ref-empty',
           message: 'passwordRef must not be empty.',
+          params: { field: 'passwordRef' },
           path: 'auth.passwordRef',
         });
       }
@@ -93,6 +97,7 @@ export const httpType = defineNodeType({
         issues.push({
           code: 'http-header-literal-secret',
           message: `Header "${key}" holds a literal value, not a reference. This may be a hard-coded credential.`,
+          params: { key },
           path: `headers.${key}`,
           level: 'warning',
         });

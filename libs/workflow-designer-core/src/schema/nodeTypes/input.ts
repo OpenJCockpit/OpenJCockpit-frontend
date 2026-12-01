@@ -26,13 +26,20 @@ export const inputType = defineNodeType({
     config.fields.forEach((f, i) => {
       if (!SLUG_PATTERN.test(f.name)) {
         issues.push({
+          code: 'input-field-id',
           message: `Field name "${f.name}" must be a slug.`,
+          params: { name: f.name },
           path: `fields[${i}].name`,
         });
       }
     });
     for (const name of findDuplicates(config.fields.map((f) => f.name))) {
-      issues.push({ message: `Duplicate field name "${name}".`, path: 'fields' });
+      issues.push({
+        code: 'input-field-duplicate',
+        message: `Duplicate field name "${name}".`,
+        params: { name },
+        path: 'fields',
+      });
     }
     return issues;
   },

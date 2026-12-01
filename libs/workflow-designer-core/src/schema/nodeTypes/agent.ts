@@ -54,6 +54,7 @@ export const agentType = defineNodeType({
       issues.push({
         code: 'agent-tool-duplicate',
         message: `Duplicate tool "${id}".`,
+        params: { id },
         path: 'tools',
       });
     }

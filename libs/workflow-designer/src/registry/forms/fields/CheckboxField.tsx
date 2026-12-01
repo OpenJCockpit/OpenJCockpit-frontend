@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { fieldMessages } from './fieldMessages';
 import { Messages, type FieldProps } from './FieldShell';
 import styles from '../forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export interface CheckboxFieldProps extends FieldProps {
   checked: boolean;
@@ -18,10 +19,11 @@ export function CheckboxField({
   onChange,
   disabled,
 }: CheckboxFieldProps) {
+  const { t } = useTranslation('workflowDesigner');
   const uid = useId();
   const errorId = `${uid}-error`;
   const hintId = `${uid}-hint`;
-  const messages = fieldMessages(issues, path);
+  const messages = fieldMessages(t, issues, path);
   const describedBy = [hint ? hintId : '', messages.length > 0 ? errorId : '']
     .filter(Boolean)
     .join(' ');

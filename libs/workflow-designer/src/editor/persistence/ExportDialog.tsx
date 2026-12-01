@@ -1,5 +1,6 @@
 import type { ExportOutcome } from '../../persistence';
 import Dialog, { DialogActions } from '../shared/Dialog';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type Blocked = Exclude<ExportOutcome, { ok: true }>;
 
@@ -11,13 +12,14 @@ interface Props {
 }
 
 export default function ExportDialog({ outcome, onShowProblems, onExportAnyway, onClose }: Props) {
+  const { t } = useTranslation('workflowDesigner');
   if (outcome.reason === 'unrepresentable') {
     return (
-      <Dialog title="Can't export" onClose={onClose}>
+      <Dialog title={t('exportDialog.cannotTitle')} onClose={onClose}>
         <p>{outcome.message}</p>
         <DialogActions>
           <button type="button" onClick={onClose}>
-            Close
+            {t('dialog.close')}
           </button>
         </DialogActions>
       </Dialog>
@@ -25,20 +27,17 @@ export default function ExportDialog({ outcome, onShowProblems, onExportAnyway, 
   }
   const n = outcome.errorCount;
   return (
-    <Dialog title="Export with errors?" onClose={onClose}>
-      <p>
-        {n} {n === 1 ? 'error' : 'errors'}. A workflow with errors is likely to be rejected by the
-        system that runs it.
-      </p>
+    <Dialog title={t('exportDialog.errorsTitle')} onClose={onClose}>
+      <p>{t('exportDialog.errorsBody', { count: n })}</p>
       <DialogActions>
         <button type="button" onClick={onShowProblems}>
-          Show problems
+          {t('exportDialog.showProblems')}
         </button>
         <button type="button" onClick={onExportAnyway}>
-          Export anyway
+          {t('exportDialog.exportAnyway')}
         </button>
         <button type="button" onClick={onClose}>
-          Cancel
+          {t('dialog.cancel')}
         </button>
       </DialogActions>
     </Dialog>

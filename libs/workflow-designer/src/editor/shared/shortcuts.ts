@@ -1,26 +1,43 @@
+export type ShortcutId =
+  | 'undo'
+  | 'redo'
+  | 'search'
+  | 'selectAll'
+  | 'clear'
+  | 'duplicate'
+  | 'copy'
+  | 'cut'
+  | 'group'
+  | 'ungroup'
+  | 'paste'
+  | 'delete'
+  | 'fit'
+  | 'layout'
+  | 'help';
+
 export interface ShortcutDef {
   /** `Mod` is Cmd on macOS and Ctrl elsewhere. */
   keys: string;
-  description: string;
+  id: ShortcutId;
 }
 
 /** The single source for the cheat sheet. `useShortcuts` implements these. */
 export const SHORTCUTS: ShortcutDef[] = [
-  { keys: 'Mod+Z', description: 'Undo' },
-  { keys: 'Mod+Shift+Z', description: 'Redo' },
-  { keys: 'Mod+K', description: 'Search nodes' },
-  { keys: 'Mod+A', description: 'Select all nodes' },
-  { keys: 'Esc', description: 'Clear selection' },
-  { keys: 'Mod+D', description: 'Duplicate selection' },
-  { keys: 'Mod+C', description: 'Copy selection' },
-  { keys: 'Mod+X', description: 'Cut selection' },
-  { keys: 'Mod+G', description: 'Group selection' },
-  { keys: 'Mod+Shift+G', description: 'Ungroup' },
-  { keys: 'Mod+V', description: 'Paste' },
-  { keys: 'Backspace / Delete', description: 'Delete selection' },
-  { keys: 'F', description: 'Fit view' },
-  { keys: 'Shift+L', description: 'Auto layout' },
-  { keys: '?', description: 'Show this list' },
+  { keys: 'Mod+Z', id: 'undo' },
+  { keys: 'Mod+Shift+Z', id: 'redo' },
+  { keys: 'Mod+K', id: 'search' },
+  { keys: 'Mod+A', id: 'selectAll' },
+  { keys: 'Esc', id: 'clear' },
+  { keys: 'Mod+D', id: 'duplicate' },
+  { keys: 'Mod+C', id: 'copy' },
+  { keys: 'Mod+X', id: 'cut' },
+  { keys: 'Mod+G', id: 'group' },
+  { keys: 'Mod+Shift+G', id: 'ungroup' },
+  { keys: 'Mod+V', id: 'paste' },
+  { keys: 'Backspace / Delete', id: 'delete' },
+  { keys: 'F', id: 'fit' },
+  { keys: 'Shift+L', id: 'layout' },
+  { keys: '?', id: 'help' },
 ];
 
 let macOverride: boolean | undefined;

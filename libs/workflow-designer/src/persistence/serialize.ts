@@ -6,7 +6,8 @@ import {
 
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
-export type ParseJsonError = ParseError | { kind: 'json' | 'too-large'; message: string };
+export type ParseJsonError =
+  ParseError | { kind: 'json' | 'too-large'; message: string; detail?: string };
 export type ParseJsonResult =
   { ok: true; workflow: Workflow } | { ok: false; error: ParseJsonError };
 
@@ -25,7 +26,11 @@ export function parseWorkflowJson(text: string): ParseJsonResult {
   } catch (err) {
     return {
       ok: false,
-      error: { kind: 'json', message: `Not valid JSON: ${(err as Error).message}` },
+      error: {
+        kind: 'json',
+        message: `Not valid JSON: ${(err as Error).message}`,
+        detail: (err as Error).message,
+      },
     };
   }
   return parseWorkflow(json);
