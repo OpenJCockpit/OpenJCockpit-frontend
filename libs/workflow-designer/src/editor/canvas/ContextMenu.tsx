@@ -41,10 +41,7 @@ const RENAME_ERROR_KEYS = {
 
 const SUBMENU_ARROW = '▸';
 
-const keysOf = (id: ShortcutId) => {
-  const keys = SHORTCUTS.find((s) => s.id === id)?.keys;
-  return keys ? formatKeys(keys) : undefined;
-};
+const keysOf = (id: ShortcutId) => formatKeys(SHORTCUTS.find((s) => s.id === id)!.keys);
 
 interface Item {
   label: string;
@@ -187,8 +184,7 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
 
   // Keep the menu on screen.
   useLayoutEffect(() => {
-    const rect = rootRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    const rect = rootRef.current!.getBoundingClientRect();
     setPos({
       left: Math.max(4, Math.min(menu.x, window.innerWidth - rect.width - 4)),
       top: Math.max(4, Math.min(menu.y, window.innerHeight - rect.height - 4)),
@@ -447,9 +443,9 @@ function MenuList({
   const [sub, setSub] = useState<{ index: number; focus: boolean }>();
 
   const enabled = () => [
-    ...(ref.current?.querySelectorAll<HTMLElement>(
+    ...ref.current!.querySelectorAll<HTMLElement>(
       ':scope > li > [role="menuitem"]:not([aria-disabled="true"])',
-    ) ?? []),
+    ),
   ];
   const move = (to: 'next' | 'prev' | 'first' | 'last') => {
     const list = enabled();

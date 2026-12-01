@@ -224,4 +224,35 @@ describe('ExportMenu', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
+
+  it('ignores other keys and closes on a mousedown outside the menu, not inside it', async () => {
+    const user = userEvent.setup();
+    renderWithStore(<Harness />);
+    await openMenu(user);
+    await user.keyboard('a');
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole('menu'));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('reports a clipboard failure that is not an Error', async () => {
+    const user = userEvent.setup();
+    renderWithStore(<Harness />);
+    harness.copyText.mockRejectedValue('nope');
+    await openMenu(user);
+    await user.click(screen.getByRole('button', { name: 'Copy Workflow (.json)' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't copy: nope");
+  });
+
+  it('copies through the clipboard API when no copy function is injected', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderWithStore(<ExportMenu warningCount={0} download={harness.download} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy JSON Schema (.json)' }));
+    expect(await screen.findByText('Copied JSON Schema')).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('"$schema"'));
+  });
 });

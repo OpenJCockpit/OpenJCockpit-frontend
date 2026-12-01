@@ -1,7 +1,8 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, createEvent, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import Toolbar from './Toolbar';
+import { useUiStore } from '../uiStore';
 import {
   fixtureDefinition,
   renderWithStore,
@@ -144,5 +145,62 @@ describe('Toolbar', () => {
     await user.click(undo);
     expect(workflowStore.getState().name).toBe(name);
     expect(redo).toBeEnabled();
+  });
+});
+
+describe('Toolbar buttons', () => {
+  it('keeps focus on the canvas when its buttons are pressed', async () => {
+    renderWithStore(<Toolbar />);
+    // Disabled buttons never see the event, so enable every one of them first.
+    // Each change is its own history step only when it runs in its own microtask.
+    const step = (fn: () => void) =>
+      act(async () => {
+        fn();
+        await Promise.resolve();
+      });
+    let groupId = '';
+    await step(() => {
+      groupId = workflowStore.getState().groupNodes(['jev1', 'llm1'])!;
+    });
+    await step(() => void workflowStore.getState().addNote({ x: 0, y: 0 }));
+    await step(() => workflowStore.getState().undo());
+    await step(() => workflowStore.getState().selectNodes([groupId, 'input1', 'out_low']));
+    for (const name of ['Undo', 'Redo', 'Group', 'Ungroup']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${name}`) })).toBeEnabled();
+    }
+    for (const name of ['Undo', 'Redo', 'Auto layout', 'Add note', 'Group', 'Ungroup']) {
+      const button = screen.getByRole('button', { name: new RegExp(`^${name}`) });
+      const event = createEvent.mouseDown(button);
+      fireEvent(button, event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+  });
+
+  it('opens the node search from the jump button', async () => {
+    const user = userEvent.setup();
+    renderWithStore(<Toolbar />);
+    await user.click(screen.getByRole('button', { name: /^Jump to node/ }));
+    expect(useUiStore.getState().searchOpen).toBe(true);
+  });
+
+  it('shows a layout failure as an alert', () => {
+    renderWithStore(<Toolbar />);
+    act(() => useUiStore.getState().setLayoutError('Layout failed'));
+    expect(screen.getByRole('alert')).toHaveTextContent('Layout failed');
+    act(() => useUiStore.getState().setLayoutError(undefined));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('opens the file picker from the Import button, and ignores a cancelled pick', async () => {
+    const user = userEvent.setup();
+    renderWithStore(<Toolbar />);
+    const input = screen.getByLabelText('Import workflow file');
+    const click = vi.spyOn(input, 'click').mockImplementation(() => undefined);
+    await user.click(screen.getByRole('button', { name: 'Import…' }));
+    expect(click).toHaveBeenCalled();
+    const before = workflowStore.getState().id;
+    fireEvent.change(input, { target: { files: [] } });
+    expect(workflowStore.getState().id).toBe(before);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

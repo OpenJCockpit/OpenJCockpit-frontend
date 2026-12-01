@@ -70,6 +70,14 @@ describe('useHistoryActions', () => {
     getNodesBounds.mockReturnValue({ x: 0, y: 0, width: 100, height: 50 });
   });
 
+  it('announces a change to several nodes by count', () => {
+    act(() => workflowStore.getState().removeNodes(['llm1', 'jev1']));
+    act(() => actions.undo());
+    expect(useUiStore.getState().notice?.text).toBe('Undid change to 2 nodes');
+    act(() => actions.redo());
+    expect(useUiStore.getState().notice?.text).toBe('Redid change to 2 nodes');
+  });
+
   it('announces undo and redo with a non-empty message', () => {
     act(() => workflowStore.getState().updateNodeMeta('llm1', { label: 'Escalate' }));
     act(() => actions.undo());

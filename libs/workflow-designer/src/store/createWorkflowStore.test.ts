@@ -815,3 +815,67 @@ describe('variables', () => {
     expect(selectVariableUsage(store.getState())).toBe(usage);
   });
 });
+
+describe('unrepresentable and unknown targets', () => {
+  const unrepresentable = () => ({ ...fromDefinition(doc()), name: '' });
+
+  it('starts dirty and reports the problem when the initial document cannot be saved', () => {
+    const store = createWorkflowStore(unrepresentable());
+    expect(store.getState().issues.some((i) => i.code === 'document.unrepresentable')).toBe(true);
+    store.getState().updateMeta({ name: 'Fixed' });
+    expect(store.getState().dirty).toBe(true);
+  });
+
+  it('loading an unrepresentable workflow leaves no saved baseline', () => {
+    const store = demo();
+    store.getState().loadWorkflow(unrepresentable());
+    expect(store.getState().dirty).toBe(true);
+    store.getState().updateMeta({ name: 'Fixed' });
+    expect(store.getState().dirty).toBe(true);
+  });
+
+  it('ignores edits to a node that does not exist', () => {
+    const store = demo();
+    const before = store.getState();
+    store.getState().updateNodeConfig('nope', {});
+    store.getState().updateNodeMeta('nope', { label: 'x' });
+    expect(store.getState().nodes).toBe(before.nodes);
+    expect(store.getState().canUndo).toBe(false);
+  });
+
+  it('does not record history for a change that touches nothing', () => {
+    const store = demo();
+    store.getState().setVariables(store.getState().variables);
+    expect(store.getState().canUndo).toBe(false);
+  });
+
+  it('ignores unknown variables in update and remove', () => {
+    const store = demo();
+    store.getState().setVariables([{ name: 'x', type: 'string' }]);
+    const variables = store.getState().variables;
+    store.getState().updateVariable('nope', { type: 'number' });
+    store.getState().removeVariable('nope');
+    expect(store.getState().variables).toBe(variables);
+  });
+});
+
+describe('onNodesChange and onEdgesChange details', () => {
+  it('a drag end alongside other changes only reassigns the node that was dragged', () => {
+    const store = demo();
+    store.getState().onNodesChange([
+      { type: 'select', id: 'jev1', selected: true },
+      { type: 'position', id: 'llm1', position: { x: 9, y: 9 }, dragging: false },
+    ]);
+    expect(store.getState().nodes.find((n) => n.id === 'llm1')!.position).toEqual({ x: 9, y: 9 });
+  });
+
+  it('an edge replace is a structural change', () => {
+    const store = demo();
+    const edge = store.getState().edges[0]!;
+    store
+      .getState()
+      .onEdgesChange([{ type: 'replace', id: edge.id, item: { ...edge, label: 'x' } }]);
+    expect(store.getState().dirty).toBe(true);
+    expect(store.getState().edges[0]!.label).toBe('x');
+  });
+});

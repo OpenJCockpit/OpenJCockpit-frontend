@@ -37,10 +37,10 @@ export default function Dialog({ title, onClose, children, className, initialFoc
       return;
     }
     if (e.key !== 'Tab') return;
-    const items = [...(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter(
+    // The Close button is always there, so there is always something to focus.
+    const items = [...ref.current!.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
       (el) => !el.hasAttribute('disabled'),
     );
-    if (items.length === 0) return;
     const first = items[0]!;
     const last = items[items.length - 1]!;
     const active = document.activeElement;

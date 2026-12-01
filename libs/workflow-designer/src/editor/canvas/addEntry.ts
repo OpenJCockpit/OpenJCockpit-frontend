@@ -24,14 +24,13 @@ export function addEntry(
     );
     return id;
   }
+  const entry = registry.get(type);
+  if (!entry) return undefined;
   const id = store.addNode(type, position, config);
-  if (id !== undefined) {
-    const def = registry.get(type)?.def;
-    useUiStore.getState().showNotice(
-      tr('notices.added', 'Added {{what}}', {
-        what: def ? nodeTypeLabel(def.type, def.label) : type,
-      }),
-    );
-  }
+  useUiStore.getState().showNotice(
+    tr('notices.added', 'Added {{what}}', {
+      what: nodeTypeLabel(entry.def.type, entry.def.label),
+    }),
+  );
   return id;
 }

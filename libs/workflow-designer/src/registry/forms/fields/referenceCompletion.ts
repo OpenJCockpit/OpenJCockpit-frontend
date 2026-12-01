@@ -162,7 +162,8 @@ export function applyCompletion(
   start: number,
   c: Completion,
 ): { text: string; caret: number } {
-  const word = /^[A-Za-z0-9_]*/.exec(text.slice(caret))?.[0].length ?? 0;
+  const rest = text.slice(caret);
+  const word = rest.length - rest.replace(/^\w+/, '').length; // the identifier characters the caret sits inside
   const before = text.slice(0, start);
   const after = text.slice(caret + word);
   if (!c.complete) return { text: before + c.insert + after, caret: start + c.insert.length };

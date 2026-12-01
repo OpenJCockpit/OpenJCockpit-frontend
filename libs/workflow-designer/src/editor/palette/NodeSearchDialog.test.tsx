@@ -135,3 +135,39 @@ describe('NodeSearchDialog', () => {
     expect(options()).toHaveLength(withErrors.size);
   });
 });
+
+describe('NodeSearchDialog edge cases', () => {
+  it('keeps the keys harmless when nothing matches, and ArrowUp wraps to the last hit', async () => {
+    act(() => useUiStore.setState({ searchOpen: true }));
+    mount();
+    const input = screen.getByRole('combobox');
+    await userEvent.keyboard('{ArrowUp}');
+    const all = screen.getAllByRole('option');
+    expect(all[all.length - 1]).toHaveAttribute('aria-selected', 'true');
+    await userEvent.type(input, 'nothingmatchesthis');
+    await userEvent.keyboard('{ArrowDown}{ArrowUp}');
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+  });
+
+  it('lists a node of an unknown type with a placeholder icon, and marks warnings', () => {
+    act(() => {
+      useUiStore.setState({ searchOpen: true });
+      workflowStore.setState({
+        nodes: [
+          ...workflowStore.getState().nodes,
+          {
+            id: 'mystery1',
+            type: 'mystery',
+            position: { x: 0, y: 0 },
+            data: { config: {}, join: 'any' },
+          },
+        ],
+        issues: [{ level: 'warning', code: 'x', message: 'careful', nodeId: 'llm1' }],
+      } as never);
+    });
+    mount();
+    const mystery = screen.getByRole('option', { name: /mystery1/ });
+    expect(mystery).toHaveTextContent('?');
+    expect(screen.getByRole('img', { name: 'Has warnings' })).toBeInTheDocument();
+  });
+});

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { ValidationIssue } from '@openjcockpit/workflow-designer-core';
@@ -75,5 +75,55 @@ describe('ConditionForm', () => {
   it('shows the operator hint under when', () => {
     setup();
     expect(screen.getByText(/Operators: == != > >= < <= contains/)).toBeInTheDocument();
+  });
+
+  it('edits the branch id and the when expression', () => {
+    const onChange = setup();
+    fireEvent.change(screen.getAllByLabelText('Id')[0]!, { target: { value: 'big' } });
+    expect(onChange).toHaveBeenLastCalledWith({
+      branches: [
+        { id: 'big', when: 'a == b' },
+        { id: 'else', else: true },
+      ],
+    });
+    fireEvent.change(screen.getByLabelText('When'), { target: { value: 'a > 1' } });
+    expect(onChange).toHaveBeenLastCalledWith({
+      branches: [
+        { id: 'branch1', when: 'a > 1' },
+        { id: 'else', else: true },
+      ],
+    });
+  });
+
+  it('appends a branch when there is no else branch', async () => {
+    const onChange = vi.fn();
+    render(
+      <ConditionForm
+        nodeId="n"
+        config={{ branches: [{ id: 'branch1', when: 'a == b' }] }}
+        issues={[]}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Add branch' }));
+    expect(onChange).toHaveBeenCalledWith({
+      branches: [
+        { id: 'branch1', when: 'a == b' },
+        { id: 'branch2', when: '' },
+      ],
+    });
+  });
+
+  it('shows an empty when for a branch that has none', () => {
+    const onChange = vi.fn();
+    render(
+      <ConditionForm
+        nodeId="n"
+        config={{ branches: [{ id: 'branch1' }] }}
+        issues={[]}
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByLabelText('When')).toHaveValue('');
   });
 });

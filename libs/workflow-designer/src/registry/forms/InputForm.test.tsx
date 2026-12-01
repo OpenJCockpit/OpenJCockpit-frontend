@@ -41,4 +41,12 @@ describe('InputForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Remove field 1' }));
     expect(onChange).toHaveBeenCalledWith({ fields: [] });
   });
+
+  it('marks a field required', async () => {
+    const onChange = setup({ fields: [{ name: 'ticket', type: 'string' }] });
+    await userEvent.click(screen.getByLabelText('Required'));
+    expect(onChange).toHaveBeenLastCalledWith({
+      fields: [{ name: 'ticket', type: 'string', required: true }],
+    });
+  });
 });

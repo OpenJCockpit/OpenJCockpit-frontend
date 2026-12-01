@@ -82,3 +82,23 @@ describe('NodeHeader label and join', () => {
     expect(screen.getByText('JEV')).toBeInTheDocument();
   });
 });
+
+describe('NodeHeader id commit edge cases', () => {
+  it('does nothing when the id is committed unchanged', async () => {
+    renderHeader('out_low');
+    const before = workflowStore.getState().nodes;
+    const input = screen.getByLabelText('Id');
+    await userEvent.type(input, 'x');
+    await userEvent.type(input, '{Backspace}{Enter}');
+    expect(workflowStore.getState().nodes).toBe(before);
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('shows no message when the node vanished before the rename', async () => {
+    renderHeader('out_low');
+    workflowStore.setState({ renameNode: () => ({ ok: false, reason: 'not-found' }) });
+    const input = screen.getByLabelText('Id');
+    await userEvent.type(input, 'x{Enter}');
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+});

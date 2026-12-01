@@ -62,4 +62,10 @@ describe('AgentForm', () => {
     fireEvent.change(screen.getByLabelText('Max steps'), { target: { value: '5' } });
     expect(onChange).toHaveBeenLastCalledWith({ maxSteps: 5 });
   });
+
+  it('edits the prompt', () => {
+    const onChange = setup();
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'Do it' } });
+    expect(onChange).toHaveBeenCalledWith({ prompt: 'Do it' });
+  });
 });

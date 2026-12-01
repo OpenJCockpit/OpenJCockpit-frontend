@@ -16,6 +16,7 @@ import {
   explainConnection,
   findDanglingEdges,
   isValidConnection,
+  portsOf,
 } from './connections';
 
 const fixture = () => structuredClone(fromDefinition(WorkflowSchema.parse(triage)));
@@ -306,5 +307,81 @@ describe('annotations', () => {
         [],
       ).ok,
     ).toBe(false);
+  });
+});
+
+describe('edge cases', () => {
+  const llmConfig = { provider: 'p', model: 'm', prompt: '' };
+  const llm = (id: string, type?: string) =>
+    ({
+      id,
+      ...(type === undefined ? {} : { type }),
+      position: { x: 0, y: 0 },
+      data: { config: llmConfig, join: 'any' },
+    }) as never as AppNode;
+
+  it('portsOf is undefined for annotations and for nodes without a type', () => {
+    const note = {
+      id: 'n',
+      type: 'note',
+      position: { x: 0, y: 0 },
+      data: { annotation: { id: 'n', kind: 'note', text: '', color: 'yellow' } },
+    } as never as AppNode;
+    expect(portsOf(note)).toBeUndefined();
+    expect(portsOf(llm('x'))).toBeUndefined();
+    expect(portsOf(llm('x', 'llm'))?.map((p) => p.id)).toEqual(['in', 'out']);
+  });
+
+  it('treats an existing edge with null handles as the default-port pairing (duplicate)', () => {
+    const nodes = [llm('a', 'llm'), llm('b', 'llm')];
+    const edges: Edge[] = [
+      { id: 'e', source: 'a', target: 'b', sourceHandle: null, targetHandle: null },
+    ];
+    expect(
+      explainConnection(
+        { source: 'a', target: 'b', sourceHandle: null, targetHandle: null },
+        nodes,
+        edges,
+      ),
+    ).toMatchObject({ ok: false, reason: 'duplicate' });
+  });
+
+  describe('candidates with typed ports', () => {
+    beforeAll(() => {
+      builtInNodeTypes['dummy-src'] = defineNodeType({
+        type: 'dummy-src',
+        label: 'Src',
+        configSchema: z.object({}),
+        defaultConfig: {},
+        ports: () => [{ id: 'out', direction: 'out', dataType: 'string' }],
+        templatedFields: () => [],
+        outputPaths: () => [],
+      });
+      builtInNodeTypes['dummy-dst'] = defineNodeType({
+        type: 'dummy-dst',
+        label: 'Dst',
+        configSchema: z.object({}),
+        defaultConfig: {},
+        ports: () => [{ id: 'in', direction: 'in', dataType: 'number' }],
+        templatedFields: () => [],
+        outputPaths: () => [],
+      });
+    });
+    afterAll(() => {
+      delete builtInNodeTypes['dummy-src'];
+      delete builtInNodeTypes['dummy-dst'];
+    });
+
+    it('leaves out nodes whose only ports are refused for a structural reason, and unknown types', () => {
+      const typed = (id: string, type: string) =>
+        ({
+          id,
+          type,
+          position: { x: 0, y: 0 },
+          data: { config: {}, join: 'any' },
+        }) as never as AppNode;
+      const nodes = [typed('s', 'dummy-src'), typed('d', 'dummy-dst'), llm('mystery', 'mystery')];
+      expect(connectionCandidates('s', 'out', 'out', nodes, [])).toEqual([]);
+    });
   });
 });

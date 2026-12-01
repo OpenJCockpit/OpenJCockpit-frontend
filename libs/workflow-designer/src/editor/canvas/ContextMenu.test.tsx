@@ -341,3 +341,148 @@ describe('ContextMenu', () => {
     outside.remove();
   });
 });
+
+describe('ContextMenu edge cases', () => {
+  it('offers Ungroup when a group is selected', () => {
+    const groupId = state().groupNodes(['jev1', 'llm1'])!;
+    act(() => state().selectNodes([groupId]));
+    open({ kind: 'node', id: groupId });
+    expect(items().some((i) => i?.startsWith('Ungroup'))).toBe(true);
+  });
+
+  it('offers no connect items for a node whose type is unknown', () => {
+    act(() =>
+      workflowStore.setState({
+        nodes: [
+          ...state().nodes,
+          {
+            id: 'mystery1',
+            type: 'mystery',
+            position: { x: 0, y: 0 },
+            data: { config: {}, join: 'any' },
+          },
+        ],
+      }),
+    );
+    open({ kind: 'node', id: 'mystery1' });
+    expect(items().some((i) => i?.startsWith('Connect'))).toBe(false);
+    expect(items()).toContain('Rename id…');
+  });
+
+  it('offers no "Connect to…" for a node without an in-port', () => {
+    open({ kind: 'node', id: 'input1' });
+    expect(items()).toContain('Connect…▸');
+    expect(items()).not.toContain('Connect to…▸');
+  });
+
+  it('says so when the clipboard is unavailable for Copy id', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    act(() => state().selectNodes(['llm1']));
+    open({ kind: 'node', id: 'llm1' });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy id' }));
+    expect(useUiStore.getState().notice?.text).toBe('Could not copy');
+  });
+
+  it('adds nothing and announces nothing when the store refuses the node', async () => {
+    const user = userEvent.setup();
+    workflowStore.setState({ addNode: () => undefined });
+    useUiStore.getState().clearNotice();
+    open({ kind: 'pane' });
+    await user.click(screen.getByRole('menuitem', { name: /Add node here/ }));
+    const before = ids().length;
+    await user.click(screen.getByRole('menuitem', { name: 'Output' }));
+    expect(ids()).toHaveLength(before);
+    expect(useUiStore.getState().notice).toBeUndefined();
+  });
+
+  it('does not run a disabled item when it is clicked', () => {
+    open({ kind: 'pane' });
+    const paste = screen.getByRole('menuitem', { name: /Paste/ });
+    fireEvent.click(paste);
+    expect(screen.getByRole('menu', { name: 'Canvas actions' })).toBeInTheDocument();
+  });
+
+  it('keeps focus off the page when the element it came from is gone', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    outside.focus();
+    open({ kind: 'pane' });
+    outside.remove();
+    act(() => useUiStore.getState().closeContextMenu());
+    expect(outside).not.toHaveFocus();
+  });
+
+  it('edits an id that disappears from under it, and an edge label for an unnamed edge', async () => {
+    const user = userEvent.setup();
+    act(() => state().selectNodes(['llm1']));
+    open({ kind: 'node' });
+    await user.click(screen.getByRole('menuitem', { name: 'Rename id…' }));
+    act(() => state().selectNodes(['llm1', 'jev1']));
+    await user.type(screen.getByLabelText('Node id'), '{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent('no longer exists');
+    act(() => useUiStore.getState().closeContextMenu());
+
+    open({ kind: 'edge' });
+    await user.click(screen.getByRole('menuitem', { name: 'Edit label…' }));
+    expect(screen.getByLabelText('Edge label')).toHaveValue('');
+  });
+
+  it('closes the inline editor on Escape, and ignores other keys', async () => {
+    const user = userEvent.setup();
+    act(() => state().selectNodes(['llm1']));
+    open({ kind: 'node', id: 'llm1' });
+    await user.click(screen.getByRole('menuitem', { name: 'Rename id…' }));
+    await user.keyboard('x');
+    expect(screen.getByLabelText('Node id')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByLabelText('Node id')).toBeNull();
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('prevents the native context menu on the menu itself', () => {
+    open({ kind: 'pane' });
+    const menu = screen.getByRole('menu', { name: 'Canvas actions' });
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    menu.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('wraps with ArrowUp, ignores ArrowLeft at the top level and unrelated keys, and Escape in a submenu only closes it', async () => {
+    const user = userEvent.setup();
+    open({ kind: 'pane' });
+    await user.keyboard('{ArrowUp}');
+    expect(screen.getByRole('menuitem', { name: /Select all/ })).toHaveFocus();
+    await user.keyboard('{ArrowLeft}a');
+    expect(screen.getByRole('menu', { name: 'Canvas actions' })).toBeInTheDocument();
+    await user.keyboard('{Home}{ArrowRight}');
+    expect(screen.getByRole('menuitem', { name: 'Input' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menuitem', { name: 'Input' })).toBeNull();
+    expect(screen.getByRole('menu', { name: 'Canvas actions' })).toBeInTheDocument();
+  });
+
+  it('ignores ArrowRight on an item without a submenu', async () => {
+    const user = userEvent.setup();
+    open({ kind: 'pane' });
+    await user.keyboard('{ArrowDown}{ArrowRight}');
+    expect(screen.getByRole('menuitem', { name: /Add note here/ })).toHaveFocus();
+  });
+
+  it('does not move focus in a submenu where every item is refused', async () => {
+    const user = userEvent.setup();
+    act(() =>
+      state().removeNodes(
+        state()
+          .nodes.filter((n) => n.id !== 'llm1' && n.id !== 'out_high')
+          .map((n) => n.id),
+      ),
+    );
+    open({ kind: 'node', id: 'out_high' });
+    await user.click(screen.getByRole('menuitem', { name: /Connect to…/ }));
+    const refused = screen.getByRole('menuitem', { name: 'Draft escalation' });
+    expect(refused).toHaveAttribute('aria-disabled', 'true');
+    refused.focus();
+    await user.keyboard('{ArrowDown}');
+    expect(refused).toHaveFocus();
+  });
+});

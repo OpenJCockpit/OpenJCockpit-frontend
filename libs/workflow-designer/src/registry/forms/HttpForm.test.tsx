@@ -53,4 +53,37 @@ describe('HttpForm', () => {
     fireEvent.change(screen.getByLabelText('Timeout (ms)'), { target: { value: '5000' } });
     expect(onChange).toHaveBeenCalledWith({ timeoutMs: 5000 });
   });
+
+  it('edits the body', () => {
+    const onChange = setup();
+    fireEvent.change(screen.getByLabelText('Body'), { target: { value: '{"a":1}' } });
+    expect(onChange).toHaveBeenCalledWith({ body: '{"a":1}' });
+  });
+
+  it('switches to basic auth with empty refs and back to none', () => {
+    const onChange = setup();
+    fireEvent.change(screen.getByLabelText('Auth'), { target: { value: 'basic' } });
+    expect(onChange).toHaveBeenLastCalledWith({
+      auth: { type: 'basic', usernameRef: '', passwordRef: '' },
+    });
+    fireEvent.change(screen.getByLabelText('Auth'), { target: { value: 'none' } });
+    expect(onChange).toHaveBeenLastCalledWith({ auth: { type: 'none' } });
+  });
+
+  it('edits the bearer token ref', () => {
+    const onChange = setup({ ...base, auth: { type: 'bearer', tokenRef: 't' } });
+    fireEvent.change(screen.getByLabelText('Token ref'), { target: { value: 't2' } });
+    expect(onChange).toHaveBeenCalledWith({ auth: { type: 'bearer', tokenRef: 't2' } });
+  });
+
+  it('edits the basic password ref', () => {
+    const onChange = setup({
+      ...base,
+      auth: { type: 'basic', usernameRef: 'u', passwordRef: 'p' },
+    });
+    fireEvent.change(screen.getByLabelText('Password ref'), { target: { value: 'p2' } });
+    expect(onChange).toHaveBeenCalledWith({
+      auth: { type: 'basic', usernameRef: 'u', passwordRef: 'p2' },
+    });
+  });
 });

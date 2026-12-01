@@ -15,10 +15,9 @@ export function coerceDefault(value: unknown, type: VariableType): unknown {
       const n = Number(value);
       return Number.isFinite(n) ? n : undefined;
     }
-    case 'boolean':
+    default:
+      // boolean: `json` never gets here, because any value is already a match for it.
       return value === 'true' ? true : value === 'false' ? false : undefined;
-    case 'json':
-      return value;
   }
 }
 

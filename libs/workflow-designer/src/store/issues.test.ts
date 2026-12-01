@@ -7,11 +7,31 @@ import {
   type ValidationIssue,
 } from '@openjcockpit/workflow-designer-core';
 import type { AppNode } from '@openjcockpit/workflow-designer-core';
-import { analyzeDocument, groupIssuesByNode } from './issues';
+import { analyzeDocument, deriveIssues, groupIssuesByNode } from './issues';
 
 const demo = () => fromDefinition(WorkflowSchema.parse(structuredClone(triageFixture)));
 
+describe('deriveIssues', () => {
+  it('returns just the issues of the analysis', () => {
+    const state = demo();
+    expect(deriveIssues(state)).toEqual(analyzeDocument(state).issues);
+  });
+});
+
 describe('analyzeDocument', () => {
+  it('stringifies a thrown value that is not an Error', () => {
+    const state = demo();
+    Object.defineProperty(state, 'nodes', {
+      get() {
+        throw 'boom';
+      },
+    });
+    expect(analyzeDocument(state)).toEqual({
+      definition: undefined,
+      issues: [{ level: 'error', code: 'document.unrepresentable', message: 'boom' }],
+    });
+  });
+
   it('returns the definition for a valid state, with no errors for the fixture', () => {
     const { definition, issues } = analyzeDocument(demo());
     expect(definition?.id).toBe('wf_example');

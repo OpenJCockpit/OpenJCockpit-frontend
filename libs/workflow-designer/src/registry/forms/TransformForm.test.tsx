@@ -46,4 +46,32 @@ describe('TransformForm', () => {
     });
     expect(onChange).toHaveBeenCalledWith({ outputSchema: { type: 'object' } });
   });
+
+  it('edits a field value', () => {
+    const onChange = setup(fieldsConfig);
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: 'v' } });
+    expect(onChange).toHaveBeenCalledWith({ fields: [{ name: 'a', value: 'v' }] });
+  });
+
+  it('clears parseJson when the checkbox is unchecked', () => {
+    const onChange = setup({
+      mode: 'fields',
+      fields: [{ name: 'a', value: '1', parseJson: true }],
+    });
+    fireEvent.click(screen.getByLabelText('Parse as JSON'));
+    expect(onChange).toHaveBeenCalledWith({
+      fields: [{ name: 'a', value: '1', parseJson: undefined }],
+    });
+  });
+
+  it('adds a field with the smallest unused name', () => {
+    const onChange = setup(fieldsConfig);
+    fireEvent.click(screen.getByRole('button', { name: 'Add field' }));
+    expect(onChange).toHaveBeenCalledWith({
+      fields: [
+        { name: 'a', value: '{{x.y}}' },
+        { name: 'field1', value: '' },
+      ],
+    });
+  });
 });

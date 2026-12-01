@@ -196,3 +196,45 @@ describe('TemplatedInput autocomplete', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 });
+
+describe('TemplatedInput edge cases', () => {
+  it('ignores caret events from a control that reports no selection', () => {
+    render(<Harness initial="{{" />);
+    const el = box();
+    fireEvent.focus(el);
+    Object.defineProperty(el, 'selectionStart', { configurable: true, get: () => null });
+    fireEvent.keyUp(el, { key: 'a' });
+    // The caret never moved to the end, so no reference query is open.
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('accepts nothing when the highlighted option vanished after the context changed', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const Wrapper = ({ ctx }: { ctx: CompletionContext }) => {
+      const [value, setValue] = useState('');
+      return (
+        <ReferenceContext.Provider value={{ completion: ctx, endTypingRun }}>
+          <TemplatedInput
+            label="Prompt"
+            value={value}
+            onChange={(v) => {
+              onChange(v);
+              setValue(v);
+            }}
+          />
+        </ReferenceContext.Provider>
+      );
+    };
+    const { rerender } = render(<Wrapper ctx={completion} />);
+    await user.type(box(), '{{{{');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(options()).toHaveLength(3);
+    rerender(<Wrapper ctx={{ ...completion, nodes: [completion.nodes[0]!], variables: [] }} />);
+    expect(options()).toEqual(['input1.input', '$vars.0 variables']);
+    await user.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledTimes(2); // the two typed braces only
+    expect(box().value).toBe('{{');
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+  });
+});
