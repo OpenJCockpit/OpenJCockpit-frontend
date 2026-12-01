@@ -36,10 +36,24 @@ const CATEGORY_ORDER: NodeCategory[] = [
   'annotations',
 ];
 
+/**
+ * Node types offered for adding in v1. Hidden types stay in the schema and registry, so existing
+ * nodes of those types still render and validate; they are only not offered in the palette.
+ */
+export const V1_PALETTE_TYPES: ReadonlySet<string> = new Set([
+  'input',
+  'agent',
+  'tool',
+  'approval',
+  'condition',
+  'output',
+]);
+
 /** One entry per variant, or a single default entry for a type without variants. */
 export function toEntries(
   types: EditorNodeType[],
   annotations: AnnotationType[] = [],
+  allowed?: ReadonlySet<string>,
 ): PaletteEntry[] {
   const notes: PaletteEntry[] = annotations
     .filter((a) => a.palette)
@@ -50,7 +64,8 @@ export function toEntries(
       icon: a.icon,
       category: 'annotations',
     }));
-  return [...toNodeEntries(types), ...notes];
+  const visible = allowed ? types.filter((t) => allowed.has(t.def.type)) : types;
+  return [...toNodeEntries(visible), ...notes];
 }
 
 function toNodeEntries(types: EditorNodeType[]): PaletteEntry[] {

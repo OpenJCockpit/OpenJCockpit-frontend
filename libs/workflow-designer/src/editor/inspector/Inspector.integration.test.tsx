@@ -16,7 +16,7 @@ function renderApp() {
   renderWithStore(
     <ReactFlowProvider>
       <div style={{ width: 800, height: 600 }}>
-        <Palette />
+        <Palette allowedTypes={null} />
         <Editor />
         <Inspector />
       </div>
