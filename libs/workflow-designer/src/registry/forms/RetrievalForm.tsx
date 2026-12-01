@@ -2,6 +2,7 @@ import { builtInRetrievalSources, getRetrievalSource } from '@openjcockpit/workf
 import { defineForm } from './defineForm';
 import { KeyValueField, NumberField, SelectField, TemplatedInput } from './fields';
 import type { ConfigFormProps } from '../types';
+import styles from './forms.module.scss';
 
 type RetrievalConfig = {
   source: string;
@@ -26,7 +27,7 @@ function RetrievalFormImpl({ config, issues, onChange }: ConfigFormProps<Retriev
         placeholder="Choose a source…"
         onChange={(source) => onChange({ source })}
       />
-      {source?.description && <p className="form-hint">{source.description}</p>}
+      {source?.description && <p className={styles.hint}>{source.description}</p>}
       <TemplatedInput
         label="Query"
         path="query"

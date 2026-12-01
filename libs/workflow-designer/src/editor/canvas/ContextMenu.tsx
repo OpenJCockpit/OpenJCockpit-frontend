@@ -27,6 +27,9 @@ import { formatKeys, SHORTCUTS } from '../shared/shortcuts';
 import { useEditorActions } from '../hooks/useEditorActions';
 import { focusNodeElement } from '../shared/useFocusNode';
 import { useUiStore, type ContextMenuState } from '../uiStore';
+import styles from './ContextMenu.module.scss';
+import formStyles from '../../registry/forms/forms.module.scss';
+import { cssVars } from '@openjcockpit/ui';
 
 const ID_RULE = 'Use lowercase letters, digits and underscores, starting with a letter.';
 const RENAME_ERRORS: Record<Exclude<RenameResult, { ok: true }>['reason'], string> = {
@@ -373,10 +376,10 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
     menu.y,
   ]);
 
-  const style = { left: pos.left, top: pos.top };
+  const position = cssVars({ '--wfd-menu-x': pos.left, '--wfd-menu-y': pos.top });
   if (editing) {
     return (
-      <div ref={rootRef} className="ctx-menu" style={style}>
+      <div ref={rootRef} className={styles.menu} {...position}>
         <EditPopover
           mode={editing}
           target={editing === 'id' ? (nodeId ?? '') : (id ?? '')}
@@ -386,7 +389,12 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
     );
   }
   return (
-    <div ref={rootRef} className="ctx-menu" style={style} onContextMenu={(e) => e.preventDefault()}>
+    <div
+      ref={rootRef}
+      className={styles.menu}
+      {...position}
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <MenuList
         items={items}
         label={
@@ -459,7 +467,7 @@ function MenuList({
   };
 
   return (
-    <ul ref={ref} role="menu" aria-label={label} className="ctx-menu__list" onKeyDown={onKeyDown}>
+    <ul ref={ref} role="menu" aria-label={label} className={styles.list} onKeyDown={onKeyDown}>
       {items.map((item, i) => (
         <li key={item.label} role="none">
           <button
@@ -470,7 +478,7 @@ function MenuList({
             aria-disabled={item.disabled || undefined}
             aria-haspopup={item.submenu ? 'menu' : undefined}
             aria-expanded={item.submenu ? sub?.index === i : undefined}
-            className="ctx-menu__item"
+            className={styles.item}
             onMouseEnter={() => setSub(item.submenu ? { index: i, focus: false } : undefined)}
             onClick={() => {
               if (item.disabled) return;
@@ -514,10 +522,10 @@ function SubMenu({
     if (focus) ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }, [focus]);
   return (
-    <div ref={ref} className="ctx-menu ctx-menu--sub">
+    <div ref={ref} className={`${styles.menu} ${styles.sub}`}>
       {groups.map((g) => (
         <div key={g.heading}>
-          <div className="ctx-menu__heading" role="presentation">
+          <div className={styles.heading} role="presentation">
             {g.heading}
           </div>
           <MenuList
@@ -566,7 +574,7 @@ function EditPopover({
 
   return (
     <form
-      className="ctx-menu__edit"
+      className={styles.edit}
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -591,7 +599,7 @@ function EditPopover({
         />
       </label>
       {error && (
-        <div role="alert" className="field-error">
+        <div role="alert" className={formStyles.error}>
           {error}
         </div>
       )}

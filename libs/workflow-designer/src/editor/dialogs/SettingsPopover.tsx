@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 
 import { useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import { useUiStore } from '../uiStore';
+import styles from './SettingsPopover.module.scss';
 
 export default function SettingsPopover() {
   const workflowStore = useWorkflowStoreApi();
@@ -30,7 +31,7 @@ export default function SettingsPopover() {
   };
 
   return (
-    <div className="settings">
+    <div className={styles.settings}>
       <button
         type="button"
         aria-label="Workflow settings"
@@ -42,7 +43,7 @@ export default function SettingsPopover() {
       </button>
       <div
         id={panelId}
-        className="settings__panel"
+        className={styles.panel}
         role="group"
         aria-label="Workflow settings"
         hidden={!open}

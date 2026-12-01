@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 import { ANNOTATION_COLORS } from '@openjcockpit/workflow-designer-core';
 import type { AnnotationFormProps } from '../types';
+import styles from './forms.module.scss';
 
 function ColorField({
   value,
@@ -12,9 +13,9 @@ function ColorField({
 }) {
   const name = useId();
   return (
-    <div className="field">
+    <div className={styles.field}>
       <span id={`${name}-label`}>Colour</span>
-      <div role="radiogroup" aria-labelledby={`${name}-label`} className="swatches">
+      <div role="radiogroup" aria-labelledby={`${name}-label`} className={styles.swatches}>
         {ANNOTATION_COLORS.map((color) => (
           <button
             key={color}
@@ -23,7 +24,8 @@ function ColorField({
             aria-checked={value === color}
             aria-label={color}
             title={color}
-            className={`swatch swatch--${color}`}
+            className={styles.swatch}
+            data-color={color}
             onClick={() => onChange(color)}
           />
         ))}
@@ -37,7 +39,7 @@ export function NoteForm({ annotation, onChange }: AnnotationFormProps) {
   if (annotation.kind !== 'note') return null;
   return (
     <>
-      <div className="field">
+      <div className={styles.field}>
         <label htmlFor={id}>Text</label>
         <textarea
           id={id}
@@ -45,7 +47,7 @@ export function NoteForm({ annotation, onChange }: AnnotationFormProps) {
           value={annotation.text}
           onChange={(e) => onChange({ text: e.target.value })}
         />
-        <div className="field-hint">
+        <div className={styles.hint}>
           Notes are documentation only. They are saved with the workflow but never run.
         </div>
       </div>
@@ -59,7 +61,7 @@ export function GroupForm({ annotation, onChange }: AnnotationFormProps) {
   if (annotation.kind !== 'group') return null;
   return (
     <>
-      <div className="field">
+      <div className={styles.field}>
         <label htmlFor={id}>Title</label>
         <input
           id={id}
@@ -67,7 +69,7 @@ export function GroupForm({ annotation, onChange }: AnnotationFormProps) {
           value={annotation.title}
           onChange={(e) => onChange({ title: e.target.value })}
         />
-        <div className="field-hint">Groups are visual only. Dragging one moves its members.</div>
+        <div className={styles.hint}>Groups are visual only. Dragging one moves its members.</div>
       </div>
       <ColorField value={annotation.color} onChange={(color) => onChange({ color })} />
     </>

@@ -2,6 +2,7 @@ import { useHostCatalog } from '../../catalog';
 import { defineForm } from './defineForm';
 import { KeyValueField, SelectField } from './fields';
 import type { ConfigFormProps } from '../types';
+import styles from './forms.module.scss';
 
 type ToolConfig = { tool: string; arguments: Record<string, string> };
 
@@ -20,7 +21,7 @@ function ToolFormImpl({ config, issues, onChange }: ConfigFormProps<ToolConfig>)
         placeholder="Choose a tool…"
         onChange={(tool) => onChange({ tool })}
       />
-      {selected?.description && <p className="form-hint">{selected.description}</p>}
+      {selected?.description && <p className={styles.hint}>{selected.description}</p>}
       <KeyValueField
         label="Arguments"
         path="arguments"

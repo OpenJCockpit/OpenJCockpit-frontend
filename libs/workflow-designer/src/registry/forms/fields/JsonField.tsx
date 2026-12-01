@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { FieldShell, type FieldProps } from './FieldShell';
+import styles from '../forms.module.scss';
 
 export interface JsonFieldProps extends FieldProps {
   value: unknown;
@@ -58,7 +59,7 @@ export function JsonField({
       {(control) => (
         <textarea
           {...control}
-          className="mono"
+          className={styles.mono}
           spellCheck={false}
           rows={rows ?? Math.max(3, Math.min(16, draft.split('\n').length))}
           value={draft}

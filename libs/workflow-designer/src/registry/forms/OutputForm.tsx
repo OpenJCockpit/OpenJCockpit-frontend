@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { defineForm } from './defineForm';
 import { KeyValueField, TemplatedInput } from './fields';
 import type { ConfigFormProps } from '../types';
+import styles from './forms.module.scss';
 
 type OutputConfig = { value: string | Record<string, unknown> };
 
@@ -13,7 +14,7 @@ function OutputFormImpl({ config, issues, onChange }: ConfigFormProps<OutputConf
 
   return (
     <>
-      <fieldset className="radio-group">
+      <fieldset className={styles.radioGroup}>
         <legend>Mode</legend>
         <label>
           <input
@@ -75,10 +76,10 @@ function FieldsMode({
         onChange={(next) => onChange({ ...next, ...Object.fromEntries(others) })}
       />
       {others.length > 0 && (
-        <div className="list-field">
-          <div className="list-title">Other values (not text)</div>
+        <div className={styles.listField}>
+          <div className={styles.listTitle}>Other values (not text)</div>
           {others.map(([k, v]) => (
-            <div key={k} className="readonly-row">
+            <div key={k} className={styles.readonlyRow}>
               <code>
                 {k}: {JSON.stringify(v)}
               </code>

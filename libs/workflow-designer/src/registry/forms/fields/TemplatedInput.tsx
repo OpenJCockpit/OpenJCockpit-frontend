@@ -13,6 +13,8 @@ import { caretCoordinates } from './caretCoordinates';
 import { ReferenceContext } from './ReferenceContext';
 import { TextAreaField } from './TextAreaField';
 import { TextField, type TextFieldProps } from './TextField';
+import styles from '../forms.module.scss';
+import { cssVars } from '@openjcockpit/ui';
 
 const DEFAULT_HINT = 'Use {{node.field}} to insert a value from an earlier node.';
 
@@ -34,7 +36,7 @@ export function TemplatedInput({
       {...props}
       {...autocomplete}
       hint={hint ?? DEFAULT_HINT}
-      className="mono"
+      className={styles.mono}
       spellCheck={false}
     />
   );
@@ -147,22 +149,27 @@ function useReferenceAutocomplete(
       },
     },
     adornment: open ? (
-      <ul id={listId} role="listbox" className="ref-list" style={anchor}>
+      <ul
+        id={listId}
+        role="listbox"
+        className={styles.refList}
+        {...cssVars({ '--wfd-anchor-top': anchor?.top, '--wfd-anchor-left': anchor?.left })}
+      >
         {items.map((item, i) => (
           <li
             key={item.insert}
             id={optionId(i)}
             role="option"
             aria-selected={i === active}
-            className="ref-list__item"
+            className={styles.refItem}
             // mousedown, not click: the field must keep focus.
             onMouseDown={(e) => {
               e.preventDefault();
               accept(i);
             }}
           >
-            <span className="mono">{item.insert}</span>
-            {item.detail && <span className="ref-list__hint">{item.detail}</span>}
+            <span className={styles.mono}>{item.insert}</span>
+            {item.detail && <span className={styles.refHint}>{item.detail}</span>}
           </li>
         ))}
       </ul>

@@ -5,6 +5,7 @@ import Dialog, { DialogActions } from '../shared/Dialog';
 import { useFocusIssue } from '../problems/useFocusIssue';
 import { useUiStore } from '../uiStore';
 import VariableRow from './VariableRow';
+import styles from './Variables.module.scss';
 
 export default function VariablesDialog() {
   const workflowStore = useWorkflowStoreApi();
@@ -27,12 +28,12 @@ export default function VariablesDialog() {
   return (
     <Dialog title="Variables" onClose={() => setOpen(false)}>
       {variables.length === 0 ? (
-        <p className="variables__empty">
+        <p className={styles.empty}>
           No variables declared. Read one in any templated field with{' '}
           <code>{'{{$vars.name}}'}</code>.
         </p>
       ) : (
-        <ul className="variables">
+        <ul className={styles.list}>
           {variables.map((variable, i) => (
             <VariableRow
               key={i}

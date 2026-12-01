@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import type { Registry } from '../../registry';
 import { selectNodeData, selectNodeType, useWorkflowStore, useWorkflowStoreApi } from '../../store';
+import formStyles from '../../registry/forms/forms.module.scss';
 
 const ID_RULE = 'Use lowercase letters, digits and underscores, starting with a letter.';
 
@@ -27,12 +28,12 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
 
   const idInput = 'node-id';
   return (
-    <header className="node-header">
-      <div className="type-badge">
+    <header>
+      <div className={formStyles.typeBadge}>
         {entry && <span aria-hidden="true">{entry.icon} </span>}
         {entry?.def.label ?? type}
       </div>
-      <div className="field">
+      <div className={formStyles.field}>
         <label htmlFor={idInput}>Id</label>
         <input
           id={idInput}
@@ -53,15 +54,15 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
         />
         <div
           id={`${idInput}-hint`}
-          className="field-hint"
+          className={formStyles.hint}
         >{`Used in references as {{${nodeId}.field}}.`}</div>
         {error && (
-          <div id={`${idInput}-error`} className="field-error">
+          <div id={`${idInput}-error`} className={formStyles.error}>
             {error}
           </div>
         )}
       </div>
-      <div className="field">
+      <div className={formStyles.field}>
         <label htmlFor="node-label">Label</label>
         <input
           id="node-label"
@@ -76,7 +77,7 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
         />
       </div>
       {type !== 'input' && (
-        <div className="field">
+        <div className={formStyles.field}>
           <label htmlFor="node-join">Join</label>
           <select
             id="node-join"
@@ -91,7 +92,7 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
             <option value="any">Any incoming edge</option>
             <option value="all">All incoming edges</option>
           </select>
-          <div id="node-join-hint" className="field-hint">
+          <div id="node-join-hint" className={formStyles.hint}>
             When several edges arrive, run after the first (any) or wait for all active ones.
           </div>
         </div>
