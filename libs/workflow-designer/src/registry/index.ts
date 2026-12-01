@@ -94,7 +94,6 @@ export {
   getRetrievalSource,
   type RetrievalSourceDef,
 } from '@openjcockpit/workflow-designer-core';
-export { builtInTools, getTool, type ToolDef } from '@openjcockpit/workflow-designer-core';
 export type {
   AnnotationFormProps,
   AnnotationType,

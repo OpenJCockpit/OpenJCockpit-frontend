@@ -188,18 +188,17 @@ Entry point.
 
 ```jsonc
 "config": {
-  "provider": "anthropic",
-  "model": "claude-sonnet-5",
-  "systemPrompt": "You are a research assistant.",   // templated, optional
+  "agentRef": "local:researcher",                      // agent from the host catalog: local:<name> or a2a:<provider>:<name>
   "prompt": "Answer: {{input1.question}}",             // templated, the task
-  "tools": ["search_kb"],                              // ids from the tool registry
+  "tools": ["search_kb"],                              // skill ids from the host skill catalog
   "maxSteps": 10                                       // positive integer
 }
 ```
 
 - Ports: `in`, `out`.
 - Output: `{ text: string }`, same as `llm`.
-- Validation: `node.agent-max-steps` (error), `node.agent-tool-duplicate` (error), `node.agent-unknown-tool` (warning; tool sets are data and can change).
+- Provider, model and system prompt belong to the referenced agent, not to the node.
+- Validation: `node.agent-ref-missing` (error), `node.agent-max-steps` (error), `node.agent-tool-duplicate` (error). Whether a ref or skill still exists is catalog data, so the schema does not check it.
 
 ### `jev`
 
@@ -253,7 +252,7 @@ Calls a JEV decision model. **Verify against official docs before finalizing.**
 
 ```jsonc
 "config": {
-  "tool": "search_kb",                      // id from the tool registry
+  "tool": "search_kb",                      // tool or skill id from the host catalog
   "arguments": { "query": "{{input1.ticket}}" }   // each value templated
 }
 ```

@@ -49,15 +49,11 @@ export const agentMeta: NodeMeta = {
   category: 'llm',
   variants: [{ id: 'agent', label: 'Agent' }],
   summary(config) {
-    if (
-      !isRecord(config) ||
-      typeof config.provider !== 'string' ||
-      typeof config.model !== 'string'
-    ) {
+    if (!isRecord(config) || typeof config.agentRef !== 'string' || config.agentRef === '') {
       return '';
     }
     const n = Array.isArray(config.tools) ? config.tools.length : 0;
-    return `${config.provider} · ${config.model} · ${plural(n, 'tool')}`;
+    return `${config.agentRef} · ${plural(n, 'tool')}`;
   },
 };
 
