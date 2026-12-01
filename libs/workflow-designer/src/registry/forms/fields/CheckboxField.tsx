@@ -1,0 +1,38 @@
+import { useId } from 'react';
+
+import { fieldMessages } from './fieldMessages';
+import { Messages, type FieldProps } from './FieldShell';
+
+export interface CheckboxFieldProps extends FieldProps {
+  checked: boolean;
+  onChange(checked: boolean): void;
+}
+
+export function CheckboxField({ label, path, hint, issues, checked, onChange, disabled }: CheckboxFieldProps) {
+  const uid = useId();
+  const errorId = `${uid}-error`;
+  const hintId = `${uid}-hint`;
+  const messages = fieldMessages(issues, path);
+  const describedBy = [hint ? hintId : '', messages.length > 0 ? errorId : ''].filter(Boolean).join(' ');
+  return (
+    <div className="field field-checkbox">
+      <label>
+        <input
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          aria-invalid={messages.length > 0 ? true : undefined}
+          aria-describedby={describedBy || undefined}
+          onChange={(e) => onChange(e.target.checked)}
+        />{' '}
+        {label}
+      </label>
+      {hint && (
+        <div id={hintId} className="field-hint">
+          {hint}
+        </div>
+      )}
+      <Messages id={errorId} messages={messages} />
+    </div>
+  );
+}

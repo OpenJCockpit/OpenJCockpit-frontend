@@ -36,6 +36,7 @@
       "@openjcockpit/spec-queue": ["./libs/spec-queue/src/index.ts"],
       "@openjcockpit/ui": ["./libs/ui/src/index.ts"],
       "@openjcockpit/ui/testing": ["./libs/ui/src/testing/index.ts"],
+      "@openjcockpit/workflow-designer": ["./libs/workflow-designer/src/index.ts"],
       "@openjcockpit/workflow-designer-core": ["./libs/workflow-designer-core/src/index.ts"],
       "@openjcockpit/workflow-designer-core/testing": ["./libs/workflow-designer-core/src/testing/index.ts"],
       "@openjcockpit/workflow": ["./libs/workflow/src/index.ts"]

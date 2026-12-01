@@ -47,3 +47,31 @@ export {
 export { validateWorkflow, type IssueLevel, type ValidationIssue } from './validate';
 export { fromDefinition, toDefinition, type EditorState } from './mapping';
 export { defaultMatchesType, type Variable, type VariableType } from './variables';
+export {
+  absolutePosition,
+  DEFAULT_GROUP_SIZE,
+  DEFAULT_NOTE_SIZE,
+  GROUP_TYPE,
+  GROUP_Z_INDEX,
+  isAnnotationNode,
+  isGroupNode,
+  isWorkflowNode,
+  MIN_GROUP_SIZE,
+  MIN_NOTE_SIZE,
+  nodeLabelOf,
+  NOTE_TYPE,
+  type AnnotationFlowNode,
+  type AnnotationNodeData,
+  type AnnotationPatch,
+  type AppNode,
+  type EditorAnnotation,
+  type WorkflowFlowNode,
+  type WorkflowNodeData,
+} from './appNode';
+export { builtInTools, getTool, type ToolDef } from './tools';
+export {
+  builtInRetrievalSources,
+  getRetrievalSource,
+  type RetrievalSourceDef,
+} from './retrievalSources';
+export { defineNodeType, findDuplicates, IN_PORT, OUT_PORT } from './nodeTypes/types';
