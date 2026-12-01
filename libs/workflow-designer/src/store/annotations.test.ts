@@ -1,12 +1,18 @@
 // @vitest-environment node
 import { fixtureDefinition } from '@openjcockpit/workflow-designer-core/testing';
 const triageFixture = fixtureDefinition();
-import { absolutePosition, isAnnotationNode, isGroupNode, type AppNode } from '@openjcockpit/workflow-designer-core';
+import {
+  absolutePosition,
+  isAnnotationNode,
+  isGroupNode,
+  type AppNode,
+} from '@openjcockpit/workflow-designer-core';
 import { fromDefinition, WorkflowSchema } from '@openjcockpit/workflow-designer-core';
 import { createWorkflowStore } from './createWorkflowStore';
 import { selectSelectedFragment } from './selectors';
 
-const demo = () => createWorkflowStore(fromDefinition(WorkflowSchema.parse(structuredClone(triageFixture))));
+const demo = () =>
+  createWorkflowStore(fromDefinition(WorkflowSchema.parse(structuredClone(triageFixture))));
 type Store = ReturnType<typeof demo>;
 
 const node = (s: Store, id: string) => s.getState().nodes.find((n) => n.id === id)!;
@@ -17,7 +23,11 @@ const annotationOf = (s: Store, id: string) => {
 };
 const abs = (s: Store, id: string) => absolutePosition(node(s, id), s.getState().nodes);
 const flush = () => new Promise<void>((r) => queueMicrotask(r)); // history treats one tick as one gesture
-const nodeIdsInDefinition = (s: Store) => s.getState().getDefinition().nodes.map((n) => n.id);
+const nodeIdsInDefinition = (s: Store) =>
+  s
+    .getState()
+    .getDefinition()
+    .nodes.map((n) => n.id);
 
 /** Groups jev1 (200,120) and llm1 (0,280); both are 180x60 until measured. */
 async function grouped() {
@@ -33,17 +43,28 @@ describe('notes', () => {
     const issuesBefore = s.getState().issues;
     const id = s.getState().addNote({ x: 10, y: 20 });
     expect(id).toBe('note1');
-    expect(node(s, id)).toMatchObject({ type: 'note', selected: true, position: { x: 10, y: 20 }, width: 200, height: 120 });
+    expect(node(s, id)).toMatchObject({
+      type: 'note',
+      selected: true,
+      position: { x: 10, y: 20 },
+      width: 200,
+      height: 120,
+    });
     expect(s.getState().nodes.filter((n) => n.selected)).toHaveLength(1);
     expect(s.getState().dirty).toBe(true);
     expect(nodeIdsInDefinition(s)).not.toContain(id);
-    expect(s.getState().getDefinition().annotations).toEqual([{ id, kind: 'note', text: '', color: 'yellow' }]);
+    expect(s.getState().getDefinition().annotations).toEqual([
+      { id, kind: 'note', text: '', color: 'yellow' },
+    ]);
     expect(s.getState().issues).toEqual(issuesBefore); // no graph rule sees it
   });
 
   it('gives each note a fresh id', () => {
     const s = demo();
-    expect([s.getState().addNote({ x: 0, y: 0 }), s.getState().addNote({ x: 0, y: 0 })]).toEqual(['note1', 'note2']);
+    expect([s.getState().addNote({ x: 0, y: 0 }), s.getState().addNote({ x: 0, y: 0 })]).toEqual([
+      'note1',
+      'note2',
+    ]);
   });
 
   it('updateAnnotation edits text and colour, one undo step per typing run', async () => {
@@ -74,13 +95,23 @@ describe('notes', () => {
     const s = demo();
     const id = s.getState().addNote({ x: 100, y: 100 });
     s.getState().updateAnnotation(id, { text: 'keep me', color: 'green' });
-    s.getState().onNodesChange([{ type: 'dimensions', id, dimensions: { width: 300, height: 90 }, setAttributes: true }]);
+    s.getState().onNodesChange([
+      { type: 'dimensions', id, dimensions: { width: 300, height: 90 }, setAttributes: true },
+    ]);
     const fragment = selectSelectedFragment(s.getState());
     expect(fragment.nodes.map((n) => n.id)).toEqual([id]);
     const [pasted] = s.getState().insertFragment(fragment, { x: 40, y: 40 });
     expect(pasted).toBe('note2');
-    expect(node(s, pasted)).toMatchObject({ type: 'note', position: { x: 140, y: 140 }, width: 300, height: 90, selected: true });
-    expect(node(s, pasted).data).toEqual({ annotation: { id: 'note2', kind: 'note', text: 'keep me', color: 'green' } });
+    expect(node(s, pasted!)).toMatchObject({
+      type: 'note',
+      position: { x: 140, y: 140 },
+      width: 300,
+      height: 90,
+      selected: true,
+    });
+    expect(node(s, pasted!).data).toEqual({
+      annotation: { id: 'note2', kind: 'note', text: 'keep me', color: 'green' },
+    });
     expect(node(s, id).selected).toBe(false);
   });
 
@@ -113,8 +144,12 @@ describe('notes', () => {
     const id = s.getState().addNote({ x: 0, y: 0 });
     s.getState().markSaved();
     await flush();
-    s.getState().onNodesChange([{ type: 'dimensions', id, dimensions: { width: 250, height: 100 }, setAttributes: true }]);
-    s.getState().onNodesChange([{ type: 'dimensions', id, dimensions: { width: 260, height: 110 }, setAttributes: true }]);
+    s.getState().onNodesChange([
+      { type: 'dimensions', id, dimensions: { width: 250, height: 100 }, setAttributes: true },
+    ]);
+    s.getState().onNodesChange([
+      { type: 'dimensions', id, dimensions: { width: 260, height: 110 }, setAttributes: true },
+    ]);
     expect(s.getState().dirty).toBe(true);
     expect(s.getState().getDefinition().ui?.sizes?.[id]).toEqual({ w: 260, h: 110 });
     s.getState().undo();
@@ -126,7 +161,9 @@ describe('notes', () => {
     const s = demo();
     const id = s.getState().addNote({ x: 0, y: 0 });
     s.getState().markSaved();
-    s.getState().onNodesChange([{ type: 'dimensions', id, dimensions: { width: 200, height: 120 } }]);
+    s.getState().onNodesChange([
+      { type: 'dimensions', id, dimensions: { width: 200, height: 120 } },
+    ]);
     expect(s.getState().dirty).toBe(false);
   });
 });
@@ -135,23 +172,36 @@ describe('groupNodes', () => {
   it('wraps the members with 24px padding and keeps them where they are', async () => {
     const { s, id } = await grouped();
     expect(id).toBe('group1');
-    expect(node(s, id)).toMatchObject({ type: 'group', position: { x: -24, y: 96 }, width: 428, height: 268, selected: true });
+    expect(node(s, id)).toMatchObject({
+      type: 'group',
+      position: { x: -24, y: 96 },
+      width: 428,
+      height: 268,
+      selected: true,
+    });
     expect(node(s, 'jev1')).toMatchObject({ parentId: id, position: { x: 224, y: 24 } });
     expect(node(s, 'llm1')).toMatchObject({ parentId: id, position: { x: 24, y: 184 } });
     expect(abs(s, 'jev1')).toEqual({ x: 200, y: 120 });
     expect(abs(s, 'llm1')).toEqual({ x: 0, y: 280 });
-    expect(s.getState().nodes.filter((n) => n.selected).map((n) => n.id)).toEqual([id]);
+    expect(
+      s
+        .getState()
+        .nodes.filter((n) => n.selected)
+        .map((n) => n.id),
+    ).toEqual([id]);
   });
 
   it('puts the group before its members', async () => {
     const { s } = await grouped();
-    expect(s.getState().nodes[0].id).toBe('group1');
+    expect(s.getState().nodes[0]!.id).toBe('group1');
   });
 
   it('saves absolute positions and the member list, without touching nodes', async () => {
     const { s } = await grouped();
     const def = s.getState().getDefinition();
-    expect(def.annotations).toEqual([{ id: 'group1', kind: 'group', title: 'Group', color: 'blue', members: ['jev1', 'llm1'] }]);
+    expect(def.annotations).toEqual([
+      { id: 'group1', kind: 'group', title: 'Group', color: 'blue', members: ['jev1', 'llm1'] },
+    ]);
     expect(def.ui?.positions?.jev1).toEqual({ x: 200, y: 120 });
     expect(def.nodes.map((n) => n.id)).toEqual(['input1', 'jev1', 'llm1', 'out_high', 'out_low']);
     expect(def.ui?.sizes?.group1).toEqual({ w: 428, h: 268 });
@@ -164,7 +214,13 @@ describe('groupNodes', () => {
     expect(s.getState().dirty).toBe(true);
     expect(s.getState().issues).toEqual(issues);
     s.getState().undo();
-    expect(s.getState().nodes.map((n) => n.id)).toEqual(['input1', 'jev1', 'llm1', 'out_high', 'out_low']);
+    expect(s.getState().nodes.map((n) => n.id)).toEqual([
+      'input1',
+      'jev1',
+      'llm1',
+      'out_high',
+      'out_low',
+    ]);
     expect(node(s, 'jev1').parentId).toBeUndefined();
     expect(s.getState().dirty).toBe(false);
     s.getState().redo();
@@ -192,7 +248,12 @@ describe('groupNodes', () => {
     const note = s.getState().addNote({ x: 500, y: 0 });
     const id = s.getState().groupNodes([note, 'input1'])!;
     expect(node(s, note).parentId).toBe(id);
-    expect(s.getState().getDefinition().annotations.find((a) => a.id === id)).toMatchObject({ members: ['input1', note] });
+    expect(
+      s
+        .getState()
+        .getDefinition()
+        .annotations.find((a) => a.id === id),
+    ).toMatchObject({ members: ['input1', note] });
   });
 });
 
@@ -260,8 +321,12 @@ describe('membership', () => {
     const { s, id } = await grouped();
     await flush();
     // out_low's centre lands inside the group's bounds: x -24..404, y 96..364
-    s.getState().onNodesChange([{ type: 'position', id: 'out_low', position: { x: 100, y: 200 }, dragging: true }]);
-    s.getState().onNodesChange([{ type: 'position', id: 'out_low', position: { x: 100, y: 200 }, dragging: false }]);
+    s.getState().onNodesChange([
+      { type: 'position', id: 'out_low', position: { x: 100, y: 200 }, dragging: true },
+    ]);
+    s.getState().onNodesChange([
+      { type: 'position', id: 'out_low', position: { x: 100, y: 200 }, dragging: false },
+    ]);
     expect(node(s, 'out_low').parentId).toBe(id);
     expect(abs(s, 'out_low')).toEqual({ x: 100, y: 200 });
     s.getState().undo();
@@ -273,8 +338,12 @@ describe('membership', () => {
     const { s } = await grouped();
     await flush();
     // A child's position is relative to its group (at -24,96), so this is (876,996) on the canvas.
-    s.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x: 900, y: 900 }, dragging: true }]);
-    s.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x: 900, y: 900 }, dragging: false }]);
+    s.getState().onNodesChange([
+      { type: 'position', id: 'llm1', position: { x: 900, y: 900 }, dragging: true },
+    ]);
+    s.getState().onNodesChange([
+      { type: 'position', id: 'llm1', position: { x: 900, y: 900 }, dragging: false },
+    ]);
     expect(node(s, 'llm1').parentId).toBeUndefined();
     expect(node(s, 'llm1').position).toEqual({ x: 876, y: 996 });
     expect(s.getState().getDefinition().annotations[0]).toMatchObject({ members: ['jev1'] });
@@ -283,14 +352,18 @@ describe('membership', () => {
   it('a member moved within its group stays in it', async () => {
     const { s, id } = await grouped();
     await flush();
-    s.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x: 60, y: 200 }, dragging: false }]);
+    s.getState().onNodesChange([
+      { type: 'position', id: 'llm1', position: { x: 60, y: 200 }, dragging: false },
+    ]);
     expect(node(s, 'llm1')).toMatchObject({ parentId: id, position: { x: 60, y: 200 } });
   });
 
   it('dragging a group moves it without changing its members', async () => {
     const { s, id } = await grouped();
     await flush();
-    s.getState().onNodesChange([{ type: 'position', id, position: { x: 100, y: 100 }, dragging: false }]);
+    s.getState().onNodesChange([
+      { type: 'position', id, position: { x: 100, y: 100 }, dragging: false },
+    ]);
     expect(node(s, 'jev1')).toMatchObject({ parentId: id, position: { x: 224, y: 24 } });
     expect(abs(s, 'jev1')).toEqual({ x: 324, y: 124 });
   });
@@ -298,7 +371,9 @@ describe('membership', () => {
   it('the smallest group wins when groups overlap', async () => {
     const { s } = await grouped();
     const small = s.getState().groupNodes(['out_high', 'out_low'])!;
-    s.getState().onNodesChange([{ type: 'position', id: small, position: { x: 0, y: 200 }, dragging: false }]);
+    s.getState().onNodesChange([
+      { type: 'position', id: small, position: { x: 0, y: 200 }, dragging: false },
+    ]);
     await flush();
     // Every node whose centre is inside more than one group joins the smaller one; here just check no nesting.
     expect(isGroupNode(node(s, small))).toBe(true);
@@ -318,7 +393,7 @@ describe('copy of grouped nodes', () => {
     const ids = s.getState().insertFragment(fragment, { x: 10, y: 10 });
     expect(ids).toHaveLength(2);
     for (const id of ids) expect(node(s, id).parentId).toBeUndefined();
-    expect(abs(s, ids[0])).toEqual({ x: 210, y: 130 });
+    expect(abs(s, ids[0]!)).toEqual({ x: 210, y: 130 });
   });
 });
 
@@ -358,7 +433,12 @@ describe('the format boundary', () => {
     s.getState().updateAnnotation(note, { text: 'hello' });
     const again = createWorkflowStore(fromDefinition(s.getState().getDefinition()));
     expect(again.getState().getDefinition()).toEqual(s.getState().getDefinition());
-    expect(again.getState().nodes.filter(isAnnotationNode).map((n) => n.id)).toEqual(['group1', note]);
+    expect(
+      again
+        .getState()
+        .nodes.filter(isAnnotationNode)
+        .map((n) => n.id),
+    ).toEqual(['group1', note]);
     expect(again.getState().dirty).toBe(false);
   });
 
@@ -366,6 +446,7 @@ describe('the format boundary', () => {
     const { s } = await grouped();
     const reloaded = fromDefinition(s.getState().getDefinition());
     const order = reloaded.nodes.map((n: AppNode) => n.id);
-    for (const n of reloaded.nodes) if (n.parentId) expect(order.indexOf(n.parentId)).toBeLessThan(order.indexOf(n.id));
+    for (const n of reloaded.nodes)
+      {if (n.parentId) expect(order.indexOf(n.parentId)).toBeLessThan(order.indexOf(n.id));}
   });
 });

@@ -3,7 +3,13 @@ import { rewriteConfigReferences } from './rename';
 
 describe('rewriteConfigReferences', () => {
   it('walks nested objects and arrays and only rewrites strings', () => {
-    const config = { a: '{{x.y}}', n: 3, ok: true, nil: null, list: ['{{x.z}}', { deep: 'v {{x}}' }] };
+    const config = {
+      a: '{{x.y}}',
+      n: 3,
+      ok: true,
+      nil: null,
+      list: ['{{x.z}}', { deep: 'v {{x}}' }],
+    };
     expect(rewriteConfigReferences(config, 'x', 'w')).toEqual({
       a: '{{w.y}}',
       n: 3,

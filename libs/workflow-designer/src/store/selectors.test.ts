@@ -31,7 +31,9 @@ describe('selectors', () => {
     const a = store.getState().addNode('input', { x: 0, y: 0 })!;
     const b = store.getState().addNode('output', { x: 0, y: 0 })!;
     const before = selectNodeById(a)(store.getState());
-    store.getState().onNodesChange([{ type: 'position', id: b, position: { x: 5, y: 5 }, dragging: true }]);
+    store
+      .getState()
+      .onNodesChange([{ type: 'position', id: b, position: { x: 5, y: 5 }, dragging: true }]);
     expect(selectNodeById(a)(store.getState())).toBe(before);
   });
 });

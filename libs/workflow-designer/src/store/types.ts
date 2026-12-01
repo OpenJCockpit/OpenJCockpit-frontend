@@ -1,7 +1,24 @@
-import type { Edge, OnConnect, OnEdgesChange, OnNodesChange, Viewport, XYPosition } from '@xyflow/react';
+import type {
+  Edge,
+  OnConnect,
+  OnEdgesChange,
+  OnNodesChange,
+  Viewport,
+  XYPosition,
+} from '@xyflow/react';
 
-import type { AnnotationNodeData, AnnotationPatch, AppNode, WorkflowNodeData } from '@openjcockpit/workflow-designer-core';
-import type { EditorState, ValidationIssue, VariableType, Workflow } from '@openjcockpit/workflow-designer-core';
+import type {
+  AnnotationNodeData,
+  AnnotationPatch,
+  AppNode,
+  WorkflowNodeData,
+} from '@openjcockpit/workflow-designer-core';
+import type {
+  EditorState,
+  ValidationIssue,
+  VariableType,
+  Workflow,
+} from '@openjcockpit/workflow-designer-core';
 
 export interface WorkflowState {
   // Document. Same fields as EditorState, so toDefinition(state) works directly.
@@ -25,14 +42,29 @@ export interface WorkflowState {
   canRedo: boolean;
 }
 
-export type RenameResult = { ok: true } | { ok: false; reason: 'not-found' | 'invalid-id' | 'duplicate-id' };
+export type RenameResult =
+  { ok: true } | { ok: false; reason: 'not-found' | 'invalid-id' | 'duplicate-id' };
 
-export type RenameVariableResult = { ok: true } | { ok: false; reason: 'not-found' | 'invalid-name' | 'duplicate-name' };
+export type RenameVariableResult =
+  { ok: true } | { ok: false; reason: 'not-found' | 'invalid-name' | 'duplicate-name' };
 
 export interface GraphFragment {
   /** Workflow nodes and notes, at absolute positions. Groups are not copied. */
-  nodes: Array<{ id: string; type: string; position: XYPosition; data: WorkflowNodeData | AnnotationNodeData; width?: number; height?: number }>;
-  edges: Array<{ source: string; sourceHandle?: string | null; target: string; targetHandle?: string | null; label?: string }>;
+  nodes: Array<{
+    id: string;
+    type: string;
+    position: XYPosition;
+    data: WorkflowNodeData | AnnotationNodeData;
+    width?: number;
+    height?: number;
+  }>;
+  edges: Array<{
+    source: string;
+    sourceHandle?: string | null;
+    target: string;
+    targetHandle?: string | null;
+    label?: string;
+  }>;
 }
 
 export interface WorkflowActions {

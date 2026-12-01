@@ -22,8 +22,15 @@ export interface Rect {
 }
 
 export function sizeOf(n: AppNode): { w: number; h: number } {
-  const fallback = isGroupNode(n) ? DEFAULT_GROUP_SIZE : isAnnotationNode(n) ? DEFAULT_NOTE_SIZE : FALLBACK_NODE_SIZE;
-  return { w: n.measured?.width ?? n.width ?? fallback.w, h: n.measured?.height ?? n.height ?? fallback.h };
+  const fallback = isGroupNode(n)
+    ? DEFAULT_GROUP_SIZE
+    : isAnnotationNode(n)
+      ? DEFAULT_NOTE_SIZE
+      : FALLBACK_NODE_SIZE;
+  return {
+    w: n.measured?.width ?? n.width ?? fallback.w,
+    h: n.measured?.height ?? n.height ?? fallback.h,
+  };
 }
 
 /** Absolute bounds of a node. */
@@ -35,10 +42,16 @@ export function rectOf(n: AppNode, nodes: readonly AppNode[]): Rect {
 export function boundsOf(rects: Rect[]): Rect {
   const x = Math.min(...rects.map((r) => r.x));
   const y = Math.min(...rects.map((r) => r.y));
-  return { x, y, w: Math.max(...rects.map((r) => r.x + r.w)) - x, h: Math.max(...rects.map((r) => r.y + r.h)) - y };
+  return {
+    x,
+    y,
+    w: Math.max(...rects.map((r) => r.x + r.w)) - x,
+    h: Math.max(...rects.map((r) => r.y + r.h)) - y,
+  };
 }
 
-const contains = (r: Rect, p: XYPosition) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+const contains = (r: Rect, p: XYPosition) =>
+  p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 
 /** The group whose bounds contain `point`. The smallest wins when groups overlap. */
 export function groupAt(point: XYPosition, nodes: readonly AppNode[]): string | undefined {
@@ -71,14 +84,19 @@ export function reparent(nodes: AppNode[], id: string, groupId: string | undefin
   const node = nodes.find((n) => n.id === id);
   if (!node || isGroupNode(node) || node.parentId === groupId) return nodes;
   const abs = absolutePosition(node, nodes);
-  const group = groupId === undefined ? undefined : nodes.find((n) => n.id === groupId && isGroupNode(n));
+  const group =
+    groupId === undefined ? undefined : nodes.find((n) => n.id === groupId && isGroupNode(n));
   if (groupId !== undefined && !group) return nodes;
   return groupsFirst(
     nodes.map((n) => {
       if (n.id !== id) return n;
       if (!group) return detached(n, abs);
-      return { ...n, parentId: group.id, position: { x: abs.x - group.position.x, y: abs.y - group.position.y } } as AppNode;
-    })
+      return {
+        ...n,
+        parentId: group.id,
+        position: { x: abs.x - group.position.x, y: abs.y - group.position.y },
+      };
+    }),
   );
 }
 
@@ -109,7 +127,12 @@ export function releaseOrphans(previous: readonly AppNode[], next: AppNode[]): A
   return next.map((n) => {
     if (n.parentId === undefined || ids.has(n.parentId)) return n;
     const parent = previous.find((p) => p.id === n.parentId);
-    return detached(n, parent ? { x: parent.position.x + n.position.x, y: parent.position.y + n.position.y } : n.position);
+    return detached(
+      n,
+      parent
+        ? { x: parent.position.x + n.position.x, y: parent.position.y + n.position.y }
+        : n.position,
+    );
   });
 }
 
@@ -120,8 +143,10 @@ export function fitGroup(nodes: AppNode[], groupId: string, rect: Rect): AppNode
   const dx = group.position.x - rect.x;
   const dy = group.position.y - rect.y;
   return nodes.map((n) => {
-    if (n.id === groupId) return { ...n, position: { x: rect.x, y: rect.y }, width: rect.w, height: rect.h } as AppNode;
-    if (n.parentId === groupId) return { ...n, position: { x: n.position.x + dx, y: n.position.y + dy } } as AppNode;
+    if (n.id === groupId)
+      {return { ...n, position: { x: rect.x, y: rect.y }, width: rect.w, height: rect.h };}
+    if (n.parentId === groupId)
+      {return { ...n, position: { x: n.position.x + dx, y: n.position.y + dy } };}
     return n;
   });
 }
@@ -133,7 +158,12 @@ export function refitGroups(nodes: AppNode[]): AppNode[] {
     const members = next.filter((n) => n.parentId === g.id);
     if (members.length === 0) continue;
     const b = boundsOf(members.map((m) => rectOf(m, next)));
-    next = fitGroup(next, g.id, { x: b.x - GROUP_PADDING, y: b.y - GROUP_PADDING, w: b.w + 2 * GROUP_PADDING, h: b.h + 2 * GROUP_PADDING });
+    next = fitGroup(next, g.id, {
+      x: b.x - GROUP_PADDING,
+      y: b.y - GROUP_PADDING,
+      w: b.w + 2 * GROUP_PADDING,
+      h: b.h + 2 * GROUP_PADDING,
+    });
   }
   return next;
 }
