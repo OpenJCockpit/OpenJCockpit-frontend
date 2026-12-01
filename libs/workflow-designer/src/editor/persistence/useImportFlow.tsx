@@ -2,7 +2,7 @@ import { useCallback, useState, type ReactElement } from 'react';
 
 import { importWorkflowText, type ImportOutcome } from '../../persistence';
 import { useWorkflowStoreApi } from '../../store';
-import Dialog from '../shared/Dialog';
+import Dialog, { DialogActions } from '../shared/Dialog';
 import { useAutoLayout } from '../shared/useAutoLayout';
 import ImportDialog from './ImportDialog';
 
@@ -51,14 +51,14 @@ export function useImportFlow(): {
     confirming !== undefined ? (
       <Dialog title="Replace the open workflow?" onClose={() => setConfirming(undefined)}>
         <p>This workflow has unsaved changes. Importing the file replaces them.</p>
-        <div className="dialog__actions">
+        <DialogActions>
           <button type="button" onClick={() => run(confirming)}>
             Replace
           </button>
           <button type="button" onClick={() => setConfirming(undefined)}>
             Cancel
           </button>
-        </div>
+        </DialogActions>
       </Dialog>
     ) : imported ? (
       <ImportDialog

@@ -7,6 +7,7 @@ import Inspector from './editor/inspector/Inspector';
 import Palette from './editor/palette/Palette';
 import { EMPTY_CATALOG, HostCatalogProvider, type HostCatalog } from './catalog';
 import { WorkflowStoreProvider, type WorkflowStoreApi } from './store';
+import styles from './WorkflowDesigner.module.scss';
 
 function Shortcuts() {
   useShortcuts();
@@ -18,9 +19,9 @@ export function DesignerLayout() {
   return (
     <ReactFlowProvider>
       <Shortcuts />
-      <div className="app">
+      <div className={styles.root}>
         <Toolbar />
-        <div className="app-body">
+        <div className={styles.body}>
           <Editor>
             <Palette />
             <Inspector />

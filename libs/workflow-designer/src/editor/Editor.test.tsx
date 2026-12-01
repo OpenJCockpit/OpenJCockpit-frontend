@@ -225,7 +225,7 @@ describe('dropping a workflow file', () => {
 
   it('shows a drop hint while files are dragged over the canvas', async () => {
     const canvas = await renderImportApp();
-    const zone = canvas.closest('.editor__canvas') as HTMLElement;
+    const zone = canvas.closest('[data-connection]') as HTMLElement;
     fireEvent.dragEnter(zone, { dataTransfer: { types: ['Files'] } });
     fireEvent.dragEnter(canvas, { dataTransfer: { types: ['Files'] } });
     fireEvent.dragLeave(canvas, { dataTransfer: { types: ['Files'] } });

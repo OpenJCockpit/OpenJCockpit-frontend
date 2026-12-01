@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import styles from './FloatingCard.module.scss';
 
 interface Props {
   className: string;
@@ -13,23 +14,23 @@ export default function FloatingCard({ className, label, side, children }: Props
 
   return (
     <aside
-      className={`card card--${side} ${className}`}
+      className={`${styles.card} ${side === 'left' ? styles.left : styles.right} ${className}`}
       aria-label={label}
       data-collapsed={collapsed}
     >
-      <div className="card__header">
-        <span className="card__title" onClick={() => setCollapsed((c) => !c)}>
+      <div className={styles.header}>
+        <span className={styles.title} onClick={() => setCollapsed((c) => !c)}>
           {label}
         </span>
         <button
           type="button"
-          className="card__toggle"
+          className={styles.toggle}
           aria-expanded={!collapsed}
           aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${label.toLowerCase()}`}
           onClick={() => setCollapsed((c) => !c)}
         >
           <svg
-            className="card__chevron"
+            className={styles.chevron}
             width="14"
             height="14"
             viewBox="0 0 16 16"
@@ -44,7 +45,7 @@ export default function FloatingCard({ className, label, side, children }: Props
           </svg>
         </button>
       </div>
-      <div className="card__body" hidden={collapsed}>
+      <div className={styles.body} hidden={collapsed}>
         {children}
       </div>
     </aside>

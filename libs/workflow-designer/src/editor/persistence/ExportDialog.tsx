@@ -1,5 +1,5 @@
 import type { ExportOutcome } from '../../persistence';
-import Dialog from '../shared/Dialog';
+import Dialog, { DialogActions } from '../shared/Dialog';
 
 type Blocked = Exclude<ExportOutcome, { ok: true }>;
 
@@ -15,11 +15,11 @@ export default function ExportDialog({ outcome, onShowProblems, onExportAnyway, 
     return (
       <Dialog title="Can't export" onClose={onClose}>
         <p>{outcome.message}</p>
-        <div className="dialog__actions">
+        <DialogActions>
           <button type="button" onClick={onClose}>
             Close
           </button>
-        </div>
+        </DialogActions>
       </Dialog>
     );
   }
@@ -30,7 +30,7 @@ export default function ExportDialog({ outcome, onShowProblems, onExportAnyway, 
         {n} {n === 1 ? 'error' : 'errors'}. A workflow with errors is likely to be rejected by the
         system that runs it.
       </p>
-      <div className="dialog__actions">
+      <DialogActions>
         <button type="button" onClick={onShowProblems}>
           Show problems
         </button>
@@ -40,7 +40,7 @@ export default function ExportDialog({ outcome, onShowProblems, onExportAnyway, 
         <button type="button" onClick={onClose}>
           Cancel
         </button>
-      </div>
+      </DialogActions>
     </Dialog>
   );
 }
