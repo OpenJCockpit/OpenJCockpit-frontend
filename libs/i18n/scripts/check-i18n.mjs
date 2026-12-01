@@ -100,7 +100,8 @@ for (const file of sourceFiles) {
   }
   // Keys held in maps, ternaries or `labelKey` fields reach t() through a variable; a quoted full key counts.
   for (const [, key] of text.matchAll(/['"]([a-z][\w-]*(?:\.[\w-]+)+)['"]/gi)) quoted.add(key);
-  for (const [, prefix] of text.matchAll(/\bt\(\s*`([\w.:-]*)\$\{/g)) {
+  // `tr(...)` (workflow designer labels) and `loose(t)(...)` (its issue messages) wrap t() with the same keys.
+  for (const [, prefix] of text.matchAll(/(?:\bt|\btr|\bloose\(t\))\(\s*`([\w.:-]*)\$\{/g)) {
     dynamicPrefixes.push(prefix.slice(prefix.indexOf(':') + 1));
   }
 }
