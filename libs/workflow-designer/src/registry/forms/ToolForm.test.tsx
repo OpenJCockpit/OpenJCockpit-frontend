@@ -1,43 +1,47 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { HostCatalogProvider, type HostCatalog } from '../../catalog';
 import { ToolForm } from './ToolForm';
 
-const setup = (c: Record<string, unknown>) => {
+const catalog: HostCatalog = {
+  agents: [],
+  skills: [{ id: 'search_kb', label: 'Search knowledge base', description: 'Finds articles.' }],
+};
+
+const setup = (c: Record<string, unknown>, withCatalog: HostCatalog | null = catalog) => {
   const onChange = vi.fn();
-  render(<ToolForm nodeId="n" config={structuredClone(c)} issues={[]} onChange={onChange} />);
+  const form = <ToolForm nodeId="n" config={structuredClone(c)} issues={[]} onChange={onChange} />;
+  render(
+    withCatalog ? <HostCatalogProvider catalog={withCatalog}>{form}</HostCatalogProvider> : form,
+  );
   return onChange;
 };
 
 describe('ToolForm', () => {
-  it('changing the tool emits arguments for the new tool, keeping matching names', () => {
-    const onChange = setup({ tool: '', arguments: { query: 'kept', stale: 'x' } });
+  it('offers the host skills and emits the chosen tool id', () => {
+    const onChange = setup({ tool: '', arguments: { query: 'kept' } });
     fireEvent.change(screen.getByLabelText('Tool'), { target: { value: 'search_kb' } });
-    expect(onChange).toHaveBeenCalledWith({ tool: 'search_kb', arguments: { query: 'kept' } });
+    expect(onChange).toHaveBeenCalledWith({ tool: 'search_kb' });
   });
 
-  it('fills new parameters with an empty string', () => {
-    const onChange = setup({ tool: '', arguments: {} });
-    fireEvent.change(screen.getByLabelText('Tool'), { target: { value: 'search_kb' } });
-    expect(onChange).toHaveBeenCalledWith({ tool: 'search_kb', arguments: { query: '' } });
+  it('shows the description of the chosen skill', () => {
+    setup({ tool: 'search_kb', arguments: {} });
+    expect(screen.getByText('Finds articles.')).toBeInTheDocument();
   });
 
-  it('shows one field per declared parameter and the tool description', () => {
-    setup({ tool: 'search_kb', arguments: { query: 'q' } });
-    expect(screen.getByLabelText(/^query \(string\)/)).toHaveValue('q');
-    expect(screen.getByText(/Searches the knowledge base/)).toBeInTheDocument();
-  });
-
-  it('lists undeclared arguments and lets them be removed', async () => {
-    const onChange = setup({ tool: 'search_kb', arguments: { query: 'q', extra: 'e' } });
-    expect(screen.getByText('Other arguments')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Remove argument extra' }));
-    expect(onChange).toHaveBeenCalledWith({ arguments: { query: 'q' } });
-  });
-
-  it('edits arguments as key/value rows for an unknown tool', async () => {
-    const onChange = setup({ tool: 'mystery', arguments: { a: '1' } });
+  it('keeps a tool the host no longer offers, marked unknown', () => {
+    setup({ tool: 'mystery', arguments: {} });
     expect(screen.getByRole('option', { name: 'mystery (unknown)' })).toBeInTheDocument();
+  });
+
+  it('offers no tools without a host catalog', () => {
+    setup({ tool: '', arguments: {} }, null);
+    expect(within(screen.getByLabelText('Tool')).getAllByRole('option')).toHaveLength(1); // the placeholder
+  });
+
+  it('edits arguments as key/value rows', async () => {
+    const onChange = setup({ tool: 'search_kb', arguments: { a: '1' } });
     await userEvent.click(screen.getByRole('button', { name: 'Add entry' }));
     expect(onChange).toHaveBeenCalledWith({ arguments: { a: '1', key1: '' } });
   });

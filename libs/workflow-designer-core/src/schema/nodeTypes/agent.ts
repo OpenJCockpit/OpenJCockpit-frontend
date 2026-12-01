@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { getTool } from '../tools';
 import {
   defineNodeType,
   findDuplicates,
@@ -11,12 +10,10 @@ import {
 } from './types';
 
 const configSchema = z.object({
-  agentType: z.string().optional(), // id from the agent preset registry; absent = custom
-  provider: z.string(),
-  model: z.string(),
-  systemPrompt: z.string().optional(), // templated
+  // Reference into the host agent catalog: `local:<name>` or `a2a:<provider>:<name>`. Empty = not chosen yet.
+  agentRef: z.string(),
   prompt: z.string(), // templated, the task
-  tools: z.array(z.string()), // ids from the tool registry
+  tools: z.array(z.string()), // skill ids from the host skill catalog
   maxSteps: z.number(),
 });
 
@@ -25,8 +22,7 @@ export const agentType = defineNodeType({
   label: 'Agent',
   configSchema,
   defaultConfig: {
-    provider: 'anthropic',
-    model: 'claude-sonnet-5',
+    agentRef: '',
     prompt: '',
     tools: [],
     maxSteps: 10,
@@ -34,15 +30,19 @@ export const agentType = defineNodeType({
   ports: () => [IN_PORT, { ...OUT_PORT, dataType: 'string' }],
   templatedFields(config) {
     const fields: TemplatedField[] = [];
-    if (config.systemPrompt !== undefined) {
-      fields.push({ path: 'systemPrompt', value: config.systemPrompt });
-    }
     fields.push({ path: 'prompt', value: config.prompt });
     return fields;
   },
   outputPaths: () => [{ path: 'text', type: 'string' }],
   validate(config) {
     const issues: NodeIssue[] = [];
+    if (config.agentRef.trim() === '') {
+      issues.push({
+        code: 'agent-ref-missing',
+        message: 'Choose an agent.',
+        path: 'agentRef',
+      });
+    }
     if (!(Number.isInteger(config.maxSteps) && config.maxSteps > 0)) {
       issues.push({
         code: 'agent-max-steps',
@@ -50,16 +50,6 @@ export const agentType = defineNodeType({
         path: 'maxSteps',
       });
     }
-    config.tools.forEach((id, i) => {
-      if (!getTool(id)) {
-        issues.push({
-          code: 'agent-unknown-tool',
-          message: `Unknown tool "${id}".`,
-          path: `tools[${i}]`,
-          level: 'warning',
-        });
-      }
-    });
     for (const id of findDuplicates(config.tools)) {
       issues.push({
         code: 'agent-tool-duplicate',

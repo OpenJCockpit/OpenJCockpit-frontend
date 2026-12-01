@@ -1,42 +1,44 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { HostCatalogProvider, type HostCatalog } from '../../catalog';
 import { AgentForm } from './AgentForm';
 
-const base = {
-  provider: 'anthropic',
-  model: 'claude-sonnet-5',
-  prompt: 'hi',
-  tools: ['search_kb'],
-  maxSteps: 10,
+const catalog: HostCatalog = {
+  agents: [
+    { ref: 'local:writer', label: 'Writer' },
+    { ref: 'a2a:litellm:qa', label: 'QA engineer' },
+  ],
+  skills: [{ id: 'search_kb', label: 'Search knowledge base' }],
 };
+const base = { agentRef: 'local:writer', prompt: 'hi', tools: ['search_kb'], maxSteps: 10 };
 const setup = (c: Record<string, unknown> = base) => {
   const onChange = vi.fn();
-  render(<AgentForm nodeId="n" config={structuredClone(c)} issues={[]} onChange={onChange} />);
+  render(
+    <HostCatalogProvider catalog={catalog}>
+      <AgentForm nodeId="n" config={structuredClone(c)} issues={[]} onChange={onChange} />
+    </HostCatalogProvider>,
+  );
   return onChange;
 };
 
 describe('AgentForm', () => {
-  it('applies a preset when an agent type is picked', async () => {
+  it('lists the host agents and emits the chosen ref', async () => {
     const onChange = setup();
-    await userEvent.selectOptions(screen.getByLabelText('Agent type'), 'writer');
-    expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        agentType: 'writer',
-        model: 'claude-opus-5-5',
-        tools: [],
-        maxSteps: 5,
-      }),
-    );
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+      'Writer',
+      'QA engineer',
+    ]);
+    await userEvent.selectOptions(screen.getByLabelText('Agent'), 'a2a:litellm:qa');
+    expect(onChange).toHaveBeenLastCalledWith({ agentRef: 'a2a:litellm:qa' });
   });
 
-  it('picking Custom only clears agentType', async () => {
-    const onChange = setup({ ...base, agentType: 'writer' });
-    await userEvent.selectOptions(screen.getByLabelText('Agent type'), '');
-    expect(onChange).toHaveBeenLastCalledWith({ agentType: undefined });
+  it('keeps an agent the host no longer offers, marked unknown', () => {
+    setup({ ...base, agentRef: 'local:gone' });
+    expect(screen.getByRole('option', { name: 'local:gone (unknown)' })).toBeInTheDocument();
   });
 
-  it('toggles tools', async () => {
+  it('toggles skills', async () => {
     const onChange = setup();
     const box = screen.getByRole('checkbox', { name: 'Search knowledge base' });
     expect(box).toBeChecked();
@@ -44,13 +46,13 @@ describe('AgentForm', () => {
     expect(onChange).toHaveBeenLastCalledWith({ tools: [] });
   });
 
-  it('adds a tool', async () => {
+  it('adds a skill', async () => {
     const onChange = setup({ ...base, tools: [] });
     await userEvent.click(screen.getByRole('checkbox', { name: 'Search knowledge base' }));
     expect(onChange).toHaveBeenLastCalledWith({ tools: ['search_kb'] });
   });
 
-  it('shows unknown tools so they can be removed', () => {
+  it('shows unknown skills so they can be removed', () => {
     setup({ ...base, tools: ['mystery'] });
     expect(screen.getByRole('checkbox', { name: 'mystery (unknown)' })).toBeChecked();
   });

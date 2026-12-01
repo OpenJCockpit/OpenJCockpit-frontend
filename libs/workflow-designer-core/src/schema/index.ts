@@ -68,7 +68,6 @@ export {
   type WorkflowFlowNode,
   type WorkflowNodeData,
 } from './appNode';
-export { builtInTools, getTool, type ToolDef } from './tools';
 export {
   builtInRetrievalSources,
   getRetrievalSource,

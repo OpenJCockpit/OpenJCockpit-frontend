@@ -5,6 +5,7 @@ import Editor from './editor/Editor';
 import { useShortcuts } from './editor/hooks/useShortcuts';
 import Inspector from './editor/inspector/Inspector';
 import Palette from './editor/palette/Palette';
+import { EMPTY_CATALOG, HostCatalogProvider, type HostCatalog } from './catalog';
 import { WorkflowStoreProvider, type WorkflowStoreApi } from './store';
 
 function Shortcuts() {
@@ -34,10 +35,19 @@ export function DesignerLayout() {
  * The graph workflow designer. The host owns the document: create a store with
  * `createWorkflowStore`, pass it here, and read or subscribe to it to save, load or export.
  */
-export function WorkflowDesigner({ store }: { store: WorkflowStoreApi }) {
+export function WorkflowDesigner({
+  store,
+  catalog = EMPTY_CATALOG,
+}: {
+  store: WorkflowStoreApi;
+  /** Agents and skills the host offers. Without it the pickers are empty. */
+  catalog?: HostCatalog;
+}) {
   return (
     <WorkflowStoreProvider store={store}>
-      <DesignerLayout />
+      <HostCatalogProvider catalog={catalog}>
+        <DesignerLayout />
+      </HostCatalogProvider>
     </WorkflowStoreProvider>
   );
 }
