@@ -1,0 +1,33 @@
+@use '../../styles/mixins' as m;
+
+.menu {
+  position: relative;
+}
+
+.panel {
+  @include m.dropdown-panel;
+  min-width: 260px;
+  gap: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+}
+
+.rowLabel {
+  flex: 1;
+  font-size: 13px;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--wfd-border);
+  margin: 4px 0;
+}
+
+.hidden {
+  @include m.visually-hidden;
+}
