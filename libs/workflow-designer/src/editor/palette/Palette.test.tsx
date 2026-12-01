@@ -15,7 +15,7 @@ const button = (label: string) => screen.getByRole('button', { name: new RegExp(
 const renderPalette = (props: Parameters<typeof Palette>[0] = {}) =>
   renderWithStore(
     <ReactFlowProvider>
-      <Palette {...props} />
+      <Palette allowedTypes={null} {...props} />
     </ReactFlowProvider>,
   );
 
@@ -27,6 +27,18 @@ const questionTypes = (n: { data: { config?: Record<string, unknown> } }) =>
   (n.data.config!.questions as { type: string }[]).map((q) => q.type);
 
 describe('Palette', () => {
+  it('offers only the v1 node types by default', () => {
+    renderPalette({ allowedTypes: undefined });
+    const palette = screen.getByRole('complementary', { name: 'Node palette' });
+    expect(
+      within(palette)
+        .getAllByRole('heading')
+        .map((h) => h.textContent),
+    ).toEqual(['Input / Output', 'LLM', 'Logic', 'Tools', 'Annotations']);
+    expect(screen.queryByRole('button', { name: /Prompt/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Agent/ })).toBeTruthy();
+  });
+
   it('renders LLM and JEV sections with the five entries and no AI section', () => {
     renderPalette();
     const palette = screen.getByRole('complementary', { name: 'Node palette' });

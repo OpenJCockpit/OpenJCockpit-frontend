@@ -22,7 +22,7 @@ import {
 } from '../../store';
 import { memoryClipboard } from './clipboard';
 import { snapPosition } from './grid';
-import { groupByCategory, toEntries } from '../palette/paletteGroups';
+import { groupByCategory, toEntries, V1_PALETTE_TYPES } from '../palette/paletteGroups';
 import { formatKeys, SHORTCUTS } from '../shared/shortcuts';
 import { useEditorActions } from '../hooks/useEditorActions';
 import { focusNodeElement } from '../shared/useFocusNode';
@@ -331,7 +331,7 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
     return [
       {
         label: 'Add node here',
-        submenu: groupByCategory(toEntries(registry.list())).map((g) => ({
+        submenu: groupByCategory(toEntries(registry.list(), [], V1_PALETTE_TYPES)).map((g) => ({
           heading: g.label,
           items: g.items.map((entry) => ({
             label: entry.label,

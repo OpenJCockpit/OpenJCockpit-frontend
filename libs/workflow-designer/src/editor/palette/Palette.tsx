@@ -2,20 +2,29 @@ import { useMemo, useState } from 'react';
 
 import { registry as defaultRegistry, type Registry } from '../../registry';
 import { setDraggedEntry } from '../canvas/dnd';
-import { groupByCategory, toEntries } from './paletteGroups';
+import { groupByCategory, toEntries, V1_PALETTE_TYPES } from './paletteGroups';
 import FloatingCard from '../shared/FloatingCard';
 import { useAddNodeAtCenter } from '../canvas/useAddNodeAtCenter';
 import { focusNodeElement } from '../shared/useFocusNode';
 
-export default function Palette({ registry = defaultRegistry }: { registry?: Registry }) {
+export default function Palette({
+  registry = defaultRegistry,
+  allowedTypes = V1_PALETTE_TYPES,
+}: {
+  registry?: Registry;
+  /** Node types offered; `null` offers every registered type. */
+  allowedTypes?: ReadonlySet<string> | null;
+}) {
   const [query, setQuery] = useState('');
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const entries = toEntries(registry.list(), registry.annotations()).filter(
-      (e) => !q || e.label.toLowerCase().includes(q) || e.type.toLowerCase().includes(q),
-    );
+    const entries = toEntries(
+      registry.list(),
+      registry.annotations(),
+      allowedTypes ?? undefined,
+    ).filter((e) => !q || e.label.toLowerCase().includes(q) || e.type.toLowerCase().includes(q));
     return groupByCategory(entries);
-  }, [registry, query]);
+  }, [registry, allowedTypes, query]);
   const addNodeAtCenter = useAddNodeAtCenter();
 
   return (

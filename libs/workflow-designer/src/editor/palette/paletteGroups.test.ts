@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { registry, type EditorNodeType, type NodeCategory } from '../../registry';
-import { groupByCategory, toEntries } from './paletteGroups';
+import { groupByCategory, toEntries, V1_PALETTE_TYPES } from './paletteGroups';
 
 const type = (t: string, category: NodeCategory, variants?: EditorNodeType['variants']) =>
   ({
@@ -12,6 +12,14 @@ const type = (t: string, category: NodeCategory, variants?: EditorNodeType['vari
   }) as unknown as EditorNodeType;
 
 describe('toEntries', () => {
+  it('offers only the v1 node types when given the allowlist, but keeps them all in the registry', () => {
+    const offered = toEntries(registry.list(), [], V1_PALETTE_TYPES).map((e) => e.type);
+    expect(new Set(offered)).toEqual(V1_PALETTE_TYPES);
+    expect(registry.list().map((t) => t.def.type)).toEqual(
+      expect.arrayContaining(['llm', 'jev', 'http', 'retrieval', 'transform', 'map']),
+    );
+  });
+
   it('yields one entry for a type without variants', () => {
     expect(toEntries([type('a', 'io')])).toMatchObject([
       { key: 'a:default', type: 'a', label: 'A', icon: '•' },
