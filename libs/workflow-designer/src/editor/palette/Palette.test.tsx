@@ -172,3 +172,20 @@ describe('Palette', () => {
     expect(renders).toBe(before);
   });
 });
+
+describe('Palette edge cases', () => {
+  it('says so when nothing matches the filter', async () => {
+    renderPalette();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search nodes' }), 'zzzzzz');
+    expect(screen.getByText('No matching nodes')).toBeInTheDocument();
+  });
+
+  it('adds nothing for an entry the editor cannot create', async () => {
+    const [input] = registry.list();
+    const stranger = { ...input!, def: { ...input!.def, type: 'stranger' } };
+    renderPalette({ registry: createRegistry([stranger], registry.fallback) });
+    const before = workflowStore.getState().nodes;
+    await userEvent.click(screen.getAllByRole('button', { name: /./ })[1]!);
+    expect(workflowStore.getState().nodes).toBe(before);
+  });
+});

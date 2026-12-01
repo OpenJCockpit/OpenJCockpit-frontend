@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { loadFixture } from '../inspector/inspectorTestUtils';
 import { useEditorActions } from './useEditorActions';
 import { useUiStore } from '../uiStore';
+import { memoryClipboard } from '../canvas/clipboard';
 import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 const fitView = vi.fn();
@@ -114,5 +115,134 @@ describe('useEditorActions notices', () => {
     await act(async () => {});
     expect(runAutoLayout).toHaveBeenCalled();
     expect(notice()).toBe('Auto-layout applied');
+  });
+});
+
+describe('useEditorActions edge cases', () => {
+  const fragmentNode = (type: string) => ({
+    id: 'x1',
+    type,
+    position: { x: 0, y: 0 },
+    data: { config: {}, join: 'any' as const },
+  });
+
+  it('says nothing for a paste where no node could be created', () => {
+    act(() => actions.pasteFragment({ nodes: [fragmentNode('mystery')], edges: [] }));
+    expect(notice()).toBeUndefined();
+  });
+
+  it('ignores an empty fragment, and a paste with nothing on the clipboard', () => {
+    const before = workflowStore.getState().nodes;
+    act(() => actions.pasteFragment({ nodes: [], edges: [] }));
+    memoryClipboard.set(undefined);
+    act(() => actions.paste());
+    expect(workflowStore.getState().nodes).toBe(before);
+  });
+
+  it('pastes at the origin when there is no canvas to measure', () => {
+    document.body.innerHTML = '';
+    act(() => workflowStore.getState().selectNodes(['llm1']));
+    act(() => {
+      actions.copy();
+    });
+    const before = workflowStore.getState().nodes.length;
+    act(() => actions.paste());
+    expect(workflowStore.getState().nodes).toHaveLength(before + 1);
+    expect(screenToFlowPosition).not.toHaveBeenCalled();
+  });
+
+  it('adds a note at the origin when there is no canvas to measure', () => {
+    document.body.innerHTML = '';
+    screenToFlowPosition.mockClear();
+    act(() => actions.addNote());
+    const note = workflowStore.getState().nodes.find((n) => n.type === 'note')!;
+    expect(note.position).toEqual({ x: 0, y: 0 });
+    expect(screenToFlowPosition).not.toHaveBeenCalled();
+  });
+
+  it('stays quiet when auto-layout did not apply', async () => {
+    runAutoLayout.mockResolvedValueOnce(false);
+    act(() => actions.autoLayout());
+    await act(async () => {});
+    expect(notice()).toBeUndefined();
+  });
+
+  it('copies to the system clipboard when there is no clipboard event, and survives a refusal', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    act(() => workflowStore.getState().selectNodes(['llm1']));
+    let copied = false;
+    act(() => {
+      copied = actions.copy();
+    });
+    await act(async () => {});
+    expect(copied).toBe(true);
+    expect(writeText).toHaveBeenCalled();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    act(() => {
+      actions.copy();
+    });
+  });
+
+  it('copies into a clipboard event when one is given, and reports nothing to copy', () => {
+    const data = { setData: vi.fn() } as unknown as DataTransfer;
+    act(() => workflowStore.getState().selectNodes(['llm1']));
+    act(() => {
+      expect(actions.copy(data)).toBe(true);
+    });
+    expect(data.setData).toHaveBeenCalledWith('text/plain', expect.any(String));
+    act(() => workflowStore.getState().clearSelection());
+    act(() => {
+      expect(actions.cut()).toBe(false);
+    });
+  });
+
+  it('does not announce a duplicate that created nothing', () => {
+    act(() => workflowStore.getState().selectNodes(['llm1']));
+    workflowStore.setState({ insertFragment: () => [] });
+    act(() => actions.duplicate());
+    expect(notice()).toBeUndefined();
+  });
+
+  it('names what was added from whatever the store reports', () => {
+    const report = (id: string) => {
+      workflowStore.setState({ insertFragment: () => [id] });
+      act(() => workflowStore.getState().selectNodes(['llm1']));
+      act(() => actions.duplicate());
+      return notice();
+    };
+    act(() =>
+      workflowStore.setState({
+        nodes: [
+          ...workflowStore.getState().nodes,
+          {
+            id: 'g1',
+            type: 'group',
+            position: { x: 0, y: 0 },
+            data: { annotation: { id: 'g1', kind: 'group', title: '', color: 'blue' } },
+          },
+          {
+            id: 'm1',
+            type: 'mystery',
+            position: { x: 0, y: 0 },
+            data: { config: {}, join: 'any' },
+          },
+          { id: 'u1', position: { x: 0, y: 0 }, data: { config: {}, join: 'any' } },
+        ],
+      } as never),
+    );
+    expect(report('ghost')).toBe('Added node');
+    expect(report('g1')).toBe('Added group');
+    expect(report('m1')).toBe('Added mystery');
+    expect(report('u1')).toBe('Added node');
+  });
+
+  it('groups and ungroups the selection', () => {
+    act(() => workflowStore.getState().selectNodes(['jev1', 'llm1']));
+    act(() => actions.groupSelection());
+    const group = workflowStore.getState().nodes.find((n) => n.type === 'group')!;
+    act(() => workflowStore.getState().selectNodes([group.id]));
+    act(() => actions.ungroupSelection());
+    expect(workflowStore.getState().nodes.some((n) => n.type === 'group')).toBe(false);
   });
 });

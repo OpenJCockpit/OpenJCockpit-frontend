@@ -102,6 +102,16 @@ describe('NumberField', () => {
     expect(screen.getByText('Enter a number.')).toBeInTheDocument();
   });
 
+  it('keeps the typed text when the stored value changes while focused', async () => {
+    const { rerender } = render(<NumberField label="N" value={2} onChange={() => {}} />);
+    const input = screen.getByLabelText('N');
+    await userEvent.type(input, '5');
+    rerender(<NumberField label="N" value={9} onChange={() => {}} />);
+    expect(input).toHaveValue('25');
+    await userEvent.tab();
+    expect(input).toHaveValue('9');
+  });
+
   it('restores the stored value on blur', async () => {
     render(<NumberField label="N" value={2} onChange={() => {}} />);
     const input = screen.getByLabelText('N');
@@ -126,6 +136,14 @@ describe('SelectField', () => {
     expect(screen.getByLabelText('S')).toHaveValue('mystery');
   });
 
+  it('renders an empty option when the value is empty and there is no placeholder', () => {
+    render(
+      <SelectField label="S" value="" options={[{ value: 'a', label: 'A' }]} onChange={() => {}} />,
+    );
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    expect(screen.getByLabelText('S')).toHaveValue('');
+  });
+
   it('shows the placeholder while the value is empty', () => {
     render(
       <SelectField
@@ -140,7 +158,31 @@ describe('SelectField', () => {
   });
 });
 
+describe('FieldShell', () => {
+  it('marks a required field', () => {
+    render(<TextField label="Name" required value="" onChange={() => {}} />);
+    expect(screen.getByLabelText(/^Name/)).toBeRequired();
+    expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('looks up issues without an issues array', () => {
+    render(<TextField label="Name" path="p" value="" onChange={() => {}} />);
+    expect(screen.getByLabelText('Name')).not.toHaveAttribute('aria-invalid');
+  });
+});
+
 describe('CheckboxField', () => {
+  it('shows a hint and links it to the checkbox', () => {
+    render(<CheckboxField label="C" hint="Because" checked={false} onChange={() => {}} />);
+    const describedBy = screen.getByLabelText('C').getAttribute('aria-describedby')!;
+    expect(document.getElementById(describedBy)).toHaveTextContent('Because');
+  });
+
+  it('can be disabled', () => {
+    render(<CheckboxField label="C" disabled checked={false} onChange={() => {}} />);
+    expect(screen.getByLabelText('C')).toBeDisabled();
+  });
+
   it('reports the new checked state', async () => {
     const onChange = vi.fn();
     render(<CheckboxField label="C" checked={false} onChange={onChange} />);
@@ -174,6 +216,22 @@ describe('JsonField', () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByLabelText('J')).toHaveValue('{oops');
     expect(screen.getByLabelText('J')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('reports a generic message when parsing throws something that is not an Error', () => {
+    const realParse = JSON.parse.bind(JSON);
+    vi.spyOn(JSON, 'parse').mockImplementation((text: string) => {
+      if (text === '{bad') throw 'boom';
+      return realParse(text) as unknown;
+    });
+    try {
+      render(<JsonField label="J" value={{}} onChange={() => {}} />);
+      fireEvent.change(screen.getByLabelText('J'), { target: { value: '{bad' } });
+      expect(screen.getByLabelText('J')).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByText('Invalid JSON.')).toBeInTheDocument();
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('rejects values that fail validate', async () => {

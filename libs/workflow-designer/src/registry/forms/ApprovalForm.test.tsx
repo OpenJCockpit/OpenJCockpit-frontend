@@ -30,4 +30,16 @@ describe('ApprovalForm', () => {
     fireEvent.change(screen.getByLabelText('On timeout'), { target: { value: 'proceed' } });
     expect(onChange).toHaveBeenCalledWith({ timeoutBehavior: 'proceed' });
   });
+
+  it('sets assignedTo when typed', () => {
+    const onChange = setup();
+    fireEvent.change(screen.getByLabelText('Assigned to'), { target: { value: 'ops' } });
+    expect(onChange).toHaveBeenCalledWith({ assignedTo: 'ops' });
+  });
+
+  it('emits timeoutBehavior undefined when cleared', () => {
+    const onChange = setup({ ...base, timeoutBehavior: 'reject' });
+    fireEvent.change(screen.getByLabelText('On timeout'), { target: { value: '' } });
+    expect(onChange).toHaveBeenCalledWith({ timeoutBehavior: undefined });
+  });
 });

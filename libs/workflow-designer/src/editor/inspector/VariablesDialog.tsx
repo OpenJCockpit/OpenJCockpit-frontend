@@ -20,9 +20,6 @@ export default function VariablesDialog() {
   const [added, setAdded] = useState<string>();
   if (!open) return null;
 
-  const counts = new Map<string, number>();
-  for (const v of variables) counts.set(v.name, (counts.get(v.name) ?? 0) + 1);
-
   const goTo = (nodeId: string) => {
     setOpen(false);
     focusIssue({ level: 'error', code: 'variable.use', message: '', nodeId });
@@ -45,7 +42,7 @@ export default function VariablesDialog() {
             <VariableRow
               key={i}
               variable={variable}
-              duplicate={(counts.get(variable.name) ?? 0) > 1}
+              duplicate={variables.filter((v) => v.name === variable.name).length > 1}
               uses={usage.get(variable.name) ?? []}
               autoFocusName={variable.name === added}
               onGoToNode={goTo}

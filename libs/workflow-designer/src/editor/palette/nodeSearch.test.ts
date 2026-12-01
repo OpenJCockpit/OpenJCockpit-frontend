@@ -1,4 +1,5 @@
-import { MAX_RESULTS, searchNodes, type SearchDoc } from './nodeSearch';
+import type { AppNode, ValidationIssue } from '@openjcockpit/workflow-designer-core';
+import { MAX_RESULTS, buildSearchDocs, searchNodes, type SearchDoc } from './nodeSearch';
 
 const doc = (id: string, over: Partial<SearchDoc> = {}): SearchDoc => ({
   id,
@@ -112,5 +113,80 @@ describe('searchNodes', () => {
 
   it('returns nothing when nothing matches', () => {
     expect(ids('zzz', [doc('a')])).toEqual([]);
+  });
+});
+
+describe('buildSearchDocs', () => {
+  const workflowNode = (id: string, type: string | undefined, config = {}): AppNode => ({
+    id,
+    type,
+    position: { x: 0, y: 0 },
+    data: { config, join: 'any' },
+  });
+  const issue = (over: Partial<ValidationIssue>): ValidationIssue => ({
+    level: 'error',
+    code: 'x',
+    message: 'm',
+    ...over,
+  });
+
+  it('finds a note by its text and a group by its title', () => {
+    const note = {
+      id: 'n1',
+      type: 'note',
+      position: { x: 0, y: 0 },
+      data: {
+        annotation: { id: 'n1', kind: 'note', text: 'Remember the retries', color: 'yellow' },
+      },
+    } as AppNode;
+    const group = {
+      id: 'g1',
+      type: 'group',
+      position: { x: 0, y: 0 },
+      data: { annotation: { id: 'g1', kind: 'group', title: 'Triage', color: 'blue' } },
+    } as AppNode;
+    const [n, g] = buildSearchDocs([note, group], []);
+    expect(n).toMatchObject({
+      id: 'n1',
+      type: 'note',
+      typeLabel: 'Note',
+      text: 'Remember the retries',
+    });
+    expect(n).not.toHaveProperty('label');
+    expect(g).toMatchObject({
+      id: 'g1',
+      type: 'group',
+      typeLabel: 'Group',
+      label: 'Triage',
+      text: '',
+    });
+  });
+
+  it('describes unknown types, unparseable configs and untyped nodes without failing', () => {
+    const [unknown, broken, untyped] = buildSearchDocs(
+      [
+        workflowNode('a', 'mystery'),
+        workflowNode('b', 'llm', { nonsense: 1 }),
+        workflowNode('c', undefined),
+      ],
+      [],
+    );
+    expect(unknown).toMatchObject({ type: 'mystery', typeLabel: 'mystery', summary: '', text: '' });
+    expect(broken).toMatchObject({ type: 'llm', typeLabel: 'LLM', text: '' });
+    expect(untyped).toMatchObject({ type: '', typeLabel: '' });
+  });
+
+  it('flags a node by its worst issue, and skips issues that belong to no node', () => {
+    const docs = buildSearchDocs(
+      [workflowNode('a', 'llm'), workflowNode('b', 'llm'), workflowNode('c', 'llm')],
+      [
+        issue({ level: 'warning', nodeId: 'a' }),
+        issue({ level: 'error', nodeId: 'a' }),
+        issue({ level: 'warning', nodeId: 'b' }),
+        issue({ level: 'warning', nodeId: 'b' }),
+        issue({ level: 'error' }),
+      ],
+    );
+    expect(docs.map((d) => d.level)).toEqual(['error', 'warning', undefined]);
   });
 });

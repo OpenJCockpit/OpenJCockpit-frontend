@@ -89,3 +89,68 @@ describe('NoteNode', () => {
     expect(screen.queryByLabelText('Note text')).toBeNull();
   });
 });
+
+describe('NoteNode unchanged edits', () => {
+  it('ignores other keys and does not report an unchanged value on blur', () => {
+    const actions = renderNote('old');
+    act(() => wrapper().focus());
+    fireEvent.keyDown(wrapper(), { key: 'Enter' });
+    const field = screen.getByLabelText('Note text');
+    fireEvent.keyDown(field, { key: 'a' });
+    expect(field).toBeInTheDocument();
+    fireEvent.blur(field);
+    expect(screen.queryByLabelText('Note text')).toBeNull();
+    expect(actions.updateAnnotation).not.toHaveBeenCalled();
+  });
+});
+
+describe('NoteNode edge cases', () => {
+  function renderRaw(annotation: object, actions: NodeActions | undefined) {
+    const nodes: Node[] = [
+      {
+        id: 'n1',
+        type: 'note',
+        position: { x: 0, y: 0 },
+        width: 200,
+        height: 120,
+        data: { annotation },
+      },
+    ];
+    const tree = (value: NodeActions | undefined) => (
+      <ReactFlowProvider>
+        <NodeActionsContext.Provider value={value}>
+          <div style={{ width: 800, height: 600 }}>
+            <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes} />
+          </div>
+        </NodeActionsContext.Provider>
+      </ReactFlowProvider>
+    );
+    const utils = render(tree(actions));
+    return { rerender: (value: NodeActions | undefined) => utils.rerender(tree(value)) };
+  }
+
+  it('shows the empty state when the stored annotation is of another kind', () => {
+    renderRaw({ id: 'n1', kind: 'group', title: 'x', color: 'blue' }, undefined);
+    expect(screen.getByText('Double-click to write a note')).toBeInTheDocument();
+  });
+
+  it('commits without error when the actions provider disappears mid-edit', () => {
+    const actions: NodeActions = {
+      focusNode: vi.fn(),
+      showInProblems: vi.fn(),
+      updateAnnotation: vi.fn(),
+    };
+    const { rerender } = renderRaw(
+      { id: 'n1', kind: 'note', text: 'old', color: 'yellow' },
+      actions,
+    );
+    act(() => wrapper().focus());
+    fireEvent.keyDown(wrapper(), { key: 'Enter' });
+    const field = screen.getByLabelText('Note text');
+    fireEvent.change(field, { target: { value: 'new' } });
+    rerender(undefined);
+    fireEvent.blur(screen.getByLabelText('Note text'));
+    expect(screen.queryByLabelText('Note text')).toBeNull();
+    expect(actions.updateAnnotation).not.toHaveBeenCalled();
+  });
+});

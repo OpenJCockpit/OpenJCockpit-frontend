@@ -35,6 +35,14 @@ describe('UnknownNode', () => {
     expect(ids(container)).toEqual(['in', 'custom', 'out', 'x.y']);
   });
 
+  it('maps edges without handle ids onto the default in/out handles', () => {
+    const { container } = renderNode([
+      { id: 'e1', source: 'n1', target: 'z' },
+      { id: 'e2', source: 'a', target: 'n1' },
+    ]);
+    expect(ids(container)).toEqual(['in', 'out']);
+  });
+
   it('keeps config collapsed and unmodified', () => {
     const config = { secret: 'keepme' };
     const { container } = renderNode([], config);

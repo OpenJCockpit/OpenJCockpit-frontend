@@ -232,4 +232,18 @@ describe('buildCompletionContext', () => {
     expect(c.nodes.find((n) => n.id === 'jev1')?.outputPaths).toBe('any');
     expect(c.adjacency.has('ghost')).toBe(false);
   });
+
+  it('treats a node without a type as accepting any path', () => {
+    const nodes = state.nodes.map((n) => (n.id === 'jev1' ? { ...n, type: undefined } : n));
+    const c = buildCompletionContext({ ...state, nodes }, 'llm1');
+    expect(c.nodes.find((n) => n.id === 'jev1')).toMatchObject({ type: '', outputPaths: 'any' });
+  });
+
+  it('carries the variables', () => {
+    const c = buildCompletionContext(
+      { ...state, variables: [{ name: 'tone', type: 'string', default: 'dry' }] },
+      'llm1',
+    );
+    expect(c.variables).toEqual([{ name: 'tone', type: 'string' }]);
+  });
 });

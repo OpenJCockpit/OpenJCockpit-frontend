@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 
@@ -51,5 +51,33 @@ describe('Dialog', () => {
     await user.click(screen.getByText('Opener'));
     await user.click(screen.getByRole('dialog').parentElement!);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('pulls focus back in when Tab is pressed while focus is outside the dialog', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByText('Opener'));
+    const dialog = screen.getByRole('dialog');
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.keyDown(dialog, { key: 'Tab' });
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+    expect(screen.getByText('Second')).toHaveFocus();
+  });
+
+  it('ignores disabled controls when wrapping Tab, and other keys', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dialog title="Hello" onClose={() => undefined}>
+        <button>Only</button>
+        <button disabled>Off</button>
+      </Dialog>,
+    );
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+    await user.keyboard('a');
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
 });

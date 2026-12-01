@@ -98,3 +98,21 @@ describe('summary', () => {
     expect(registry.get('agent')?.category).toBe('llm');
   });
 });
+
+describe('createRegistry annotations', () => {
+  const annotation = (kind: 'note' | 'group') => ({
+    kind,
+    label: kind,
+    icon: 'x',
+    component: Dummy,
+    form: Dummy,
+    palette: true,
+  });
+
+  it('rejects an annotation kind that repeats a node type or another annotation', () => {
+    expect(() => createRegistry([entry('note')], Dummy, [annotation('note')])).toThrow(/Duplicate/);
+    expect(() => createRegistry([], Dummy, [annotation('note'), annotation('note')])).toThrow(
+      /Duplicate/,
+    );
+  });
+});

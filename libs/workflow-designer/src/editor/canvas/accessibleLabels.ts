@@ -45,14 +45,15 @@ function portOf(
   node: AppNode,
   handle: string | null | undefined,
   direction: 'in' | 'out',
-): Port | undefined {
-  if (!isWorkflowNode(node)) return undefined;
-  const def = getNodeType(node.type ?? '');
+): { type: string; port: Port } | undefined {
+  if (!isWorkflowNode(node) || node.type === undefined) return undefined;
+  const def = getNodeType(node.type);
   if (!def) return undefined;
   const parsed = def.configSchema.safeParse(node.data.config);
   if (!parsed.success) return undefined;
   const id = resolvePort({ port: handle ?? undefined }, direction);
-  return def.ports(parsed.data).find((p) => p.id === id && p.direction === direction);
+  const port = def.ports(parsed.data).find((p) => p.id === id && p.direction === direction);
+  return port && { type: node.type, port };
 }
 
 /** xyflow's own fallback (`Edge from X to Y`) is already reasonable; this adds port names, the edge's own label, and a branch suffix. */
@@ -63,16 +64,14 @@ export function ariaLabelForEdge(edge: Edge, nodes: AppNode[]): string {
   const targetName = (targetNode && nodeLabelOf(targetNode)) ?? edge.target;
   const sourcePort = sourceNode && portOf(sourceNode, edge.sourceHandle, 'out');
   const targetPort = targetNode && portOf(targetNode, edge.targetHandle, 'in');
-  const sourcePortName =
-    sourcePort &&
-    portLabel(sourceNode.type ?? '', sourcePort.id, sourcePort.label ?? sourcePort.id);
-  const targetPortName =
-    targetPort &&
-    portLabel(targetNode.type ?? '', targetPort.id, targetPort.label ?? targetPort.id);
+  const nameOfPort = (found: typeof sourcePort) =>
+    found && portLabel(found.type, found.port.id, found.port.label ?? found.port.id);
+  const sourcePortName = nameOfPort(sourcePort);
+  const targetPortName = nameOfPort(targetPort);
   const from = sourcePortName ? `${sourceName} (${sourcePortName})` : sourceName;
   const to = targetPortName ? `${targetName} (${targetPortName})` : targetName;
   let label = tr('aria.edge', `Edge from ${from} to ${to}`, { from, to });
-  if (sourcePort?.branch && sourcePortName) {
+  if (sourcePort?.port.branch && sourcePortName) {
     label += `, ${tr('aria.branch', `${sourcePortName} branch`, { name: sourcePortName })}`;
   }
   if (typeof edge.label === 'string' && edge.label !== '') {

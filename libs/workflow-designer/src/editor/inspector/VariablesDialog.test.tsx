@@ -146,6 +146,24 @@ describe('VariablesDialog', () => {
     ).toEqual(['llm1']);
   });
 
+  it('flags every row that shares a name', () => {
+    act(() =>
+      workflowStore.getState().setVariables([
+        { name: 'same', type: 'string' },
+        { name: 'same', type: 'number' },
+        { name: 'solo', type: 'string' },
+      ]),
+    );
+    setup();
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+  });
+
+  it('closes from its close button', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(useUiStore.getState().variablesOpen).toBe(false);
+  });
+
   it('opens from the settings popover', async () => {
     const { default: SettingsPopover } = await import('../dialogs/SettingsPopover');
     act(() => useUiStore.setState({ variablesOpen: false }));

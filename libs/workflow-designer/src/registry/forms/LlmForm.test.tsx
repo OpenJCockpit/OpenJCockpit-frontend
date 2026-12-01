@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { builtInProviders } from '../providers';
 import { LlmForm } from './LlmForm';
 
 const base = {
@@ -66,5 +67,36 @@ describe('LlmForm', () => {
       target: { value: '{"type":"object"}' },
     });
     expect(onChange).toHaveBeenCalledWith({ outputSchema: { type: 'object' } });
+  });
+
+  it('changes the model from the provider list', () => {
+    const onChange = setup();
+    fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'claude-opus-5-5' } });
+    expect(onChange).toHaveBeenCalledWith({ model: 'claude-opus-5-5' });
+  });
+
+  it('edits the model as free text for an unknown provider', () => {
+    const onChange = setup({ ...base, provider: 'mystery', model: 'x' });
+    fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'y' } });
+    expect(onChange).toHaveBeenCalledWith({ model: 'y' });
+  });
+
+  it('keeps the current model when the chosen provider lists none', () => {
+    const anthropic = builtInProviders[0]!;
+    const models = anthropic.models;
+    anthropic.models = [];
+    try {
+      const onChange = setup({ ...base, provider: 'mystery', model: 'x' });
+      fireEvent.change(screen.getByLabelText('Provider'), { target: { value: 'anthropic' } });
+      expect(onChange).toHaveBeenCalledWith({ provider: 'anthropic', model: 'x' });
+    } finally {
+      anthropic.models = models;
+    }
+  });
+
+  it('sets the system prompt when typed', () => {
+    const onChange = setup({ ...base, systemPrompt: undefined });
+    fireEvent.change(screen.getByLabelText('System prompt'), { target: { value: 'Be brief' } });
+    expect(onChange).toHaveBeenCalledWith({ systemPrompt: 'Be brief' });
   });
 });

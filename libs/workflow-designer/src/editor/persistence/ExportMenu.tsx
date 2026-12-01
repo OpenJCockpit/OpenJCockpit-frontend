@@ -176,11 +176,9 @@ export default function ExportMenu({
             setOpen(false);
             useUiStore.getState().setProblemsOpen(true);
           }}
-          onExportAnyway={() => {
-            // Only the Workflow (.json) row can reach 'has-errors'; the diagram rows only ever
-            // produce 'unrepresentable', which has no "anyway" retry.
-            if (blocked.format === 'workflow') doWorkflow(blocked.sink, true);
-          }}
+          // Only the Workflow (.json) row can reach 'has-errors'; the diagram rows only ever
+          // produce 'unrepresentable', which has no "anyway" retry.
+          onExportAnyway={() => doWorkflow(blocked.sink, true)}
         />
       )}
     </div>

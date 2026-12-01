@@ -20,6 +20,11 @@ vi.mock('@xyflow/react', async (importOriginal) => {
   };
 });
 
+const runAutoLayout = vi.fn(async () => true);
+vi.mock('../shared/useAutoLayout', () => ({
+  useAutoLayout: () => ({ runAutoLayout, isLaying: false }),
+}));
+
 const state = () => workflowStore.getState();
 const selectedIds = () =>
   state()
@@ -297,5 +302,60 @@ describe('clipboard events', () => {
     );
     expect(state().nodes).toBe(before);
     input.remove();
+  });
+});
+
+describe('remaining keys and pointer-anchored paste', () => {
+  it('Escape clears an edge selection, and leaves an empty selection to the browser', () => {
+    mount();
+    act(() => state().clearSelection());
+    expect(key('Escape').defaultPrevented).toBe(false);
+    act(() => state().selectEdges(['e1']));
+    expect(key('Escape').defaultPrevented).toBe(true);
+    expect(state().edges.some((e) => e.selected)).toBe(false);
+  });
+
+  it('Shift+L lays the graph out', () => {
+    mount();
+    expect(key('L', { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(runAutoLayout).toHaveBeenCalled();
+  });
+
+  it('does not lay out for L without Shift', () => {
+    mount();
+    runAutoLayout.mockClear();
+    expect(key('l').defaultPrevented).toBe(false);
+    expect(runAutoLayout).not.toHaveBeenCalled();
+  });
+
+  it('pastes where the pointer last was over the canvas, and at the centre after it left', () => {
+    const canvas = document.body.appendChild(document.createElement('div'));
+    canvas.className = 'react-flow';
+    mount();
+    act(() => state().selectNodes(['llm1']));
+    const data = { setData: vi.fn(), getData: () => '' };
+    act(() => void fireEvent.copy(document, { clipboardData: data }));
+    act(
+      () =>
+        void fireEvent(
+          canvas,
+          new MouseEvent('pointermove', { bubbles: true, clientX: 40, clientY: 50 }),
+        ),
+    );
+    screenToFlowPosition.mockClear();
+    act(() => void fireEvent.paste(document, { clipboardData: data }));
+    expect(screenToFlowPosition).toHaveBeenCalledWith({ x: 40, y: 50 });
+    act(() => void fireEvent(document.body, new MouseEvent('pointermove', { bubbles: true })));
+    screenToFlowPosition.mockClear();
+    act(() => void fireEvent.paste(document, { clipboardData: data }));
+    expect(screenToFlowPosition).not.toHaveBeenCalledWith({ x: 40, y: 50 });
+    canvas.remove();
+  });
+
+  it('survives a paste event without clipboard data', () => {
+    mount();
+    const before = state().nodes;
+    act(() => void fireEvent.paste(document));
+    expect(state().nodes).toBe(before);
   });
 });

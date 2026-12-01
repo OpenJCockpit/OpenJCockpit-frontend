@@ -451,3 +451,84 @@ describe('the format boundary', () => {
     }
   });
 });
+
+describe('annotation edge cases', () => {
+  it('updateAnnotation leaves a workflow node alone', () => {
+    const s = demo();
+    const before = node(s, 'jev1').data;
+    s.getState().updateAnnotation('jev1', { color: 'pink' });
+    expect(node(s, 'jev1').data).toBe(before);
+  });
+
+  it('updateAnnotation can change just the colour of a group, keeping its title', async () => {
+    const { s, id } = await grouped();
+    s.getState().updateAnnotation(id, { title: 'Review' });
+    s.getState().updateAnnotation(id, { color: 'green' });
+    expect(annotationOf(s, id)).toMatchObject({ kind: 'group', title: 'Review', color: 'green' });
+  });
+
+  it('ungroup ignores an unknown id and a node that is not a group', () => {
+    const s = demo();
+    const nodes = s.getState().nodes;
+    s.getState().ungroup('nope');
+    s.getState().ungroup('jev1');
+    expect(s.getState().nodes).toBe(nodes);
+  });
+
+  it('renaming a group moves its members to the new id', async () => {
+    const { s, id } = await grouped();
+    const note = s.getState().addNote({ x: 0, y: 0 });
+    await flush();
+    s.getState().setGroupMembership(note, id);
+    expect(s.getState().renameNode(id, 'phase')).toEqual({ ok: true });
+    expect(node(s, 'jev1').parentId).toBe('phase');
+    expect(node(s, note).parentId).toBe('phase');
+    expect(annotationOf(s, 'phase').id).toBe('phase');
+  });
+
+  it('renaming a member keeps it in its group', async () => {
+    const { s, id } = await grouped();
+    const note = s.getState().addNote({ x: 0, y: 0 });
+    await flush();
+    s.getState().setGroupMembership(note, id);
+    expect(s.getState().renameNode(note, 'todo')).toEqual({ ok: true });
+    expect(node(s, 'todo').parentId).toBe(id);
+    expect(s.getState().renameNode('jev1', 'classify')).toEqual({ ok: true });
+    expect(node(s, 'classify').parentId).toBe(id);
+    expect(node(s, 'llm1').parentId).toBe(id);
+  });
+
+  it('pastes a note without a size at the default size, and drops a group annotation', () => {
+    const s = demo();
+    const ids = s.getState().insertFragment(
+      {
+        nodes: [
+          {
+            id: 'n1',
+            type: 'note',
+            position: { x: 0, y: 0 },
+            data: { annotation: { id: 'n1', kind: 'note', text: 'hi', color: 'yellow' } },
+          },
+          {
+            id: 'g1',
+            type: 'note',
+            position: { x: 0, y: 0 },
+            data: { annotation: { id: 'g1', kind: 'group', title: 'G', color: 'blue' } },
+          },
+        ],
+        edges: [],
+      },
+      { x: 10, y: 10 },
+    );
+    expect(ids).toHaveLength(1);
+    expect(node(s, ids[0]!)).toMatchObject({ width: 200, height: 120, position: { x: 10, y: 10 } });
+  });
+
+  it('renaming a variable leaves notes and groups alone', async () => {
+    const { s } = await grouped();
+    s.getState().addNote({ x: 0, y: 0 });
+    s.getState().setVariables([{ name: 'tone', type: 'string' }]);
+    expect(s.getState().renameVariable('tone', 'voice')).toEqual({ ok: true });
+    expect(s.getState().variables.map((v) => v.name)).toEqual(['voice']);
+  });
+});

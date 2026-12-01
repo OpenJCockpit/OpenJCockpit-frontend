@@ -38,4 +38,11 @@ describe('notice', () => {
     act(() => void vi.advanceTimersByTime(NOTICE_MS - 1));
     expect(useUiStore.getState().notice?.text).toBe('y');
   });
+
+  it("leaves a notice alone when it was replaced behind the timer's back", () => {
+    show('x');
+    act(() => useUiStore.setState({ notice: { id: -1, text: 'other' } }));
+    act(() => void vi.advanceTimersByTime(NOTICE_MS));
+    expect(useUiStore.getState().notice?.text).toBe('other');
+  });
 });

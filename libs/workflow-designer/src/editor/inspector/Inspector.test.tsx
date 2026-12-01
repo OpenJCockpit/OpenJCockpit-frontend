@@ -4,6 +4,8 @@ import { z } from 'zod';
 
 import type { AppNode } from '@openjcockpit/workflow-designer-core';
 import { createRegistry, registry, type ConfigFormProps } from '../../registry';
+import { ReferenceContext } from '../../registry/forms/fields/ReferenceContext';
+import { useContext } from 'react';
 import { defineNodeType } from '@openjcockpit/workflow-designer-core';
 import Inspector from './Inspector';
 import { loadFixture, node } from './inspectorTestUtils';
@@ -158,5 +160,93 @@ describe('Inspector', () => {
     });
     select('out_low');
     expect(screen.getByText('note: hello')).toBeInTheDocument();
+  });
+});
+
+describe('Inspector annotations and edge cases', () => {
+  it('duplicates a selected note from its inspector', async () => {
+    renderWithStore(<Inspector />);
+    act(() => {
+      workflowStore.getState().addNote({ x: 0, y: 0 });
+    });
+    const before = workflowStore.getState().nodes.length;
+    await userEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
+    expect(workflowStore.getState().nodes).toHaveLength(before + 1);
+  });
+
+  it('ungroups a selected group from its inspector', async () => {
+    renderWithStore(<Inspector />);
+    let groupId: string | undefined;
+    act(() => {
+      groupId = workflowStore.getState().groupNodes(['llm1', 'jev1']);
+      workflowStore.getState().selectNodes([groupId!]);
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Ungroup' }));
+    expect(workflowStore.getState().nodes.some((n) => n.id === groupId)).toBe(false);
+  });
+
+  it('shows the raw kind and no form for an annotation the registry does not know', () => {
+    const bare = createRegistry([...registry.list()], registry.fallback);
+    renderWithStore(<Inspector registry={bare} />);
+    act(() => {
+      workflowStore.getState().addNote({ x: 0, y: 0 });
+    });
+    expect(screen.getByText('note')).toBeInTheDocument();
+  });
+
+  it('renders nothing for a selected node without a type', () => {
+    renderWithStore(<Inspector />);
+    act(() => {
+      workflowStore.setState({
+        nodes: workflowStore
+          .getState()
+          .nodes.map((n) => (n.id === 'llm1' ? { ...n, type: undefined, selected: true } : n)),
+      });
+    });
+    expect(screen.queryByRole('button', { name: 'Duplicate' })).toBeNull();
+  });
+
+  it('lists schema problems under "config" when the whole config is not an object', () => {
+    renderWithStore(<Inspector />);
+    act(() => {
+      workflowStore.setState({
+        nodes: workflowStore.getState().nodes.map((n) =>
+          n.id === 'llm1'
+            ? ({
+                ...n,
+                selected: true,
+                data: { ...n.data, config: 'oops' },
+              } as unknown as AppNode)
+            : n,
+        ),
+      });
+    });
+    expect(screen.getByText(/^config: /)).toBeInTheDocument();
+  });
+
+  it('gives forms a reference context that ends the typing run, and ignores edits of a removed node', () => {
+    let onChange: ConfigFormProps['onChange'] | undefined;
+    function Probe(props: ConfigFormProps) {
+      const ctx = useContext(ReferenceContext);
+      onChange = props.onChange;
+      return (
+        <button type="button" onClick={() => ctx?.endTypingRun()}>
+          end run
+        </button>
+      );
+    }
+    const probed = createRegistry([{ ...registry.get('output')!, form: Probe }], registry.fallback);
+    renderWithStore(<Inspector registry={probed} />);
+    select('out_low');
+    const end = vi.spyOn(workflowStore.getState(), 'endCoalescing');
+    act(() => screen.getByRole('button', { name: 'end run' }).click());
+    expect(end).toHaveBeenCalled();
+
+    const before = workflowStore.getState().nodes;
+    act(() => {
+      workflowStore.setState({ nodes: before.filter((n) => n.id !== 'out_low') });
+    });
+    act(() => onChange?.({ value: 'x' }));
+    expect(workflowStore.getState().nodes).toEqual(before.filter((n) => n.id !== 'out_low'));
   });
 });

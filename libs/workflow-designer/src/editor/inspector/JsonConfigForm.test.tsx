@@ -37,6 +37,13 @@ describe('JsonConfigForm', () => {
     expect(editor()).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('leaves the config alone when the editor is cleared', () => {
+    renderForm('llm1', 'llm');
+    const before = node('llm1').data.config!;
+    fireEvent.change(editor(), { target: { value: '' } });
+    expect(node('llm1').data.config!).toBe(before);
+  });
+
   it.each(['[]', '3', 'null'])('rejects %s as not an object', (text) => {
     renderForm('llm1', 'llm');
     const before = node('llm1').data.config!;
