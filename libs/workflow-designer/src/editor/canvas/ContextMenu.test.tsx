@@ -190,7 +190,7 @@ describe('ContextMenu', () => {
   const portGroup = (heading: string) =>
     within(
       screen
-        .getByText(heading, { selector: '.ctx-menu__heading' })
+        .getByText(heading, { selector: '[role="presentation"]' })
         .parentElement!.querySelector('ul')!,
     );
 
@@ -199,9 +199,9 @@ describe('ContextMenu', () => {
     const before = state().edges.length;
     open({ kind: 'node', id: 'jev1' });
     await user.click(screen.getByRole('menuitem', { name: /Connect…/ }));
-    expect(screen.getByText('out', { selector: '.ctx-menu__heading' })).toBeInTheDocument();
+    expect(screen.getByText('out', { selector: '[role="presentation"]' })).toBeInTheDocument();
     expect(
-      screen.getByText('urgency: High', { selector: '.ctx-menu__heading' }),
+      screen.getByText('urgency: High', { selector: '[role="presentation"]' }),
     ).toBeInTheDocument();
     // Under the default "out" port, "Draft escalation" (llm1) is a single-in-port leaf: click connects directly.
     await user.click(portGroup('out').getByRole('menuitem', { name: 'Draft escalation' }));

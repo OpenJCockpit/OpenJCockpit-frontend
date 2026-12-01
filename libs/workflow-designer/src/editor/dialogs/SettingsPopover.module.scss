@@ -1,0 +1,17 @@
+@use '../../styles/mixins' as m;
+
+.settings {
+  position: relative;
+}
+
+.panel {
+  @include m.dropdown-panel;
+  width: 280px;
+  gap: 10px;
+  padding: 12px;
+
+  label {
+    display: grid;
+    gap: 4px;
+  }
+}

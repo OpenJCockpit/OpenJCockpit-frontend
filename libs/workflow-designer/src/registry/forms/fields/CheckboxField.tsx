@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 import { fieldMessages } from './fieldMessages';
 import { Messages, type FieldProps } from './FieldShell';
+import styles from '../forms.module.scss';
 
 export interface CheckboxFieldProps extends FieldProps {
   checked: boolean;
@@ -25,7 +26,7 @@ export function CheckboxField({
     .filter(Boolean)
     .join(' ');
   return (
-    <div className="field field-checkbox">
+    <div className={`${styles.field} ${styles.fieldCheckbox}`}>
       <label>
         <input
           type="checkbox"
@@ -38,7 +39,7 @@ export function CheckboxField({
         {label}
       </label>
       {hint && (
-        <div id={hintId} className="field-hint">
+        <div id={hintId} className={styles.hint}>
           {hint}
         </div>
       )}

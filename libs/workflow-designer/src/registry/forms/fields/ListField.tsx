@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 
 import { fieldMessages } from './fieldMessages';
 import { Messages, type FieldProps } from './FieldShell';
+import styles from '../forms.module.scss';
 
 export interface ListFieldProps<T> extends Pick<
   FieldProps,
@@ -47,16 +48,16 @@ export function ListField<T>({
   };
 
   return (
-    <div role="group" aria-labelledby={titleId} className="list-field">
-      <div id={titleId} className="list-title">
+    <div role="group" aria-labelledby={titleId} className={styles.listField}>
+      <div id={titleId} className={styles.listTitle}>
         {label}
       </div>
-      {hint && <div className="field-hint">{hint}</div>}
+      {hint && <div className={styles.hint}>{hint}</div>}
       {items.map((item, i) => (
-        <fieldset key={i} className="list-row" disabled={disabled}>
+        <fieldset key={i} className={styles.listRow} disabled={disabled}>
           <legend>{`${itemLabel} ${i + 1}`}</legend>
           {renderItem(item, i, (next) => onChange(items.map((x, j) => (j === i ? next : x))))}
-          <div className="row-actions">
+          <div className={styles.rowActions}>
             <button
               type="button"
               aria-label={`Move up ${noun} ${i + 1}`}
@@ -85,7 +86,7 @@ export function ListField<T>({
       ))}
       <button
         type="button"
-        className="add-button"
+        className={styles.addButton}
         disabled={disabled}
         aria-describedby={messages.length > 0 ? errorId : undefined}
         onClick={add}

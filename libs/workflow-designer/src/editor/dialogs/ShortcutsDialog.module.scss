@@ -1,0 +1,18 @@
+.shortcuts {
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 4px 12px 4px 0;
+    text-align: left;
+    font-weight: normal;
+  }
+  kbd {
+    font: inherit;
+    font-size: 12px;
+    padding: 1px 6px;
+    background: var(--wfd-item);
+    border: 1px solid var(--wfd-border);
+    border-radius: 4px;
+  }
+}

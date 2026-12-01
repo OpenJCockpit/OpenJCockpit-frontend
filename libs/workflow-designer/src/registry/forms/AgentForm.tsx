@@ -2,6 +2,7 @@ import { useHostCatalog } from '../../catalog';
 import { defineForm } from './defineForm';
 import { CheckboxField, NumberField, SelectField, TemplatedInput } from './fields';
 import type { ConfigFormProps } from '../types';
+import styles from './forms.module.scss';
 
 type AgentConfig = {
   agentRef: string;
@@ -41,8 +42,8 @@ function AgentFormImpl({ config, issues, onChange }: ConfigFormProps<AgentConfig
         value={config.prompt}
         onChange={(prompt) => onChange({ prompt })}
       />
-      <div role="group" aria-label="Skills" className="list-field">
-        <div className="list-title">Skills</div>
+      <div role="group" aria-label="Skills" className={styles.listField}>
+        <div className={styles.listTitle}>Skills</div>
         {skillChoices.map((t) => (
           <CheckboxField
             key={t.id}

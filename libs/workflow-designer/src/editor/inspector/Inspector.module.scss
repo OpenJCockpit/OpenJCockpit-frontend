@@ -1,0 +1,53 @@
+@use '../../styles/mixins' as m;
+
+.card {
+  width: 320px;
+}
+
+.inspector {
+  font-size: 13px;
+
+  input,
+  select,
+  textarea {
+    @include m.input;
+  }
+  select {
+    @include m.select;
+  }
+  input[type='text'],
+  input[type='number'],
+  select,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: auto;
+  }
+  button {
+    @include m.button;
+    padding: 4px 6px;
+
+    &:hover:not(:disabled) {
+      background: var(--wfd-item-hover);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+  [aria-invalid='true'] {
+    border-color: var(--wfd-danger);
+  }
+}
+
+.duplicate {
+  margin-bottom: 4px;
+}
+
+.issues ul {
+  margin: 8px 0;
+  padding-left: 16px;
+}

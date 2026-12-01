@@ -10,6 +10,7 @@ import {
 } from './fields';
 import { nextName } from './patch';
 import type { ConfigFormProps } from '../types';
+import styles from './forms.module.scss';
 
 type Field = { name: string; value: string; parseJson?: boolean };
 type TransformConfig =
@@ -81,12 +82,12 @@ function TransformFormImpl({ config, issues, onChange }: ConfigFormProps<Transfo
             label="Code"
             path="code"
             issues={issues}
-            className="mono"
+            className={styles.mono}
             spellCheck={false}
             value={config.code}
             onChange={(code) => onChange({ code })}
           />
-          <p className="form-hint">
+          <p className={styles.hint}>
             Raw code, not templated — upstream data is bound however the consuming runtime does it.
           </p>
           <JsonField

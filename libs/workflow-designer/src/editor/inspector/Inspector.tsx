@@ -22,24 +22,28 @@ import JsonConfigForm from './JsonConfigForm';
 import NodeHeader from '../canvas/NodeHeader';
 import { buildCompletionContext } from '../../registry/forms/fields/referenceCompletion';
 import { duplicateSelection } from '../hooks/useShortcuts';
+import styles from './Inspector.module.scss';
+import formStyles from '../../registry/forms/forms.module.scss';
 
 export default function Inspector({ registry = defaultRegistry }: { registry?: Registry }) {
   const nodeId = useWorkflowStore(selectSelectedNodeId);
   const count = useWorkflowStore(selectSelectedCount);
 
   return (
-    <FloatingCard className="inspector" label="Node inspector" side="right">
-      {nodeId === undefined ? (
-        <p className="form-hint">
-          {count === 0
-            ? 'Select a node to edit it.'
-            : `${count} nodes selected. Select one to edit it.`}
-        </p>
-      ) : (
-        <IssuesProvider>
-          <InspectorBody key={nodeId} nodeId={nodeId} registry={registry} />
-        </IssuesProvider>
-      )}
+    <FloatingCard className={styles.card} label="Node inspector" side="right">
+      <div className={styles.inspector}>
+        {nodeId === undefined ? (
+          <p className={formStyles.hint}>
+            {count === 0
+              ? 'Select a node to edit it.'
+              : `${count} nodes selected. Select one to edit it.`}
+          </p>
+        ) : (
+          <IssuesProvider>
+            <InspectorBody key={nodeId} nodeId={nodeId} registry={registry} />
+          </IssuesProvider>
+        )}
+      </div>
     </FloatingCard>
   );
 }
@@ -69,7 +73,7 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
         {annotation.kind === 'note' ? (
           <button
             type="button"
-            className="inspector__duplicate"
+            className={styles.duplicate}
             onClick={() => duplicateSelection(workflowStore)}
           >
             Duplicate
@@ -77,14 +81,14 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
         ) : (
           <button
             type="button"
-            className="inspector__duplicate"
+            className={styles.duplicate}
             onClick={() => workflowStore.getState().ungroup(nodeId)}
           >
             Ungroup
           </button>
         )}
-        <header className="node-header">
-          <div className="type-badge">
+        <header>
+          <div className={formStyles.typeBadge}>
             <span aria-hidden="true">{entry?.icon} </span>
             {entry?.label ?? annotation.kind}
           </div>
@@ -108,14 +112,14 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
     <>
       <button
         type="button"
-        className="inspector__duplicate"
+        className={styles.duplicate}
         onClick={() => duplicateSelection(workflowStore)}
       >
         Duplicate
       </button>
       <NodeHeader nodeId={nodeId} registry={registry} />
       {issues.length > 0 && (
-        <section aria-label="Problems" className="problems">
+        <section aria-label="Problems" className={styles.issues}>
           <ul>
             {issues.map((issue, i) => (
               <li key={i}>

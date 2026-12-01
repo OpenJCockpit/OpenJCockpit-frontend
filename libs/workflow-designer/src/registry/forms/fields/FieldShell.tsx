@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 
 import type { ValidationIssue } from '@openjcockpit/workflow-designer-core';
 import { fieldMessages } from './fieldMessages';
+import styles from '../forms.module.scss';
 
 export interface FieldProps {
   label: string;
@@ -15,7 +16,7 @@ export interface FieldProps {
 export function Messages({ id, messages }: { id: string; messages: string[] }) {
   if (messages.length === 0) return null;
   return (
-    <div id={id} className="field-error">
+    <div id={id} className={styles.error}>
       {messages.map((m, i) => (
         <div key={i}>{m}</div>
       ))}
@@ -49,7 +50,7 @@ export function FieldShell({
     .join(' ');
 
   return (
-    <div className="field">
+    <div className={styles.field}>
       <label htmlFor={id}>
         {label}
         {required && <span aria-hidden="true"> *</span>}
@@ -60,7 +61,7 @@ export function FieldShell({
         'aria-invalid': messages.length > 0 ? true : undefined,
       })}
       {hint && (
-        <div id={hintId} className="field-hint">
+        <div id={hintId} className={styles.hint}>
           {hint}
         </div>
       )}

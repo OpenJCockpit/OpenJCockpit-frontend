@@ -1,0 +1,51 @@
+.list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: start;
+}
+
+.bool {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.error,
+.note {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+.error {
+  color: var(--error-text);
+}
+
+.note,
+.uses,
+.empty {
+  opacity: 0.8;
+  font-size: 12px;
+}
+
+.uses {
+  ul {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  button {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+}

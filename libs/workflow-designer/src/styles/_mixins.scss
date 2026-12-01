@@ -62,3 +62,21 @@
   letter-spacing: 0.05em;
   opacity: 0.7;
 }
+
+// A small panel that drops below a toolbar button (settings, export).
+@mixin dropdown-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  display: grid;
+  padding: 8px;
+  background: var(--wfd-bg);
+  border: 1px solid var(--wfd-border);
+  border-radius: 6px;
+  box-shadow: var(--wfd-shadow);
+
+  &[hidden] {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import Dialog from '../shared/Dialog';
 import { formatKeys, SHORTCUTS } from '../shared/shortcuts';
 import { useUiStore } from '../uiStore';
+import styles from './ShortcutsDialog.module.scss';
 
 export default function ShortcutsDialog() {
   const open = useUiStore((s) => s.shortcutsOpen);
@@ -8,7 +9,7 @@ export default function ShortcutsDialog() {
   if (!open) return null;
   return (
     <Dialog title="Keyboard shortcuts" onClose={() => setOpen(false)}>
-      <table className="shortcuts">
+      <table className={styles.shortcuts}>
         <tbody>
           {SHORTCUTS.map((s) => (
             <tr key={s.keys}>

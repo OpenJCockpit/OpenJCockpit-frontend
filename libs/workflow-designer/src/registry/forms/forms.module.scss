@@ -1,0 +1,137 @@
+@use '../../styles/annotation';
+
+// Building blocks the config forms share. Control looks (inputs, buttons) come from the container
+// that hosts the form, so these are layout and text only.
+
+.field {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  margin: 8px 0;
+}
+
+.fieldCheckbox {
+  display: block;
+}
+
+.hint {
+  font-size: 11px;
+  opacity: 0.7;
+  margin: 0;
+}
+
+.error {
+  font-size: 11px;
+  color: var(--error-text);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.typeBadge {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.listField {
+  margin: 12px 0;
+}
+
+.listTitle {
+  font-weight: 600;
+}
+
+.listRow {
+  margin: 6px 0;
+  border: 1px solid var(--wfd-border);
+  border-radius: 6px;
+}
+
+.rowActions {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.addButton {
+  margin-top: 4px;
+}
+
+.readonlyRow {
+  display: flex;
+  gap: 6px;
+  align-items: end;
+}
+
+.radioGroup {
+  border: 0;
+  padding: 0;
+  margin: 8px 0;
+}
+
+// Autocomplete list for {{references}}.
+.refList {
+  position: absolute;
+  z-index: 30;
+  // Placed under the caret from measured coordinates.
+  top: calc(var(--wfd-anchor-top, 0) * 1px);
+  left: calc(var(--wfd-anchor-left, 0) * 1px);
+  right: 0;
+  min-width: 160px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 2px 0 0;
+  padding: 2px;
+  list-style: none;
+  background: var(--wfd-bg);
+  border: 1px solid var(--wfd-border);
+  border-radius: 6px;
+  box-shadow: var(--wfd-shadow);
+}
+
+.refItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &[aria-selected='true'],
+  &:hover {
+    background: var(--wfd-item-hover);
+    box-shadow: inset 2px 0 0 var(--wfd-focus);
+  }
+}
+
+.refHint {
+  opacity: 0.65;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.swatch {
+  @include annotation.colors;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--annotation-bg);
+  cursor: pointer;
+
+  &[aria-checked='true'] {
+    border-color: var(--wfd-fg);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wfd-focus);
+    outline-offset: 2px;
+  }
+}

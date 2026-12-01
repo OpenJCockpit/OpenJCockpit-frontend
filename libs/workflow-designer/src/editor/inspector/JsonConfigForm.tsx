@@ -1,6 +1,7 @@
 import type { EditorNodeType } from '../../registry';
 import { JsonField } from '../../registry/forms/fields';
 import { useWorkflowStoreApi } from '../../store';
+import formStyles from '../../registry/forms/forms.module.scss';
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -19,12 +20,14 @@ export default function JsonConfigForm({ nodeId, type, config, entry, problems }
   const update = (next: Record<string, unknown>) =>
     workflowStore.getState().updateNodeConfig(nodeId, next);
   return (
-    <div className="json-config">
+    <div>
       {entry ? (
         <>
-          <p className="form-hint">{`This config doesn't match the ${entry.def.label} schema.`}</p>
+          <p
+            className={formStyles.hint}
+          >{`This config doesn't match the ${entry.def.label} schema.`}</p>
           {problems.length > 0 && (
-            <ul className="schema-problems">
+            <ul>
               {problems.map((p, i) => (
                 <li key={i}>{p}</li>
               ))}
@@ -40,7 +43,9 @@ export default function JsonConfigForm({ nodeId, type, config, entry, problems }
           </button>
         </>
       ) : (
-        <p className="form-hint">{`Unknown node type "${type}". Its config is kept as-is.`}</p>
+        <p
+          className={formStyles.hint}
+        >{`Unknown node type "${type}". Its config is kept as-is.`}</p>
       )}
       <JsonField
         label="Config (JSON)"

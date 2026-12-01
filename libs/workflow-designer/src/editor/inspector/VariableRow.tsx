@@ -7,6 +7,7 @@ import {
 } from '@openjcockpit/workflow-designer-core';
 import { type VariableUse, useWorkflowStoreApi } from '../../store';
 import { coerceDefault } from '../../store/variables';
+import styles from './Variables.module.scss';
 
 const TYPES: VariableType[] = ['string', 'number', 'boolean', 'json'];
 
@@ -112,8 +113,8 @@ export default function VariableRow({
 
   const errorId = `${name}-err`;
   return (
-    <li className="variables__row">
-      <div className="variables__fields">
+    <li>
+      <div className={styles.fields}>
         <input
           ref={nameRef}
           aria-label="Variable name"
@@ -138,7 +139,7 @@ export default function VariableRow({
           ))}
         </select>
         {type === 'boolean' ? (
-          <span className="variables__bool">
+          <span className={styles.bool}>
             <input
               type="checkbox"
               aria-label="Default"
@@ -182,22 +183,22 @@ export default function VariableRow({
         </button>
       </div>
       {error && (
-        <p id={errorId} className="variables__error" role="alert">
+        <p id={errorId} className={styles.error} role="alert">
           {error}
         </p>
       )}
       {duplicate && !error && (
-        <p className="variables__error" role="alert">
+        <p className={styles.error} role="alert">
           More than one variable is named &quot;{name}&quot;.
         </p>
       )}
       {note && (
-        <p className="variables__note" role="status">
+        <p className={styles.note} role="status">
           {note}
         </p>
       )}
       {confirmDelete && (
-        <p className="variables__error" role="alert">
+        <p className={styles.error} role="alert">
           Used by {uses.length} {uses.length === 1 ? 'field' : 'fields'}. References will show as
           errors.{' '}
           <button type="button" onClick={() => workflowStore.getState().removeVariable(name)}>
@@ -208,7 +209,7 @@ export default function VariableRow({
           </button>
         </p>
       )}
-      <div className="variables__uses">
+      <div className={styles.uses}>
         {uses.length === 0 ? (
           <span>Not used</span>
         ) : (
