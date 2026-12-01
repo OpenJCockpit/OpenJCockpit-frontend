@@ -288,7 +288,6 @@ export default function Editor({ children }: { children?: ReactNode }) {
               isValidConnection={validate}
               onDragOver={onDragOver}
               onDrop={onDrop}
-              colorMode="dark"
               proOptions={PRO_OPTIONS}
               snapToGrid={snapToGrid}
               snapGrid={SNAP_GRID}

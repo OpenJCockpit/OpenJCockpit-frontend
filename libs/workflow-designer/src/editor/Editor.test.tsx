@@ -1,4 +1,4 @@
-import { act, createEvent, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
 
 import { DesignerLayout as App } from '../WorkflowDesigner';
 import { ariaLabelForEdge, ariaLabelForNode } from './canvas/accessibleLabels';
@@ -432,13 +432,15 @@ describe('annotations in the editor', () => {
       workflowStore.getState().reset();
       workflowStore.getState().addNote({ x: 0, y: 0 });
     });
-    const note = document.querySelector('.note')!;
+    const note = document.querySelector('[data-annotation="note"]')!;
     expect(note).toHaveTextContent('Double-click to write a note');
     fireEvent.doubleClick(note);
     const area = screen.getByLabelText('Note text');
     fireEvent.change(area, { target: { value: 'Retries live in the caller.' } });
     fireEvent.keyDown(area, { key: 'Escape' });
-    expect(document.querySelector('.note')).toHaveTextContent('Retries live in the caller.');
+    expect(document.querySelector('[data-annotation="note"]')).toHaveTextContent(
+      'Retries live in the caller.',
+    );
     expect(workflowStore.getState().getDefinition().annotations[0]).toMatchObject({
       text: 'Retries live in the caller.',
     });
@@ -448,7 +450,9 @@ describe('annotations in the editor', () => {
     await renderApp();
     loadFixture();
     act(() => void workflowStore.getState().groupNodes(['jev1', 'llm1']));
-    fireEvent.doubleClick(document.querySelector('.group-box__title')!);
+    fireEvent.doubleClick(
+      within(document.querySelector('.react-flow') as HTMLElement).getByText('Group'),
+    );
     const input = screen.getByLabelText('Group title');
     fireEvent.change(input, { target: { value: 'Triage' } });
     fireEvent.keyDown(input, { key: 'Enter' });

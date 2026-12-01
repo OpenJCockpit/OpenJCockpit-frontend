@@ -3,6 +3,7 @@ import { useInternalNode } from '@xyflow/react';
 
 import { NodeActionsContext, useNodeIssues } from '../issues';
 import { summarizeIssues } from './issueSummary';
+import styles from './NodeBadge.module.scss';
 
 /** Top-right problem count for a node, with a popover of the first few issues. Renders nothing without issues. */
 export function NodeBadge({ nodeId }: { nodeId: string }) {
@@ -15,10 +16,14 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
   const summary = summarizeIssues(issues);
   if (!summary || dragging) return null;
 
-  const cls = `node-badge node-badge--${summary.level}`;
   if (!actions) {
     return (
-      <span role="img" aria-label={summary.label} className={cls}>
+      <span
+        role="img"
+        aria-label={summary.label}
+        className={styles.badge}
+        data-level={summary.level}
+      >
         {summary.count}
       </span>
     );
@@ -39,7 +44,7 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
 
   return (
     <span
-      className="node-badge-wrap nodrag nopan"
+      className={`${styles.wrap} nodrag nopan`}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
@@ -50,7 +55,8 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
     >
       <button
         type="button"
-        className={cls}
+        className={styles.badge}
+        data-level={summary.level}
         aria-label={summary.label}
         aria-describedby={open ? popoverId : undefined}
         onClick={onClick}
@@ -60,7 +66,7 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
       {open && (
         <div
           id={popoverId}
-          className="node-badge__popover"
+          className={styles.popover}
           role="dialog"
           aria-modal="false"
           aria-label={summary.label}
@@ -81,7 +87,7 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
           {more > 0 && <p>and {more} more</p>}
           <button
             type="button"
-            className="node-badge__link"
+            className={styles.link}
             onClick={() => actions.showInProblems(nodeId)}
           >
             Show in Problems

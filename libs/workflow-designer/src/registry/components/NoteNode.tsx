@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { NodeResizer, type NodeProps } from '@xyflow/react';
+import styles from './NoteNode.module.scss';
 
 import { MIN_NOTE_SIZE, type AnnotationFlowNode } from '@openjcockpit/workflow-designer-core';
 import { NodeActionsContext } from '../issues';
@@ -48,7 +49,9 @@ function NoteNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
   return (
     <div
       ref={root}
-      className={`note note--${annotation.color}`}
+      className={styles.note}
+      data-color={annotation.color}
+      data-annotation="note"
       data-empty={text === '' || undefined}
       tabIndex={-1}
       onDoubleClick={start}
@@ -57,7 +60,7 @@ function NoteNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
       {editing ? (
         <textarea
           ref={area}
-          className="note__editor nodrag nowheel nopan"
+          className={`${styles.editor} nodrag nowheel nopan`}
           aria-label="Note text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -65,7 +68,7 @@ function NoteNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
           onKeyDown={onKeyDown}
         />
       ) : (
-        <div className="note__text">{text === '' ? 'Double-click to write a note' : text}</div>
+        <div className={styles.text}>{text === '' ? 'Double-click to write a note' : text}</div>
       )}
     </div>
   );

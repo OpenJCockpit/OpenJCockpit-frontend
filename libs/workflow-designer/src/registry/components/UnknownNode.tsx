@@ -1,8 +1,10 @@
 import { memo, useMemo } from 'react';
+import { cssVars } from '@openjcockpit/ui';
 import { Handle, Position, useEdges, useInternalNode, type NodeProps } from '@xyflow/react';
 
 import type { WorkflowFlowNode } from '@openjcockpit/workflow-designer-core';
 import { NodeBadge } from './NodeBadge';
+import styles from './BaseNode.module.scss';
 
 function UnknownNodeImpl({ id, type: renderedType, data }: NodeProps<WorkflowFlowNode>) {
   // React Flow passes 'default' as the type when it falls back, so read the stored one.
@@ -19,28 +21,23 @@ function UnknownNodeImpl({ id, type: renderedType, data }: NodeProps<WorkflowFlo
   }, [edges, id]);
 
   return (
-    <div
-      className="react-flow__node-default"
-      data-category="unknown"
-      style={{ position: 'relative', minWidth: 140, borderColor: '#f5a524' }}
-    >
+    <div className={styles.node} data-category="unknown">
       {targets.map((h, i) => (
         <Handle
           key={`t:${h}`}
           id={h}
           type="target"
           position={Position.Left}
-          style={{ top: `${((i + 1) / (targets.length + 1)) * 100}%` }}
+          className={styles.handle}
+          {...cssVars({ '--wfd-handle-top': `${((i + 1) / (targets.length + 1)) * 100}%` })}
         />
       ))}
       <NodeBadge nodeId={id} />
       <div>⚠ {type}</div>
-      <div style={{ fontSize: 11, opacity: 0.7 }}>Unknown node type</div>
-      <details style={{ fontSize: 10, textAlign: 'left' }}>
+      <div className={styles.unknownNote}>Unknown node type</div>
+      <details className={styles.config}>
         <summary>config</summary>
-        <pre style={{ margin: 0, maxWidth: 200, overflow: 'auto' }}>
-          {JSON.stringify(data.config, null, 2)}
-        </pre>
+        <pre>{JSON.stringify(data.config, null, 2)}</pre>
       </details>
       {sources.map((h, i) => (
         <Handle
@@ -48,7 +45,8 @@ function UnknownNodeImpl({ id, type: renderedType, data }: NodeProps<WorkflowFlo
           id={h}
           type="source"
           position={Position.Right}
-          style={{ top: `${((i + 1) / (sources.length + 1)) * 100}%` }}
+          className={styles.handle}
+          {...cssVars({ '--wfd-handle-top': `${((i + 1) / (sources.length + 1)) * 100}%` })}
         />
       ))}
     </div>

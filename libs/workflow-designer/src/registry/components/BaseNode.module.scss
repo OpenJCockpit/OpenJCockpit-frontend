@@ -1,0 +1,85 @@
+.node {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 140px;
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--wfd-fg);
+  background: var(--wfd-bg);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--wfd-accent, var(--line-strong));
+  border-radius: 8px;
+
+  &[data-category='io'] {
+    --wfd-accent: var(--teal);
+  }
+  &[data-category='llm'] {
+    --wfd-accent: var(--violet);
+  }
+  &[data-category='jev'] {
+    --wfd-accent: var(--blue);
+  }
+  &[data-category='logic'] {
+    --wfd-accent: var(--warn);
+  }
+  &[data-category='data'] {
+    --wfd-accent: var(--cyan);
+  }
+  &[data-category='tools'] {
+    --wfd-accent: var(--cyan);
+  }
+  &[data-category='unknown'] {
+    --wfd-accent: var(--warn);
+    border-color: var(--warn);
+  }
+}
+
+.summary {
+  font-size: 11px;
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.join {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+// Under .node so it outranks React Flow's own `top: 50%` for left/right handles.
+.node .handle {
+  top: var(--wfd-handle-top);
+
+  // Branch outputs are squared off so they read differently from plain outputs.
+  &[data-branch='true'] {
+    border-radius: 2px;
+  }
+}
+
+.portLabel {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 9px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.unknownNote {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.config {
+  font-size: 10px;
+  text-align: left;
+
+  pre {
+    margin: 0;
+    max-width: 200px;
+    overflow: auto;
+  }
+}

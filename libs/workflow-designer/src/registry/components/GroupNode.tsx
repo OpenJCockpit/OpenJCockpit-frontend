@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { NodeResizer, type NodeProps } from '@xyflow/react';
+import styles from './GroupNode.module.scss';
 
 import { MIN_GROUP_SIZE, type AnnotationFlowNode } from '@openjcockpit/workflow-designer-core';
 import { NodeActionsContext } from '../issues';
@@ -48,12 +49,12 @@ function GroupNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
   };
 
   return (
-    <div ref={root} className={`group-box group-box--${annotation.color}`}>
+    <div ref={root} className={styles.group} data-color={annotation.color}>
       <NodeResizer minWidth={MIN_GROUP_SIZE.w} minHeight={MIN_GROUP_SIZE.h} isVisible={selected} />
       {editing ? (
         <input
           ref={input}
-          className="group-box__editor nodrag nopan"
+          className={`${styles.editor} nodrag nopan`}
           aria-label="Group title"
           value={draft}
           autoFocus
@@ -62,7 +63,7 @@ function GroupNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
           onKeyDown={onKeyDown}
         />
       ) : (
-        <div className="group-box__title" onDoubleClick={start}>
+        <div className={styles.title} onDoubleClick={start}>
           {title === '' ? 'Untitled group' : title}
         </div>
       )}
