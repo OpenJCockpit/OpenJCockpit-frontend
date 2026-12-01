@@ -164,23 +164,23 @@ describe('collapsed badges', () => {
     expect(errors).toBeGreaterThan(0);
     const button = screen.getByRole('button', { name: /^Problems/ });
     expect(button).toHaveAccessibleName(new RegExp(`${errors} error${errors === 1 ? '' : 's'}`));
-    expect(button.querySelector('.problems__badge--error')).toHaveTextContent(String(errors));
-    expect(!!button.querySelector('.problems__badge--warning')).toBe(warnings > 0);
+    expect(button.querySelector('[data-level="error"]')).toHaveTextContent(String(errors));
+    expect(!!button.querySelector('[data-level="warning"]')).toBe(warnings > 0);
   });
 
   it('shows no badge for zero issues and updates as issues change', () => {
     renderPanel(false);
     const button = screen.getByRole('button', { name: 'Problems' });
-    expect(button.querySelector('.problems__badge')).toBeNull();
+    expect(button.querySelector('[aria-hidden][data-level]')).toBeNull();
     breakNode();
     expect(
-      screen.getByRole('button', { name: /^Problems/ }).querySelector('.problems__badge--error'),
+      screen.getByRole('button', { name: /^Problems/ }).querySelector('[data-level="error"]'),
     ).not.toBeNull();
   });
 
   it('hides badges while open', () => {
     breakNode();
     renderPanel(true);
-    expect(document.querySelector('.problems__badge')).toBeNull();
+    expect(document.querySelector('[aria-hidden][data-level]')).toBeNull();
   });
 });

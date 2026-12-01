@@ -11,6 +11,8 @@ import {
 import { useWorkflowStoreApi } from '../../store';
 import ExportDialog from './ExportDialog';
 import { useUiStore } from '../uiStore';
+import styles from './ExportMenu.module.scss';
+import toolbarStyles from '../canvas/Toolbar.module.scss';
 
 type Sink = 'download' | 'copy';
 type Format = 'workflow' | DiagramFormat | 'jsonSchema';
@@ -124,7 +126,7 @@ export default function ExportMenu({
   };
 
   return (
-    <div className="export-menu" ref={rootRef}>
+    <div className={styles.menu} ref={rootRef}>
       <button
         type="button"
         aria-label="Export"
@@ -136,15 +138,15 @@ export default function ExportMenu({
       </button>
       {copyStatus &&
         (copyStatus.ok ? (
-          <span className="toolbar__status" role="status">
+          <span className={toolbarStyles.status} role="status">
             {copyStatus.text}
           </span>
         ) : (
-          <span className="toolbar__status" role="alert">
+          <span className={toolbarStyles.status} role="alert">
             {copyStatus.text}
           </span>
         ))}
-      <div className="export-menu__panel" role="menu" aria-label="Export" hidden={!open}>
+      <div className={styles.panel} role="menu" aria-label="Export" hidden={!open}>
         <Row
           label={ROW_LABEL.workflow}
           describedBy={warningCount > 0 ? 'export-warnings' : undefined}
@@ -161,7 +163,7 @@ export default function ExportMenu({
           onDownload={() => doDiagram('dot', 'download')}
           onCopy={() => doDiagram('dot', 'copy')}
         />
-        <hr className="export-menu__divider" />
+        <hr className={styles.divider} />
         <Row
           label={ROW_LABEL.jsonSchema}
           onDownload={() => doJsonSchema('download')}
@@ -169,7 +171,7 @@ export default function ExportMenu({
         />
       </div>
       {warningCount > 0 && (
-        <span id="export-warnings" className="visually-hidden">
+        <span id="export-warnings" className={styles.hidden}>
           {warningCount} {warningCount === 1 ? 'warning' : 'warnings'}
         </span>
       )}
@@ -205,8 +207,8 @@ function Row({
   onCopy(): void;
 }) {
   return (
-    <div className="export-menu__row" role="menuitem">
-      <span className="export-menu__row-label">{label}</span>
+    <div className={styles.row} role="menuitem">
+      <span className={styles.rowLabel}>{label}</span>
       <button
         type="button"
         aria-label={`Download ${label}`}

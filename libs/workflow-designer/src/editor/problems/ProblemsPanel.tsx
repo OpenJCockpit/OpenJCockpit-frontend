@@ -11,6 +11,8 @@ import {
 import { focusTargetOf, issueTarget, sortIssues } from './problems';
 import { useUiStore } from '../uiStore';
 import { useFocusIssue } from './useFocusIssue';
+import { cssVars } from '@openjcockpit/ui';
+import styles from './ProblemsPanel.module.scss';
 
 const LIST_ID = 'problems-list';
 const MIN_HEIGHT = 80;
@@ -93,7 +95,7 @@ export default function ProblemsPanel() {
   };
 
   return (
-    <section className="problems" aria-label="Problems">
+    <section className={styles.problems} aria-label="Problems">
       {open && (
         <div
           role="separator"
@@ -102,7 +104,7 @@ export default function ProblemsPanel() {
           aria-valuenow={height}
           aria-valuemin={MIN_HEIGHT}
           tabIndex={0}
-          className="problems__resize"
+          className={styles.resize}
           data-dragging={dragging || undefined}
           onPointerDown={onResizeStart}
           onPointerMove={onResizeMove}
@@ -111,7 +113,7 @@ export default function ProblemsPanel() {
           onKeyDown={onResizeKey}
         />
       )}
-      <div className="problems__header">
+      <div className={styles.header}>
         <button
           type="button"
           aria-expanded={open}
@@ -121,7 +123,7 @@ export default function ProblemsPanel() {
           Problems
           {!open && (counts.errors > 0 || counts.warnings > 0) && (
             <>
-              <span className="visually-hidden">
+              <span className={styles.hidden}>
                 ,{' '}
                 {[
                   counts.errors > 0 && plural(counts.errors, 'error'),
@@ -131,12 +133,12 @@ export default function ProblemsPanel() {
                   .join(', ')}
               </span>
               {counts.errors > 0 && (
-                <span aria-hidden className="problems__badge problems__badge--error">
+                <span aria-hidden className={styles.badge} data-level="error">
                   {counts.errors}
                 </span>
               )}
               {counts.warnings > 0 && (
-                <span aria-hidden className="problems__badge problems__badge--warning">
+                <span aria-hidden className={styles.badge} data-level="warning">
                   {counts.warnings}
                 </span>
               )}
@@ -144,12 +146,12 @@ export default function ProblemsPanel() {
           )}
         </button>
         {open && (
-          <div role="status" className="problems__counts">
+          <div role="status" className={styles.counts}>
             {(['error', 'warning'] as const).map((level) => (
               <button
                 key={level}
                 type="button"
-                className={`problems__chip problems__chip--${level}`}
+                className={styles.chip}
                 aria-pressed={show[level]}
                 onClick={() => setShow({ ...show, [level]: !show[level] })}
               >
@@ -158,7 +160,7 @@ export default function ProblemsPanel() {
             ))}
             <input
               type="search"
-              className="problems__search"
+              className={styles.search}
               aria-label="Filter problems"
               placeholder="Filter…"
               value={query}
@@ -175,10 +177,10 @@ export default function ProblemsPanel() {
       </div>
       <div
         id={LIST_ID}
-        className="problems__body"
+        className={styles.body}
         data-open={open}
         data-dragging={dragging || undefined}
-        style={{ height: open ? height : 0 }}
+        {...cssVars({ '--wfd-problems-height': height })}
         onKeyDown={onListKey}
       >
         {issues.length === 0 ? (
@@ -204,13 +206,13 @@ export default function ProblemsPanel() {
                     onClick={interactive ? () => focusIssue(issue) : undefined}
                   >
                     <span
-                      className="problems__icon"
+                      className={styles.icon}
                       aria-label={issue.level === 'error' ? 'Error' : 'Warning'}
                     >
                       {issue.level === 'error' ? '✕' : '!'}
                     </span>
-                    <span className="problems__text">
-                      <span className="problems__target">{target.label}</span>
+                    <span className={styles.text}>
+                      <span className={styles.target}>{target.label}</span>
                       <span>{issue.message}</span>
                       {issue.path && <code>{issue.path}</code>}
                     </span>

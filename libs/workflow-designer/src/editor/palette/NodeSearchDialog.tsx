@@ -6,6 +6,7 @@ import Dialog, { dialogTopClass } from '../shared/Dialog';
 import { buildSearchDocs, searchNodes, type SearchDoc } from './nodeSearch';
 import { focusNodeElement, useFocusNode } from '../shared/useFocusNode';
 import { useUiStore } from '../uiStore';
+import styles from './NodeSearchDialog.module.scss';
 
 const LIST_ID = 'node-search-list';
 
@@ -79,11 +80,11 @@ function SearchBody() {
     <Dialog
       title="Search nodes"
       onClose={() => setOpen(false)}
-      className={`${dialogTopClass} node-search`}
-      initialFocus=".node-search__input"
+      className={`${dialogTopClass} ${styles.search}`}
+      initialFocus='[role="combobox"]'
     >
       <input
-        className="node-search__input"
+        className={styles.input}
         type="text"
         role="combobox"
         aria-label="Find node"
@@ -102,17 +103,11 @@ function SearchBody() {
         onKeyDown={onKeyDown}
       />
       {hits.length === 0 ? (
-        <p className="node-search__empty" role="status">
+        <p className={styles.empty} role="status">
           No nodes match
         </p>
       ) : (
-        <ul
-          id={LIST_ID}
-          ref={listRef}
-          role="listbox"
-          aria-label="Nodes"
-          className="node-search__list"
-        >
+        <ul id={LIST_ID} ref={listRef} role="listbox" aria-label="Nodes" className={styles.list}>
           {hits.map((hit, i) => {
             const doc = byId.get(hit.id) as SearchDoc;
             const entry = registry.get(doc.type);
@@ -127,24 +122,23 @@ function SearchBody() {
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => jump(hit.id)}
               >
-                <span aria-hidden="true" className="node-search__icon">
-                  {entry?.icon ?? '?'}
-                </span>
-                <span className="node-search__title">
+                <span aria-hidden="true">{entry?.icon ?? '?'}</span>
+                <span className={styles.title}>
                   {highlight(
                     title,
                     hit.field === (doc.label !== undefined ? 'label' : 'id') ? hit.ranges : [],
                   )}
                 </span>
                 {doc.label !== undefined && doc.label !== doc.id && (
-                  <span className="node-search__id">
+                  <span className={styles.id}>
                     {highlight(doc.id, hit.field === 'id' ? hit.ranges : [])}
                   </span>
                 )}
-                <span className="node-search__type">{doc.typeLabel}</span>
+                <span className={styles.type}>{doc.typeLabel}</span>
                 {doc.level && (
                   <span
-                    className={`node-search__dot node-search__dot--${doc.level}`}
+                    className={styles.dot}
+                    data-level={doc.level}
                     role="img"
                     aria-label={doc.level === 'error' ? 'Has errors' : 'Has warnings'}
                   />
