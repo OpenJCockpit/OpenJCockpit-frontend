@@ -1,0 +1,53 @@
+import { useState } from 'react';
+
+import { selectVariableUsage, useWorkflowStore, workflowStore } from '../../store';
+import Dialog from '../shared/Dialog';
+import { useFocusIssue } from '../problems/useFocusIssue';
+import { useUiStore } from '../uiStore';
+import VariableRow from './VariableRow';
+
+export default function VariablesDialog() {
+  const open = useUiStore((s) => s.variablesOpen);
+  const setOpen = useUiStore((s) => s.setVariablesOpen);
+  const variables = useWorkflowStore((s) => s.variables);
+  const usage = useWorkflowStore(selectVariableUsage);
+  const focusIssue = useFocusIssue();
+  const [added, setAdded] = useState<string>();
+  if (!open) return null;
+
+  const counts = new Map<string, number>();
+  for (const v of variables) counts.set(v.name, (counts.get(v.name) ?? 0) + 1);
+
+  const goTo = (nodeId: string) => {
+    setOpen(false);
+    focusIssue({ level: 'error', code: 'variable.use', message: '', nodeId });
+  };
+
+  return (
+    <Dialog title="Variables" onClose={() => setOpen(false)}>
+      {variables.length === 0 ? (
+        <p className="variables__empty">
+          No variables declared. Read one in any templated field with <code>{'{{$vars.name}}'}</code>.
+        </p>
+      ) : (
+        <ul className="variables">
+          {variables.map((variable, i) => (
+            <VariableRow
+              key={i}
+              variable={variable}
+              duplicate={(counts.get(variable.name) ?? 0) > 1}
+              uses={usage.get(variable.name) ?? []}
+              autoFocusName={variable.name === added}
+              onGoToNode={goTo}
+            />
+          ))}
+        </ul>
+      )}
+      <div className="dialog__actions">
+        <button type="button" onClick={() => setAdded(workflowStore.getState().addVariable())}>
+          Add variable
+        </button>
+      </div>
+    </Dialog>
+  );
+}
