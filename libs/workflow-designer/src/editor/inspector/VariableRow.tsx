@@ -46,20 +46,24 @@ export default function VariableRow({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
 
-  // Follow the store (undo, another workflow, a rename elsewhere).
-  useEffect(() => {
+  // Follow the store (undo, another workflow, a rename elsewhere) by adjusting state while rendering.
+  const [seenName, setSeenName] = useState(name);
+  if (seenName !== name) {
+    setSeenName(name);
     setNameDraft(name);
     setError(undefined);
-  }, [name]);
-  useEffect(() => {
+  }
+  const [seenDefault, setSeenDefault] = useState({ value: variable.default, type });
+  if (seenDefault.value !== variable.default || seenDefault.type !== type) {
+    setSeenDefault({ value: variable.default, type });
     setDefaultDraft(draftOf(variable));
-  }, [variable.default, type]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   useEffect(() => {
     if (!autoFocusName) return;
     nameRef.current?.focus();
     nameRef.current?.select();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autoFocusName]);
 
   const commitName = () => {
     if (nameDraft === name) return setError(undefined);

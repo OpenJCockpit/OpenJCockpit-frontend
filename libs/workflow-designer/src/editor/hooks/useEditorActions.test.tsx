@@ -1,4 +1,5 @@
 import { act } from '@testing-library/react';
+import { useEffect } from 'react';
 
 import { loadFixture } from '../inspector/inspectorTestUtils';
 import { useEditorActions } from './useEditorActions';
@@ -18,7 +19,11 @@ vi.mock('../shared/useAutoLayout', () => ({
 
 let actions: ReturnType<typeof useEditorActions>;
 function Harness() {
-  actions = useEditorActions();
+  const current = useEditorActions();
+  // Published from an effect: tests read the latest actions without writing outside render.
+  useEffect(() => {
+    actions = current;
+  });
   return null;
 }
 
@@ -56,9 +61,13 @@ describe('useEditorActions notices', () => {
 
   it('announces a paste the same way as a duplicate', () => {
     act(() => workflowStore.getState().selectNodes(['llm1']));
-    act(() => actions.copy());
+    act(() => {
+      actions.copy();
+    });
     act(() => useUiStore.getState().clearNotice());
-    act(() => actions.paste());
+    act(() => {
+      actions.paste();
+    });
     expect(notice()).toBe('Added LLM');
   });
 

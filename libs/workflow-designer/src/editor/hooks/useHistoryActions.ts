@@ -34,7 +34,7 @@ export function useHistoryActions() {
         maxZoom: zoom,
       });
     },
-    [rf],
+    [workflowStore, rf],
   );
 
   const undo = useCallback(() => {
@@ -43,13 +43,13 @@ export function useHistoryActions() {
     if (ids.length > 0) {
       useUiStore.getState().showNotice(`Undid change to ${plural(ids.length, 'node')}`);
     }
-  }, [reveal]);
+  }, [workflowStore, reveal]);
   const redo = useCallback(() => {
     const ids = workflowStore.getState().redo();
     reveal(ids);
     if (ids.length > 0) {
       useUiStore.getState().showNotice(`Redid change to ${plural(ids.length, 'node')}`);
     }
-  }, [reveal]);
+  }, [workflowStore, reveal]);
   return { undo, redo };
 }

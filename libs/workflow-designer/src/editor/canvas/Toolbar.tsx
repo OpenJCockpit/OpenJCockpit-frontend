@@ -209,7 +209,7 @@ function FileControls() {
         accept=".json,application/json"
         hidden
         aria-label="Import workflow file"
-        onChange={onFile}
+        onChange={(e) => void onFile(e)}
       />
       <ExportMenu warningCount={counts.warnings} />
       {importDialog}

@@ -19,6 +19,7 @@ export default function FloatingCard({ className, label, side, children }: Props
       data-collapsed={collapsed}
     >
       <div className={styles.header}>
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- mouse shortcut for the toggle button next to it, which is the keyboard path */}
         <span className={styles.title} onClick={() => setCollapsed((c) => !c)}>
           {label}
         </span>

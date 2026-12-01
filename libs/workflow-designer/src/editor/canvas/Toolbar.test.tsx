@@ -118,7 +118,7 @@ describe('Toolbar', () => {
       workflowStore.getState().removeNodes(workflowStore.getState().nodes.map((n) => n.id)),
     );
     expect(button).toBeDisabled();
-    act(() => workflowStore.getState().undo());
+    await act(async () => workflowStore.getState().undo());
     expect(button).toBeEnabled();
     await user.click(button);
     await waitFor(() => expect(workflowStore.getState().canUndo).toBe(true));

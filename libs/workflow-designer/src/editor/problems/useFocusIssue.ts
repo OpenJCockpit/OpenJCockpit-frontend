@@ -30,6 +30,6 @@ export function useFocusIssue(): (issue: ValidationIssue) => void {
         duration: reduced ? 0 : 300,
       });
     },
-    [fitView, focusNode],
+    [workflowStore, fitView, focusNode],
   );
 }

@@ -52,12 +52,14 @@ export default function Dialog({ title, onClose, children, className, initialFoc
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- click-outside dismissal is a mouse convenience; Escape closes from the keyboard
     <div
       className={styles.backdrop}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- keydown traps Tab and handles Escape for the controls inside the dialog */}
       <div
         ref={ref}
         className={className ? `${styles.dialog} ${className}` : styles.dialog}

@@ -8,7 +8,7 @@ import { setMacOverride } from '../shared/shortcuts';
 import ShortcutsDialog from '../dialogs/ShortcutsDialog';
 import { useUiStore } from '../uiStore';
 import { useShortcuts } from './useShortcuts';
-import { fixtureDefinition, renderWithStore, workflowStore } from '../editorTestUtils';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 const fitView = vi.fn();
 const screenToFlowPosition = vi.fn((p: { x: number; y: number }) => p);

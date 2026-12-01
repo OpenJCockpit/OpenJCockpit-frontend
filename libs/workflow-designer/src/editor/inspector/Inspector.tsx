@@ -63,7 +63,7 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
       completion: buildCompletionContext({ nodes, edges, variables }, nodeId),
       endTypingRun: () => workflowStore.getState().endCoalescing(),
     }),
-    [nodes, edges, variables, nodeId],
+    [workflowStore, nodes, edges, variables, nodeId],
   );
   if (annotation) {
     const entry = registry.getAnnotation(annotation.kind);

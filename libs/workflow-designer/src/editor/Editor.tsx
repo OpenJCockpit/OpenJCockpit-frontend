@@ -102,7 +102,7 @@ export default function Editor({ children }: { children?: ReactNode }) {
         );
       },
     }),
-    [focusNode],
+    [workflowStore, focusNode],
   );
   const [fileDrag, setFileDrag] = useState(false);
   const dragDepth = useRef(0);
@@ -114,7 +114,7 @@ export default function Editor({ children }: { children?: ReactNode }) {
     if (lastWorkflowId.current === workflowId) return;
     lastWorkflowId.current = workflowId;
     if (workflowStore.getState().viewport === undefined) void fitView({ padding: 0.2 });
-  }, [workflowId, fitView]);
+  }, [workflowStore, workflowId, fitView]);
 
   // React Flow deletes a group's children with it. Only the group goes, unless the children are selected too.
   const onBeforeDelete = useCallback<OnBeforeDelete<AppNode, Edge>>(
@@ -136,38 +136,44 @@ export default function Editor({ children }: { children?: ReactNode }) {
         edges: doomedEdges.filter((e) => e.selected || kept.has(e.source) || kept.has(e.target)),
       };
     },
-    [],
+    [workflowStore],
   );
 
-  const validate = useCallback((connection: Connection | Edge) => {
-    const { nodes, edges } = workflowStore.getState();
-    return explainConnection(connection, nodes, edges).ok;
-  }, []);
+  const validate = useCallback(
+    (connection: Connection | Edge) => {
+      const { nodes, edges } = workflowStore.getState();
+      return explainConnection(connection, nodes, edges).ok;
+    },
+    [workflowStore],
+  );
 
   // Releasing on a handle that refused the connection is an error worth explaining. Releasing on empty canvas is a cancel.
-  const onConnectEnd = useCallback<OnConnectEnd>((_event, state) => {
-    if (
-      !state.toHandle ||
-      !state.fromHandle ||
-      !state.toNode ||
-      !state.fromNode ||
-      state.isValid !== false
-    ) {
-      return;
-    }
-    const { nodes, edges } = workflowStore.getState();
-    const verdict = explainConnection(
-      {
-        source: state.fromNode.id,
-        sourceHandle: state.fromHandle.id ?? null,
-        target: state.toNode.id,
-        targetHandle: state.toHandle.id ?? null,
-      },
-      nodes,
-      edges,
-    );
-    if (!verdict.ok) useUiStore.getState().showNotice(verdict.message);
-  }, []);
+  const onConnectEnd = useCallback<OnConnectEnd>(
+    (_event, state) => {
+      if (
+        !state.toHandle ||
+        !state.fromHandle ||
+        !state.toNode ||
+        !state.fromNode ||
+        state.isValid !== false
+      ) {
+        return;
+      }
+      const { nodes, edges } = workflowStore.getState();
+      const verdict = explainConnection(
+        {
+          source: state.fromNode.id,
+          sourceHandle: state.fromHandle.id ?? null,
+          target: state.toNode.id,
+          targetHandle: state.toHandle.id ?? null,
+        },
+        nodes,
+        edges,
+      );
+      if (!verdict.ok) useUiStore.getState().showNotice(verdict.message);
+    },
+    [workflowStore],
+  );
 
   // Notices belong to the workflow they were raised in.
   useEffect(() => useUiStore.getState().clearNotice(), [workflowId]);
@@ -183,7 +189,7 @@ export default function Editor({ children }: { children?: ReactNode }) {
       if (kind === 'edge' && id !== undefined) selectEdges([id]);
       useUiStore.getState().openContextMenu({ x: e.clientX, y: e.clientY, target: { kind, id } });
     },
-    [],
+    [workflowStore],
   );
   const closeMenu = useCallback(() => useUiStore.getState().closeContextMenu(), []);
 
@@ -243,7 +249,7 @@ export default function Editor({ children }: { children?: ReactNode }) {
       );
       addEntry(workflowStore, dragged.type, position, variant?.config);
     },
-    [screenToFlowPosition, importText],
+    [workflowStore, screenToFlowPosition, importText],
   );
 
   // A counter avoids flicker: dragenter/dragleave also fire for every child element.
