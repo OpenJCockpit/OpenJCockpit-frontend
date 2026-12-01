@@ -113,6 +113,22 @@ describe('WorkflowDashboard', () => {
     expect(workflowApi.listWorkflows).toHaveBeenCalledTimes(1);
   });
 
+  it('passes the graph designer slot through to the Design tab', async () => {
+    await renderAsync(
+      <WorkflowDashboard
+        project={PROJECT}
+        onBack={vi.fn()}
+        renderGraphDesigner={() => <p>graph designer</p>}
+      />,
+    );
+
+    await clickAsync(screen.getByText('Design'));
+    await clickAsync(screen.getByRole('button', { name: 'Graph' }));
+    await clickAsync(screen.getByRole('button', { name: 'Open designer' }));
+
+    expect(screen.getByText('graph designer')).toBeInTheDocument();
+  });
+
   it('opens on the Execution tab scoped to initialExecution', async () => {
     vi.mocked(workflowApi.getWorkflow).mockResolvedValue({
       id: 'wf-9',

@@ -222,10 +222,18 @@
       "runLoadFailed": "No se pudo cargar el workflow de esta ejecución — {{error}}",
       "workflowLoadFailed": "No se pudo cargar el workflow."
     },
+    "graph": {
+      "title": "Diseñador gráfico de workflows",
+      "intro": "Dibuja un workflow como un grafo de agentes, herramientas, condiciones y aprobaciones. Se abre a pantalla completa. Los borradores solo viven en esta pestaña del navegador y aún no se guardan; usa Exportar para conservar uno.",
+      "open": "Abrir diseñador",
+      "close": "Cerrar"
+    },
     "design": {
       "tabsLabel": "Secciones de diseño",
+      "graphLoading": "Cargando el diseñador de grafos…",
       "tabs": {
         "workflows": "Workflows",
+        "graph": "Grafo",
         "groups": "Grupos",
         "agents": "Agentes",
         "subagents": "Subagentes",

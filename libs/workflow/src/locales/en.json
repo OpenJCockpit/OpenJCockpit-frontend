@@ -222,10 +222,18 @@
       "runLoadFailed": "The workflow of this run could not be loaded — {{error}}",
       "workflowLoadFailed": "Failed to load the workflow."
     },
+    "graph": {
+      "title": "Graph workflow designer",
+      "intro": "Draw a workflow as a graph of agents, tools, conditions and approvals. It opens full screen. Drafts live in this browser tab only and are not saved yet; use Export to keep one.",
+      "open": "Open designer",
+      "close": "Close"
+    },
     "design": {
       "tabsLabel": "Design sections",
+      "graphLoading": "Loading the graph designer…",
       "tabs": {
         "workflows": "Workflows",
+        "graph": "Graph",
         "groups": "Groups",
         "agents": "Agents",
         "subagents": "Subagents",

@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Project } from '@openjcockpit/api';
 import { DASHBOARD_PATH, HubHeaderContext, isAppDefinition } from '@openjcockpit/hub-contract';
 import {
@@ -11,6 +11,7 @@ import {
   FakeSettingsRegistry,
 } from '@openjcockpit/hub-contract/testing';
 import { specsApps } from './specsApps';
+import { GRAPH_DESIGNER_FLAG } from './graphDesignerFlag';
 
 // The feature libs are stood in for by plain views, so these tests cover only what this remote
 // composes: the guard, the back target, the header, the dialog and the run link.
@@ -62,15 +63,18 @@ vi.mock('@openjcockpit/workflow', () => ({
   WorkflowDashboard: (props: {
     initialExecution?: { workflowId: string; runId: string };
     onBack: () => void;
+    renderGraphDesigner?: () => ReactNode;
   }) => (
     <section>
       <p>
         workflow {props.initialExecution ? `${props.initialExecution.workflowId} run` : 'overview'}
       </p>
       <button onClick={props.onBack}>workflow back</button>
+      {props.renderGraphDesigner ? props.renderGraphDesigner() : <p>no graph tab</p>}
     </section>
   ),
 }));
+vi.mock('./GraphDesignerPanel', () => ({ default: () => <p>graph designer panel</p> }));
 
 const PROJECT = { id: 'p', name: 'Proj' } as Project;
 
@@ -174,5 +178,20 @@ describe('workflow', () => {
   it('opens a run directly', async () => {
     await open('/workflow/w1/runs/r1');
     expect(screen.getByText('workflow w1 run')).toBeInTheDocument();
+  });
+
+  it('offers no graph designer unless the flag is on', async () => {
+    await open('/workflow');
+    expect(screen.getByText('no graph tab')).toBeInTheDocument();
+  });
+
+  describe('with the graph designer flag', () => {
+    afterEach(() => window.localStorage.removeItem(GRAPH_DESIGNER_FLAG));
+
+    it('lazy-loads the designer into the Design tab slot', async () => {
+      window.localStorage.setItem(GRAPH_DESIGNER_FLAG, '1');
+      await open('/workflow');
+      expect(await screen.findByText('graph designer panel')).toBeInTheDocument();
+    });
   });
 });

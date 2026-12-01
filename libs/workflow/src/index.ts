@@ -8,3 +8,5 @@ export { DocumentFolderSettings } from './WorkflowConfiguration/DocumentFolderSe
 export { HermesSettings } from './WorkflowConfiguration/HermesSettings/HermesSettings';
 export { JiraSettings } from './WorkflowConfiguration/JiraSettings/JiraSettings';
 export { OpaSettings } from './WorkflowConfiguration/OpaSettings/OpaSettings';
+export { useGraphCatalog } from './graphCatalog/useGraphCatalog';
+export type { GraphCatalog } from './graphCatalog/graphCatalog';
