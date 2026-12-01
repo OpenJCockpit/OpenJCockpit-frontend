@@ -3,7 +3,10 @@ import { useId, type ReactNode } from 'react';
 import { fieldMessages } from './fieldMessages';
 import { Messages, type FieldProps } from './FieldShell';
 
-export interface ListFieldProps<T> extends Pick<FieldProps, 'label' | 'path' | 'hint' | 'issues' | 'disabled'> {
+export interface ListFieldProps<T> extends Pick<
+  FieldProps,
+  'label' | 'path' | 'hint' | 'issues' | 'disabled'
+> {
   items: T[];
   onChange(items: T[]): void;
   itemLabel: string; // "Question" → legend "Question 2", buttons "Remove question 2"
@@ -34,7 +37,7 @@ export function ListField<T>({
 
   const move = (from: number, to: number) => {
     const next = items.slice();
-    [next[from], next[to]] = [next[to], next[from]];
+    [next[from], next[to]] = [next[to]!, next[from]!];
     onChange(next);
   };
 
@@ -54,7 +57,12 @@ export function ListField<T>({
           <legend>{`${itemLabel} ${i + 1}`}</legend>
           {renderItem(item, i, (next) => onChange(items.map((x, j) => (j === i ? next : x))))}
           <div className="row-actions">
-            <button type="button" aria-label={`Move up ${noun} ${i + 1}`} disabled={i === 0} onClick={() => move(i, i - 1)}>
+            <button
+              type="button"
+              aria-label={`Move up ${noun} ${i + 1}`}
+              disabled={i === 0}
+              onClick={() => move(i, i - 1)}
+            >
               ↑
             </button>
             <button
@@ -65,13 +73,23 @@ export function ListField<T>({
             >
               ↓
             </button>
-            <button type="button" aria-label={`Remove ${noun} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))}>
+            <button
+              type="button"
+              aria-label={`Remove ${noun} ${i + 1}`}
+              onClick={() => onChange(items.filter((_, j) => j !== i))}
+            >
               Remove
             </button>
           </div>
         </fieldset>
       ))}
-      <button type="button" className="add-button" disabled={disabled} aria-describedby={messages.length > 0 ? errorId : undefined} onClick={add}>
+      <button
+        type="button"
+        className="add-button"
+        disabled={disabled}
+        aria-describedby={messages.length > 0 ? errorId : undefined}
+        onClick={add}
+      >
         {`Add ${noun}`}
       </button>
       <Messages id={errorId} messages={messages} />

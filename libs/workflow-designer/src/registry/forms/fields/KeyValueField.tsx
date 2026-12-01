@@ -6,7 +6,10 @@ import { ListField } from './ListField';
 import { TemplatedInput } from './TemplatedInput';
 import { TextField } from './TextField';
 
-export interface KeyValueFieldProps extends Pick<FieldProps, 'label' | 'path' | 'hint' | 'issues' | 'disabled'> {
+export interface KeyValueFieldProps extends Pick<
+  FieldProps,
+  'label' | 'path' | 'hint' | 'issues' | 'disabled'
+> {
   value: Record<string, string>;
   onChange(value: Record<string, string>): void;
 }
@@ -26,7 +29,13 @@ export function KeyValueField({ value, onChange, ...shell }: KeyValueFieldProps)
       items={entries}
       onChange={commit}
       itemLabel="Entry"
-      createItem={(items) => [nextName('key', items.map(([k]) => k)), '']}
+      createItem={(items) => [
+        nextName(
+          'key',
+          items.map(([k]) => k),
+        ),
+        '',
+      ]}
       renderItem={([key, val], i, update) => (
         <>
           <TextField

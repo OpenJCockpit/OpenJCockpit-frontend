@@ -12,14 +12,18 @@ describe('useSyncHandles', () => {
   beforeEach(() => update.mockClear());
 
   it('does not call on first render or unchanged ports', () => {
-    const { rerender } = renderHook(({ ports }) => useSyncHandles('n', ports), { initialProps: { ports: [p('a')] } });
+    const { rerender } = renderHook(({ ports }) => useSyncHandles('n', ports), {
+      initialProps: { ports: [p('a')] },
+    });
     expect(update).not.toHaveBeenCalled();
     rerender({ ports: [p('a')] });
     expect(update).not.toHaveBeenCalled();
   });
 
   it('calls once when the port set changes', () => {
-    const { rerender } = renderHook(({ ports }) => useSyncHandles('n', ports), { initialProps: { ports: [p('a')] } });
+    const { rerender } = renderHook(({ ports }) => useSyncHandles('n', ports), {
+      initialProps: { ports: [p('a')] },
+    });
     rerender({ ports: [p('a'), p('b')] });
     expect(update).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledWith('n');

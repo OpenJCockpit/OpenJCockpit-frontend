@@ -1,7 +1,5 @@
 import '@testing-library/jest-dom/vitest';
 
-
-
 // Files with `// @vitest-environment node` (the schema layer) have no DOM to stub.
 if (typeof window !== 'undefined') {
   // React Flow needs browser layout APIs that jsdom lacks.
@@ -25,6 +23,7 @@ if (typeof window !== 'undefined') {
     offsetHeight: { get: () => 100 },
     offsetWidth: { get: () => 100 },
   });
-  (globalThis.SVGElement as unknown as { prototype: { getBBox: () => unknown } }).prototype.getBBox =
-    () => ({ x: 0, y: 0, width: 0, height: 0 });
+  (
+    globalThis.SVGElement as unknown as { prototype: { getBBox: () => unknown } }
+  ).prototype.getBBox = () => ({ x: 0, y: 0, width: 0, height: 0 });
 }

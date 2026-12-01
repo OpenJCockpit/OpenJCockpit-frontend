@@ -15,7 +15,17 @@ export interface NumberFieldProps extends FieldProps {
 const format = (v: number | undefined) => (v === undefined ? '' : String(v));
 
 /** Keeps the typed text locally and commits only what parses. Range rules live in the node's `validate`. */
-export function NumberField({ value, onChange, min, max, step, integer, disabled, required, ...shell }: NumberFieldProps) {
+export function NumberField({
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  integer,
+  disabled,
+  required,
+  ...shell
+}: NumberFieldProps) {
   const [draft, setDraft] = useState(format(value));
   const [error, setError] = useState<string>();
   const focused = useRef(false);

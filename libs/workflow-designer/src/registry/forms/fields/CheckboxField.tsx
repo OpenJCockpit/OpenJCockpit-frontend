@@ -8,12 +8,22 @@ export interface CheckboxFieldProps extends FieldProps {
   onChange(checked: boolean): void;
 }
 
-export function CheckboxField({ label, path, hint, issues, checked, onChange, disabled }: CheckboxFieldProps) {
+export function CheckboxField({
+  label,
+  path,
+  hint,
+  issues,
+  checked,
+  onChange,
+  disabled,
+}: CheckboxFieldProps) {
   const uid = useId();
   const errorId = `${uid}-error`;
   const hintId = `${uid}-hint`;
   const messages = fieldMessages(issues, path);
-  const describedBy = [hint ? hintId : '', messages.length > 0 ? errorId : ''].filter(Boolean).join(' ');
+  const describedBy = [hint ? hintId : '', messages.length > 0 ? errorId : '']
+    .filter(Boolean)
+    .join(' ');
   return (
     <div className="field field-checkbox">
       <label>

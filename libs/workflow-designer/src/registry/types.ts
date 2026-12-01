@@ -1,7 +1,12 @@
 import type { ComponentType } from 'react';
 import type { NodeProps, NodeTypes } from '@xyflow/react';
 
-import type { AnnotationFlowNode, AnnotationPatch, EditorAnnotation, WorkflowFlowNode } from '@openjcockpit/workflow-designer-core';
+import type {
+  AnnotationFlowNode,
+  AnnotationPatch,
+  EditorAnnotation,
+  WorkflowFlowNode,
+} from '@openjcockpit/workflow-designer-core';
 import type { NodeTypeDef, ValidationIssue } from '@openjcockpit/workflow-designer-core';
 
 export type NodeCategory = 'io' | 'llm' | 'jev' | 'logic' | 'data' | 'tools' | 'annotations';
@@ -14,7 +19,7 @@ export interface PaletteVariant {
 }
 
 // `any` so forms typed against a concrete config fit one registry field (see defineForm).
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- forms are typed against their own config shape
 export interface ConfigFormProps<C = any> {
   nodeId: string;
   config: C; // parsed by def.configSchema, so always shape-valid

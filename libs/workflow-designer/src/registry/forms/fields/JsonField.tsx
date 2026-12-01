@@ -13,7 +13,15 @@ export interface JsonFieldProps extends FieldProps {
 const format = (v: unknown) => (v === undefined ? '' : JSON.stringify(v, null, 2));
 
 /** Keeps the typed text locally and commits only valid JSON. An invalid draft is never discarded. */
-export function JsonField({ value, onChange, validate, rows, disabled, required, ...shell }: JsonFieldProps) {
+export function JsonField({
+  value,
+  onChange,
+  validate,
+  rows,
+  disabled,
+  required,
+  ...shell
+}: JsonFieldProps) {
   const [draft, setDraft] = useState(format(value));
   const [error, setError] = useState<string>();
   const focused = useRef(false);

@@ -24,7 +24,15 @@ function ToolFormImpl({ config, issues, onChange }: ConfigFormProps<ToolConfig>)
 
   return (
     <>
-      <SelectField label="Tool" path="tool" issues={issues} value={config.tool} options={TOOLS} placeholder="Choose a tool…" onChange={changeTool} />
+      <SelectField
+        label="Tool"
+        path="tool"
+        issues={issues}
+        value={config.tool}
+        options={TOOLS}
+        placeholder="Choose a tool…"
+        onChange={changeTool}
+      />
       {tool?.description && <p className="form-hint">{tool.description}</p>}
       {tool ? (
         <>
@@ -44,11 +52,23 @@ function ToolFormImpl({ config, issues, onChange }: ConfigFormProps<ToolConfig>)
               <div className="list-title">Other arguments</div>
               {others.map((k) => (
                 <div key={k} className="other-argument">
-                  <TemplatedInput label={k} path={`arguments.${k}`} issues={issues} value={args[k]} onChange={(v) => onChange({ arguments: { ...args, [k]: v } })} />
+                  <TemplatedInput
+                    label={k}
+                    path={`arguments.${k}`}
+                    issues={issues}
+                    value={args[k] ?? ''}
+                    onChange={(v) => onChange({ arguments: { ...args, [k]: v } })}
+                  />
                   <button
                     type="button"
                     aria-label={`Remove argument ${k}`}
-                    onClick={() => onChange({ arguments: Object.fromEntries(Object.entries(args).filter(([key]) => key !== k)) })}
+                    onClick={() =>
+                      onChange({
+                        arguments: Object.fromEntries(
+                          Object.entries(args).filter(([key]) => key !== k),
+                        ),
+                      })
+                    }
                   >
                     Remove
                   </button>
@@ -58,7 +78,13 @@ function ToolFormImpl({ config, issues, onChange }: ConfigFormProps<ToolConfig>)
           )}
         </>
       ) : (
-        <KeyValueField label="Arguments" path="arguments" issues={issues} value={args} onChange={(next) => onChange({ arguments: next })} />
+        <KeyValueField
+          label="Arguments"
+          path="arguments"
+          issues={issues}
+          value={args}
+          onChange={(next) => onChange({ arguments: next })}
+        />
       )}
     </>
   );

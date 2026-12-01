@@ -1,14 +1,33 @@
 const MIRRORED = [
-  'boxSizing', 'width', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
-  'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'fontFamily', 'fontSize', 'fontWeight',
-  'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'wordSpacing', 'tabSize',
+  'boxSizing',
+  'width',
+  'borderTopWidth',
+  'borderRightWidth',
+  'borderBottomWidth',
+  'borderLeftWidth',
+  'paddingTop',
+  'paddingRight',
+  'paddingBottom',
+  'paddingLeft',
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'fontStyle',
+  'letterSpacing',
+  'lineHeight',
+  'textTransform',
+  'wordSpacing',
+  'tabSize',
 ] as const;
 
 /**
  * Where the caret sits in a textarea, relative to the textarea's own top-left corner. Renders the
  * text before the caret in an invisible copy of the element and measures a marker after it.
  */
-export function caretCoordinates(el: HTMLTextAreaElement, caret: number): { top: number; left: number; height: number } {
+export function caretCoordinates(
+  el: HTMLTextAreaElement,
+  caret: number,
+): { top: number; left: number; height: number } {
   const style = window.getComputedStyle(el);
   const mirror = document.createElement('div');
   mirror.style.position = 'absolute';

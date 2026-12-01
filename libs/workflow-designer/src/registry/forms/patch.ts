@@ -1,5 +1,8 @@
 /** Applies a top-level patch to a raw config. A key set to `undefined` is removed; unknown keys are kept. */
-export function mergeConfigPatch(raw: Record<string, unknown>, patch: Record<string, unknown>): Record<string, unknown> {
+export function mergeConfigPatch(
+  raw: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): Record<string, unknown> {
   const next = { ...raw };
   for (const [key, value] of Object.entries(patch)) {
     if (value === undefined) delete next[key];

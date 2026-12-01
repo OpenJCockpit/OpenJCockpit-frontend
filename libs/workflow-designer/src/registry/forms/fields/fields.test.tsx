@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 
 import type { ValidationIssue } from '@openjcockpit/workflow-designer-core';
 import {
@@ -15,17 +15,49 @@ import {
   TextField,
 } from '.';
 
-const issues: ValidationIssue[] = [{ level: 'error', code: 'x', message: 'Broken value', path: 'p' }];
+const issues: ValidationIssue[] = [
+  { level: 'error', code: 'x', message: 'Broken value', path: 'p' },
+];
 
 describe('shared field behavior', () => {
-  const cases: [string, () => JSX.Element][] = [
-    ['TextField', () => <TextField label="Name" path="p" issues={issues} value="" onChange={() => {}} />],
-    ['TextAreaField', () => <TextAreaField label="Name" path="p" issues={issues} value="" onChange={() => {}} />],
-    ['TemplatedInput', () => <TemplatedInput label="Name" path="p" issues={issues} value="" onChange={() => {}} />],
-    ['NumberField', () => <NumberField label="Name" path="p" issues={issues} value={1} onChange={() => {}} />],
-    ['SelectField', () => <SelectField label="Name" path="p" issues={issues} value="a" options={[{ value: 'a', label: 'A' }]} onChange={() => {}} />],
-    ['CheckboxField', () => <CheckboxField label="Name" path="p" issues={issues} checked onChange={() => {}} />],
-    ['JsonField', () => <JsonField label="Name" path="p" issues={issues} value={{}} onChange={() => {}} />],
+  const cases: [string, () => ReactElement][] = [
+    [
+      'TextField',
+      () => <TextField label="Name" path="p" issues={issues} value="" onChange={() => {}} />,
+    ],
+    [
+      'TextAreaField',
+      () => <TextAreaField label="Name" path="p" issues={issues} value="" onChange={() => {}} />,
+    ],
+    [
+      'TemplatedInput',
+      () => <TemplatedInput label="Name" path="p" issues={issues} value="" onChange={() => {}} />,
+    ],
+    [
+      'NumberField',
+      () => <NumberField label="Name" path="p" issues={issues} value={1} onChange={() => {}} />,
+    ],
+    [
+      'SelectField',
+      () => (
+        <SelectField
+          label="Name"
+          path="p"
+          issues={issues}
+          value="a"
+          options={[{ value: 'a', label: 'A' }]}
+          onChange={() => {}}
+        />
+      ),
+    ],
+    [
+      'CheckboxField',
+      () => <CheckboxField label="Name" path="p" issues={issues} checked onChange={() => {}} />,
+    ],
+    [
+      'JsonField',
+      () => <JsonField label="Name" path="p" issues={issues} value={{}} onChange={() => {}} />,
+    ],
   ];
 
   it.each(cases)('%s has an accessible name and exposes a matching issue', (_, ui) => {
@@ -33,7 +65,9 @@ describe('shared field behavior', () => {
     const input = screen.getByLabelText('Name');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     const describedBy = input.getAttribute('aria-describedby')!;
-    expect(document.getElementById(describedBy.split(' ').pop()!)).toHaveTextContent('Broken value');
+    expect(document.getElementById(describedBy.split(' ').pop()!)).toHaveTextContent(
+      'Broken value',
+    );
   });
 
   it('is not invalid without a matching issue', () => {
@@ -80,13 +114,28 @@ describe('NumberField', () => {
 
 describe('SelectField', () => {
   it('keeps an unknown current value as an extra option', () => {
-    render(<SelectField label="S" value="mystery" options={[{ value: 'a', label: 'A' }]} onChange={() => {}} />);
+    render(
+      <SelectField
+        label="S"
+        value="mystery"
+        options={[{ value: 'a', label: 'A' }]}
+        onChange={() => {}}
+      />,
+    );
     expect(screen.getByRole('option', { name: 'mystery (unknown)' })).toBeInTheDocument();
     expect(screen.getByLabelText('S')).toHaveValue('mystery');
   });
 
   it('shows the placeholder while the value is empty', () => {
-    render(<SelectField label="S" value="" placeholder="Choose…" options={[{ value: 'a', label: 'A' }]} onChange={() => {}} />);
+    render(
+      <SelectField
+        label="S"
+        value=""
+        placeholder="Choose…"
+        options={[{ value: 'a', label: 'A' }]}
+        onChange={() => {}}
+      />,
+    );
     expect(screen.getByRole('option', { name: 'Choose…' })).toBeInTheDocument();
   });
 });
@@ -129,7 +178,14 @@ describe('JsonField', () => {
 
   it('rejects values that fail validate', async () => {
     const onChange = vi.fn();
-    render(<JsonField label="J" value={{}} validate={(v) => (Array.isArray(v) ? 'No arrays' : undefined)} onChange={onChange} />);
+    render(
+      <JsonField
+        label="J"
+        value={{}}
+        validate={(v) => (Array.isArray(v) ? 'No arrays' : undefined)}
+        onChange={onChange}
+      />,
+    );
     fireEvent.change(screen.getByLabelText('J'), { target: { value: '[]' } });
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByText('No arrays')).toBeInTheDocument();
@@ -148,7 +204,7 @@ describe('ListField', () => {
         createItem={(all) => `new${all.length}`}
         renderItem={(item) => <span>{item}</span>}
         {...extra}
-      />
+      />,
     );
     return onChange;
   };
@@ -170,7 +226,7 @@ describe('ListField', () => {
     const onChange = setup(items);
     await userEvent.click(screen.getByRole('button', { name: 'Remove thing 2' }));
     expect(onChange).toHaveBeenCalledWith(['a', 'c']);
-    expect(onChange.mock.calls[0][0]).not.toBe(items);
+    expect(onChange.mock.calls[0]![0]).not.toBe(items);
   });
 
   it('swaps rows and disables moves at the ends', async () => {
@@ -198,8 +254,10 @@ describe('ListField', () => {
         items={['a', 'b']}
         onChange={onChange}
         createItem={() => ''}
-        renderItem={(item, _i, update) => <button onClick={() => update(item + '!')}>{`edit ${item}`}</button>}
-      />
+        renderItem={(item, _i, update) => (
+          <button onClick={() => update(item + '!')}>{`edit ${item}`}</button>
+        )}
+      />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'edit b' }));
     expect(onChange).toHaveBeenCalledWith(['a', 'b!']);
@@ -207,7 +265,13 @@ describe('ListField', () => {
 });
 
 describe('KeyValueField', () => {
-  function Harness({ initial, onChange }: { initial: Record<string, string>; onChange?(v: Record<string, string>): void }) {
+  function Harness({
+    initial,
+    onChange,
+  }: {
+    initial: Record<string, string>;
+    onChange?(v: Record<string, string>): void;
+  }) {
     const [value, setValue] = useState(initial);
     return (
       <KeyValueField
@@ -233,15 +297,15 @@ describe('KeyValueField', () => {
   it('keeps the row position when a key is renamed', async () => {
     const onChange = vi.fn();
     render(<Harness initial={{ a: '1', b: '2' }} onChange={onChange} />);
-    const key = screen.getAllByLabelText('Key')[0];
+    const key = screen.getAllByLabelText('Key')[0]!;
     await userEvent.type(key, 'z');
-    expect(Object.keys(onChange.mock.calls.slice(-1)[0][0])).toEqual(['az', 'b']);
+    expect(Object.keys(onChange.mock.calls.slice(-1)[0]![0])).toEqual(['az', 'b']);
   });
 
   it('does not commit a colliding key and shows a message', async () => {
     const onChange = vi.fn();
     render(<Harness initial={{ a: '1', ab: '2' }} onChange={onChange} />);
-    await userEvent.type(screen.getAllByLabelText('Key')[0], 'b');
+    await userEvent.type(screen.getAllByLabelText('Key')[0]!, 'b');
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByText('Duplicate key.')).toBeInTheDocument();
   });

@@ -28,7 +28,9 @@ describe('TransformForm', () => {
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'renamed' } });
     expect(onChange).toHaveBeenCalledWith({ fields: [{ name: 'renamed', value: '{{x.y}}' }] });
     fireEvent.click(screen.getByLabelText('Parse as JSON'));
-    expect(onChange).toHaveBeenCalledWith({ fields: [{ name: 'a', value: '{{x.y}}', parseJson: true }] });
+    expect(onChange).toHaveBeenCalledWith({
+      fields: [{ name: 'a', value: '{{x.y}}', parseJson: true }],
+    });
   });
 
   it('edits code as raw text', () => {
@@ -39,7 +41,9 @@ describe('TransformForm', () => {
 
   it('commits an output schema as parsed JSON in code mode', () => {
     const onChange = setup(codeConfig);
-    fireEvent.change(screen.getByLabelText('Output schema'), { target: { value: '{"type":"object"}' } });
+    fireEvent.change(screen.getByLabelText('Output schema'), {
+      target: { value: '{"type":"object"}' },
+    });
     expect(onChange).toHaveBeenCalledWith({ outputSchema: { type: 'object' } });
   });
 });

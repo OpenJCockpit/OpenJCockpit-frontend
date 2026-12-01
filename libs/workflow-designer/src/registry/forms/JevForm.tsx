@@ -18,7 +18,7 @@ type JevConfig = {
   questions: Question[];
 };
 
-const jevDef = builtInNodeTypes.jev;
+const jevDef = builtInNodeTypes.jev!;
 const QUESTION_TYPES = (['choice', 'noul', 'score'] as const).map((t) => ({ value: t, label: t }));
 
 const twoNewOptions = (): Option[] => [
@@ -47,8 +47,21 @@ function handleHint(config: JevConfig, q: Question): string | undefined {
 function JevFormImpl({ config, issues, onChange }: ConfigFormProps<JevConfig>) {
   return (
     <>
-      <TextField label="Model" path="model" issues={issues} value={config.model} onChange={(model) => onChange({ model })} />
-      <TemplatedInput multiline label="State" path="state" issues={issues} value={config.state} onChange={(state) => onChange({ state })} />
+      <TextField
+        label="Model"
+        path="model"
+        issues={issues}
+        value={config.model}
+        onChange={(model) => onChange({ model })}
+      />
+      <TemplatedInput
+        multiline
+        label="State"
+        path="state"
+        issues={issues}
+        value={config.state}
+        onChange={(state) => onChange({ state })}
+      />
       <ListField
         label="Questions"
         path="questions"
@@ -57,7 +70,10 @@ function JevFormImpl({ config, issues, onChange }: ConfigFormProps<JevConfig>) {
         items={config.questions}
         onChange={(questions) => onChange({ questions })}
         createItem={(items) => ({
-          id: nextName('question', items.map((q) => q.id)),
+          id: nextName(
+            'question',
+            items.map((q) => q.id),
+          ),
           type: 'choice' as const,
           instructions: '',
           criteria: { options: twoNewOptions() },
@@ -67,9 +83,27 @@ function JevFormImpl({ config, issues, onChange }: ConfigFormProps<JevConfig>) {
           const hint = q.type === 'choice' ? handleHint(config, q) : undefined;
           return (
             <>
-              <TextField label="Id" path={`${at}.id`} issues={issues} value={q.id} onChange={(id) => update({ ...q, id })} />
-              <SelectField label="Type" options={QUESTION_TYPES} value={q.type} onChange={(type) => update(changeType(q, type as Question['type']))} />
-              <TemplatedInput multiline label="Instructions" path={`${at}.instructions`} issues={issues} value={q.instructions} onChange={(instructions) => update({ ...q, instructions })} />
+              <TextField
+                label="Id"
+                path={`${at}.id`}
+                issues={issues}
+                value={q.id}
+                onChange={(id) => update({ ...q, id })}
+              />
+              <SelectField
+                label="Type"
+                options={QUESTION_TYPES}
+                value={q.type}
+                onChange={(type) => update(changeType(q, type as Question['type']))}
+              />
+              <TemplatedInput
+                multiline
+                label="Instructions"
+                path={`${at}.instructions`}
+                issues={issues}
+                value={q.instructions}
+                onChange={(instructions) => update({ ...q, instructions })}
+              />
               {q.type === 'choice' && (
                 <ListField
                   label="Options"
@@ -79,15 +113,33 @@ function JevFormImpl({ config, issues, onChange }: ConfigFormProps<JevConfig>) {
                   itemLabel="Option"
                   items={q.criteria?.options ?? []}
                   onChange={(options) => update({ ...q, criteria: { ...q.criteria, options } })}
-                  createItem={(items) => ({ id: nextName('option', items.map((o) => o.id)), label: '' })}
+                  createItem={(items) => ({
+                    id: nextName(
+                      'option',
+                      items.map((o) => o.id),
+                    ),
+                    label: '',
+                  })}
                   renderItem={(o, j, updateOption) => (
                     <>
-                      <TextField label="Id" path={`${at}.criteria.options[${j}].id`} issues={issues} value={o.id} onChange={(id) => updateOption({ ...o, id })} />
-                      <TextField label="Label" value={o.label} onChange={(label) => updateOption({ ...o, label })} />
+                      <TextField
+                        label="Id"
+                        path={`${at}.criteria.options[${j}].id`}
+                        issues={issues}
+                        value={o.id}
+                        onChange={(id) => updateOption({ ...o, id })}
+                      />
+                      <TextField
+                        label="Label"
+                        value={o.label}
+                        onChange={(label) => updateOption({ ...o, label })}
+                      />
                       <TextField
                         label="Description"
                         value={o.description ?? ''}
-                        onChange={(d) => updateOption(setKey(o, 'description', d === '' ? undefined : d))}
+                        onChange={(d) =>
+                          updateOption(setKey(o, 'description', d === '' ? undefined : d))
+                        }
                       />
                     </>
                   )}
@@ -102,11 +154,27 @@ function JevFormImpl({ config, issues, onChange }: ConfigFormProps<JevConfig>) {
                   itemLabel="Point"
                   items={q.criteria?.scale ?? []}
                   onChange={(scale) => update({ ...q, criteria: { ...q.criteria, scale } })}
-                  createItem={(items) => ({ id: nextName('point', items.map((p) => p.id)), label: '' })}
+                  createItem={(items) => ({
+                    id: nextName(
+                      'point',
+                      items.map((p) => p.id),
+                    ),
+                    label: '',
+                  })}
                   renderItem={(p, j, updatePoint) => (
                     <>
-                      <TextField label="Id" path={`${at}.criteria.scale[${j}].id`} issues={issues} value={p.id} onChange={(id) => updatePoint({ ...p, id })} />
-                      <TextField label="Label" value={p.label} onChange={(label) => updatePoint({ ...p, label })} />
+                      <TextField
+                        label="Id"
+                        path={`${at}.criteria.scale[${j}].id`}
+                        issues={issues}
+                        value={p.id}
+                        onChange={(id) => updatePoint({ ...p, id })}
+                      />
+                      <TextField
+                        label="Label"
+                        value={p.label}
+                        onChange={(label) => updatePoint({ ...p, label })}
+                      />
                     </>
                   )}
                 />

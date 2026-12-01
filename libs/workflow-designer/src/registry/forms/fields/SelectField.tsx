@@ -7,12 +7,26 @@ export interface SelectFieldProps extends FieldProps {
   placeholder?: string; // label of the empty option, shown while value is ''
 }
 
-export function SelectField({ value, options, onChange, placeholder, disabled, required, ...shell }: SelectFieldProps) {
+export function SelectField({
+  value,
+  options,
+  onChange,
+  placeholder,
+  disabled,
+  required,
+  ...shell
+}: SelectFieldProps) {
   const known = options.some((o) => o.value === value);
   return (
     <FieldShell {...shell} required={required}>
       {(control) => (
-        <select {...control} value={value} disabled={disabled} required={required} onChange={(e) => onChange(e.target.value)}>
+        <select
+          {...control}
+          value={value}
+          disabled={disabled}
+          required={required}
+          onChange={(e) => onChange(e.target.value)}
+        >
           {!known && value === '' && <option value="">{placeholder ?? ''}</option>}
           {!known && value !== '' && <option value={value}>{`${value} (unknown)`}</option>}
           {options.map((o) => (

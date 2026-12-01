@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { ReactFlowProvider, type Edge } from '@xyflow/react';
 
 import { IssuesContext } from '../issues';
@@ -7,13 +8,17 @@ import { UnknownNode } from './UnknownNode';
 function renderNode(edges: Edge[], config: unknown = { secret: 'keepme' }) {
   const props = { id: 'n1', type: 'mystery', data: { config, join: 'any' } } as never;
   return render(
-    <ReactFlowProvider initialNodes={[{ id: 'n1', position: { x: 0, y: 0 }, data: {} }]} initialEdges={edges}>
+    <ReactFlowProvider
+      initialNodes={[{ id: 'n1', position: { x: 0, y: 0 }, data: {} }]}
+      initialEdges={edges}
+    >
       <UnknownNode {...(props as object as Parameters<typeof UnknownNode>[0])} />
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
 }
 
-const ids = (c: HTMLElement) => [...c.querySelectorAll('.react-flow__handle')].map((h) => h.getAttribute('data-handleid'));
+const ids = (c: HTMLElement) =>
+  [...c.querySelectorAll('.react-flow__handle')].map((h) => h.getAttribute('data-handleid'));
 
 describe('UnknownNode', () => {
   it('shows the type and default in/out handles', () => {
@@ -41,11 +46,24 @@ describe('UnknownNode', () => {
 describe('UnknownNode badge', () => {
   it('shows the badge for its issues', () => {
     render(
-      <ReactFlowProvider initialNodes={[{ id: 'n1', position: { x: 0, y: 0 }, data: {} }]} initialEdges={[]}>
-        <IssuesContext.Provider value={new Map([['n1', [{ level: 'warning', code: 'node.type-unknown', message: 'Unknown' }]]])}>
-          <UnknownNode {...({ id: 'n1', type: 'mystery', data: { config: {}, join: 'any' } } as never as Parameters<typeof UnknownNode>[0])} />
+      <ReactFlowProvider
+        initialNodes={[{ id: 'n1', position: { x: 0, y: 0 }, data: {} }]}
+        initialEdges={[]}
+      >
+        <IssuesContext.Provider
+          value={
+            new Map([['n1', [{ level: 'warning', code: 'node.type-unknown', message: 'Unknown' }]]])
+          }
+        >
+          <UnknownNode
+            {...({
+              id: 'n1',
+              type: 'mystery',
+              data: { config: {}, join: 'any' },
+            } as unknown as ComponentProps<typeof UnknownNode>)}
+          />
         </IssuesContext.Provider>
-      </ReactFlowProvider>
+      </ReactFlowProvider>,
     );
     expect(screen.getByRole('img', { name: '1 warning' })).toBeInTheDocument();
   });

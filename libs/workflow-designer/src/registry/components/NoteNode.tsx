@@ -1,4 +1,12 @@
-import { memo, useCallback, useContext, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { NodeResizer, type NodeProps } from '@xyflow/react';
 
 import { MIN_NOTE_SIZE, type AnnotationFlowNode } from '@openjcockpit/workflow-designer-core';
@@ -38,7 +46,13 @@ function NoteNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
   };
 
   return (
-    <div ref={root} className={`note note--${annotation.color}`} data-empty={text === '' || undefined} tabIndex={-1} onDoubleClick={start}>
+    <div
+      ref={root}
+      className={`note note--${annotation.color}`}
+      data-empty={text === '' || undefined}
+      tabIndex={-1}
+      onDoubleClick={start}
+    >
       <NodeResizer minWidth={MIN_NOTE_SIZE.w} minHeight={MIN_NOTE_SIZE.h} isVisible={selected} />
       {editing ? (
         <textarea

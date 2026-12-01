@@ -22,7 +22,9 @@ export function summarizeIssues(issues: ValidationIssue[]): IssueSummary | undef
   const warningIssues = issues.filter((i) => i.level !== 'error');
   const errors = errorIssues.length;
   const warnings = warningIssues.length;
-  const label = [errors > 0 && plural(errors, 'error'), warnings > 0 && plural(warnings, 'warning')].filter(Boolean).join(', ');
+  const label = [errors > 0 && plural(errors, 'error'), warnings > 0 && plural(warnings, 'warning')]
+    .filter(Boolean)
+    .join(', ');
   return {
     errors,
     warnings,

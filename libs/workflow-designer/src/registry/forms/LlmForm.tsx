@@ -25,7 +25,9 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
         issues={issues}
         value={config.provider}
         options={PROVIDERS}
-        onChange={(id) => onChange({ provider: id, model: getProvider(id)?.models[0]?.id ?? config.model })}
+        onChange={(id) =>
+          onChange({ provider: id, model: getProvider(id)?.models[0]?.id ?? config.model })
+        }
       />
       {provider ? (
         <SelectField
@@ -37,7 +39,13 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
           onChange={(model) => onChange({ model })}
         />
       ) : (
-        <TextField label="Model" path="model" issues={issues} value={config.model} onChange={(model) => onChange({ model })} />
+        <TextField
+          label="Model"
+          path="model"
+          issues={issues}
+          value={config.model}
+          onChange={(model) => onChange({ model })}
+        />
       )}
       <TemplatedInput
         multiline
@@ -47,9 +55,33 @@ function LlmFormImpl({ config, issues, onChange }: ConfigFormProps<LlmConfig>) {
         value={config.systemPrompt ?? ''}
         onChange={(v) => onChange({ systemPrompt: v === '' ? undefined : v })}
       />
-      <TemplatedInput multiline label="Prompt" path="prompt" issues={issues} value={config.prompt} onChange={(prompt) => onChange({ prompt })} />
-      <NumberField label="Temperature" path="temperature" issues={issues} min={0} max={2} step={0.1} value={config.temperature} onChange={(temperature) => onChange({ temperature })} />
-      <NumberField label="Max tokens" path="maxTokens" issues={issues} integer min={1} value={config.maxTokens} onChange={(maxTokens) => onChange({ maxTokens })} />
+      <TemplatedInput
+        multiline
+        label="Prompt"
+        path="prompt"
+        issues={issues}
+        value={config.prompt}
+        onChange={(prompt) => onChange({ prompt })}
+      />
+      <NumberField
+        label="Temperature"
+        path="temperature"
+        issues={issues}
+        min={0}
+        max={2}
+        step={0.1}
+        value={config.temperature}
+        onChange={(temperature) => onChange({ temperature })}
+      />
+      <NumberField
+        label="Max tokens"
+        path="maxTokens"
+        issues={issues}
+        integer
+        min={1}
+        value={config.maxTokens}
+        onChange={(maxTokens) => onChange({ maxTokens })}
+      />
       <JsonField
         label="Output schema"
         path="outputSchema"

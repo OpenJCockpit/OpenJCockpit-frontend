@@ -3,7 +3,9 @@ import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { FieldShell, type FieldProps } from './FieldShell';
 
 /** Extra attributes for the control, so a wrapper (autocomplete) can attach behaviour without a new field type. */
-export type ControlExtras = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLInputElement & HTMLTextAreaElement> };
+export type ControlExtras = HTMLAttributes<HTMLElement> & {
+  ref?: Ref<HTMLInputElement & HTMLTextAreaElement>;
+};
 
 export interface TextFieldProps extends FieldProps {
   value: string;
@@ -16,7 +18,17 @@ export interface TextFieldProps extends FieldProps {
   adornment?: ReactNode;
 }
 
-export function TextField({ value, onChange, disabled, required, className, spellCheck, controlProps, adornment, ...shell }: TextFieldProps) {
+export function TextField({
+  value,
+  onChange,
+  disabled,
+  required,
+  className,
+  spellCheck,
+  controlProps,
+  adornment,
+  ...shell
+}: TextFieldProps) {
   return (
     <FieldShell {...shell} required={required}>
       {(control) => (

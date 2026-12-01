@@ -9,20 +9,55 @@ import { TemplatedInput } from './TemplatedInput';
 const completion: CompletionContext = {
   nodeId: 'out',
   nodes: [
-    { id: 'input1', type: 'input', outputPaths: [{ path: 'topic', type: 'string' }, { path: 'meta.author' }] },
-    { id: 'jev1', type: 'jev', label: 'Classify', outputPaths: [{ path: 'urgency.choice', type: 'string' }, { path: 'flag' }] },
+    {
+      id: 'input1',
+      type: 'input',
+      outputPaths: [{ path: 'topic', type: 'string' }, { path: 'meta.author' }],
+    },
+    {
+      id: 'jev1',
+      type: 'jev',
+      label: 'Classify',
+      outputPaths: [{ path: 'urgency.choice', type: 'string' }, { path: 'flag' }],
+    },
     { id: 'out', type: 'output', outputPaths: [] },
   ],
-  adjacency: new Map([['input1', ['jev1']], ['jev1', ['out']]]),
-  forward: new Map([['input1', ['jev1']], ['jev1', ['out']]]),
+  adjacency: new Map([
+    ['input1', ['jev1']],
+    ['jev1', ['out']],
+  ]),
+  forward: new Map([
+    ['input1', ['jev1']],
+    ['jev1', ['out']],
+  ]),
   variables: [{ name: 'tone', type: 'string' }],
 };
 
-function Harness({ initial = '', multiline, provide = true, disabled }: { initial?: string; multiline?: boolean; provide?: boolean; disabled?: boolean }) {
+function Harness({
+  initial = '',
+  multiline,
+  provide = true,
+  disabled,
+}: {
+  initial?: string;
+  multiline?: boolean;
+  provide?: boolean;
+  disabled?: boolean;
+}) {
   const [value, setValue] = useState(initial);
-  const field = <TemplatedInput label="Prompt" multiline={multiline} disabled={disabled} value={value} onChange={setValue} />;
+  const field = (
+    <TemplatedInput
+      label="Prompt"
+      multiline={multiline}
+      disabled={disabled}
+      value={value}
+      onChange={setValue}
+    />
+  );
   return provide ? (
-    <ReferenceContext.Provider value={{ completion, endTypingRun }}>{field}</ReferenceContext.Provider>
+    <ReferenceContext.Provider value={{ completion, endTypingRun }}>
+      {field}
+    </ReferenceContext.Provider>
   ) : (
     field
   );
@@ -43,7 +78,7 @@ describe('TemplatedInput autocomplete', () => {
     await user.type(box(), 'j');
     expect(options()).toEqual(['jev1.jev · Classify']);
     expect(box()).toHaveAttribute('aria-expanded', 'true');
-    expect(box()).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0].id);
+    expect(box()).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0]!.id);
   });
 
   it('accepts a root with Enter and continues into its paths, then closes the reference', async () => {
@@ -52,7 +87,9 @@ describe('TemplatedInput autocomplete', () => {
     await user.type(box(), '{{{{jev');
     await user.keyboard('{Enter}');
     expect(box().value).toBe('{{jev1.');
-    expect(options().map((o) => o?.split(/(?=[a-z]+ ·|more)/)[0])).toEqual(expect.arrayContaining(['jev1.urgency.', 'jev1.flag']));
+    expect(options().map((o) => o?.split(/(?=[a-z]+ ·|more)/)[0])).toEqual(
+      expect.arrayContaining(['jev1.urgency.', 'jev1.flag']),
+    );
     await user.keyboard('{ArrowDown}{Enter}');
     expect(box().value).toBe('{{jev1.flag}}');
     expect(box().selectionStart).toBe(13);
@@ -89,7 +126,7 @@ describe('TemplatedInput autocomplete', () => {
     render(
       <div onKeyDown={outer}>
         <Harness />
-      </div>
+      </div>,
     );
     await user.type(box(), '{{{{jev');
     outer.mockClear();

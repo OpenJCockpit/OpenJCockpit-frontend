@@ -8,9 +8,21 @@ const nodeTypes = { note: NoteNode };
 
 function renderNote(text = '', actions: Partial<NodeActions> = {}) {
   const nodes: Node[] = [
-    { id: 'n1', type: 'note', position: { x: 0, y: 0 }, width: 200, height: 120, data: { annotation: { id: 'n1', kind: 'note', text, color: 'yellow' } } },
+    {
+      id: 'n1',
+      type: 'note',
+      position: { x: 0, y: 0 },
+      width: 200,
+      height: 120,
+      data: { annotation: { id: 'n1', kind: 'note', text, color: 'yellow' } },
+    },
   ];
-  const value: NodeActions = { focusNode: vi.fn(), showInProblems: vi.fn(), updateAnnotation: vi.fn(), ...actions };
+  const value: NodeActions = {
+    focusNode: vi.fn(),
+    showInProblems: vi.fn(),
+    updateAnnotation: vi.fn(),
+    ...actions,
+  };
   render(
     <ReactFlowProvider>
       <NodeActionsContext.Provider value={value}>
@@ -18,7 +30,7 @@ function renderNote(text = '', actions: Partial<NodeActions> = {}) {
           <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes} />
         </div>
       </NodeActionsContext.Provider>
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
   return value;
 }
@@ -53,14 +65,21 @@ describe('NoteNode', () => {
 
   it('shows the empty-state prompt and ignores Enter without an actions provider (read-only)', () => {
     const nodes: Node[] = [
-      { id: 'n1', type: 'note', position: { x: 0, y: 0 }, width: 200, height: 120, data: { annotation: { id: 'n1', kind: 'note', text: '', color: 'yellow' } } },
+      {
+        id: 'n1',
+        type: 'note',
+        position: { x: 0, y: 0 },
+        width: 200,
+        height: 120,
+        data: { annotation: { id: 'n1', kind: 'note', text: '', color: 'yellow' } },
+      },
     ];
     render(
       <ReactFlowProvider>
         <div style={{ width: 800, height: 600 }}>
           <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes} />
         </div>
-      </ReactFlowProvider>
+      </ReactFlowProvider>,
     );
     expect(document.querySelector('.note')).toHaveTextContent('Double-click to write a note');
     act(() => wrapper().focus());

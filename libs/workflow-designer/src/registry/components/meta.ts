@@ -14,7 +14,7 @@ function plural(n: number, one: string, many = one + 's'): string {
 // Summaries read config defensively: it may be invalid mid-edit, so they never throw.
 
 export const inputMeta: NodeMeta = {
-  def: builtInNodeTypes.input,
+  def: builtInNodeTypes.input!,
   icon: '→',
   category: 'io',
   summary(config) {
@@ -27,30 +27,42 @@ export const inputMeta: NodeMeta = {
 };
 
 export const llmMeta: NodeMeta = {
-  def: builtInNodeTypes.llm,
+  def: builtInNodeTypes.llm!,
   icon: '✦',
   category: 'llm',
   variants: [{ id: 'prompt', label: 'Prompt' }],
   summary(config) {
-    if (!isRecord(config) || typeof config.provider !== 'string' || typeof config.model !== 'string') return '';
+    if (
+      !isRecord(config) ||
+      typeof config.provider !== 'string' ||
+      typeof config.model !== 'string'
+    ) {
+      return '';
+    }
     return `${config.provider} · ${config.model}`;
   },
 };
 
 export const agentMeta: NodeMeta = {
-  def: builtInNodeTypes.agent,
+  def: builtInNodeTypes.agent!,
   icon: '⚙',
   category: 'llm',
   variants: [{ id: 'agent', label: 'Agent' }],
   summary(config) {
-    if (!isRecord(config) || typeof config.provider !== 'string' || typeof config.model !== 'string') return '';
+    if (
+      !isRecord(config) ||
+      typeof config.provider !== 'string' ||
+      typeof config.model !== 'string'
+    ) {
+      return '';
+    }
     const n = Array.isArray(config.tools) ? config.tools.length : 0;
     return `${config.provider} · ${config.model} · ${plural(n, 'tool')}`;
   },
 };
 
 export const jevMeta: NodeMeta = {
-  def: builtInNodeTypes.jev,
+  def: builtInNodeTypes.jev!,
   icon: '⚖',
   category: 'jev',
   variants: [
@@ -102,39 +114,48 @@ export const jevMeta: NodeMeta = {
       config: { questions: [{ id: 'question', type: 'noul', instructions: '' }] },
     },
   ],
-  summary: (config) => (isRecord(config) && Array.isArray(config.questions) ? plural(config.questions.length, 'question') : ''),
+  summary: (config) =>
+    isRecord(config) && Array.isArray(config.questions)
+      ? plural(config.questions.length, 'question')
+      : '',
 };
 
 export const toolMeta: NodeMeta = {
-  def: builtInNodeTypes.tool,
+  def: builtInNodeTypes.tool!,
   icon: '⚙',
   category: 'tools',
   summary: (config) => (isRecord(config) && typeof config.tool === 'string' ? config.tool : ''),
 };
 
 export const conditionMeta: NodeMeta = {
-  def: builtInNodeTypes.condition,
+  def: builtInNodeTypes.condition!,
   icon: '⑂',
   category: 'logic',
-  summary: (config) => (isRecord(config) && Array.isArray(config.branches) ? plural(config.branches.length, 'branch', 'branches') : ''),
+  summary: (config) =>
+    isRecord(config) && Array.isArray(config.branches)
+      ? plural(config.branches.length, 'branch', 'branches')
+      : '',
 };
 
 export const httpMeta: NodeMeta = {
-  def: builtInNodeTypes.http,
+  def: builtInNodeTypes.http!,
   icon: '⇄',
   category: 'tools',
-  summary: (config) => (isRecord(config) && typeof config.method === 'string' && typeof config.url === 'string' ? `${config.method} ${config.url}` : ''),
+  summary: (config) =>
+    isRecord(config) && typeof config.method === 'string' && typeof config.url === 'string'
+      ? `${config.method} ${config.url}`
+      : '',
 };
 
 export const retrievalMeta: NodeMeta = {
-  def: builtInNodeTypes.retrieval,
+  def: builtInNodeTypes.retrieval!,
   icon: '⌕',
   category: 'tools',
   summary: (config) => (isRecord(config) && typeof config.source === 'string' ? config.source : ''),
 };
 
 export const transformMeta: NodeMeta = {
-  def: builtInNodeTypes.transform,
+  def: builtInNodeTypes.transform!,
   icon: '⤨',
   category: 'data',
   summary(config) {
@@ -145,21 +166,21 @@ export const transformMeta: NodeMeta = {
 };
 
 export const approvalMeta: NodeMeta = {
-  def: builtInNodeTypes.approval,
+  def: builtInNodeTypes.approval!,
   icon: '✓',
   category: 'logic',
   summary: (config) => (isRecord(config) && typeof config.prompt === 'string' ? config.prompt : ''),
 };
 
 export const mapMeta: NodeMeta = {
-  def: builtInNodeTypes.map,
+  def: builtInNodeTypes.map!,
   icon: '↻',
   category: 'logic',
   summary: (config) => (isRecord(config) && typeof config.items === 'string' ? config.items : ''),
 };
 
 export const outputMeta: NodeMeta = {
-  def: builtInNodeTypes.output,
+  def: builtInNodeTypes.output!,
   icon: '⏹',
   category: 'io',
   summary: () => '',

@@ -43,12 +43,25 @@ function ctx(overrides: Partial<CompletionContext> = {}): CompletionContext {
   return {
     nodeId: 'out',
     nodes: [
-      { id: 'input1', type: 'input', outputPaths: [{ path: 'topic', type: 'string' }, { path: 'meta.author' }, { path: 'meta.tags' }] },
+      {
+        id: 'input1',
+        type: 'input',
+        outputPaths: [
+          { path: 'topic', type: 'string' },
+          { path: 'meta.author' },
+          { path: 'meta.tags' },
+        ],
+      },
       { id: 'a', type: 'llm', label: 'Draft', outputPaths: [{ path: 'text', type: 'string' }] },
       {
         id: 'b',
         type: 'jev',
-        outputPaths: [{ path: 'urgency.choice', type: 'string' }, { path: 'urgency.confidence', type: 'number' }, { path: 'urgency' }, { path: 'flag' }],
+        outputPaths: [
+          { path: 'urgency.choice', type: 'string' },
+          { path: 'urgency.confidence', type: 'number' },
+          { path: 'urgency' },
+          { path: 'flag' },
+        ],
       },
       { id: 'out', type: 'output', outputPaths: [] },
       { id: 'free', type: 'agent', outputPaths: 'any' },
@@ -77,14 +90,21 @@ describe('complete', () => {
 
   it('filters roots by prefix first, then substring', () => {
     expect(inserts('a')).toEqual(['a.', '$vars.']); // 'vars' contains an a
-    const c = ctx({ nodeId: 'out', nodes: [...ctx().nodes, { id: 'data', type: 'tool', outputPaths: [{ path: 'x' }] }] });
+    const c = ctx({
+      nodeId: 'out',
+      nodes: [...ctx().nodes, { id: 'data', type: 'tool', outputPaths: [{ path: 'x' }] }],
+    });
     c.adjacency.set('data', ['out']);
     expect(inserts('a', c)).toEqual(['a.', 'data.', '$vars.']);
     expect(inserts('INPUT')).toEqual(['input1.']);
   });
 
   it('describes roots with type and label', () => {
-    expect(complete('a', ctx())[0]).toMatchObject({ kind: 'node', complete: false, detail: 'llm · Draft' });
+    expect(complete('a', ctx())[0]).toMatchObject({
+      kind: 'node',
+      complete: false,
+      detail: 'llm · Draft',
+    });
   });
 
   it('offers the first path segment after a root, marking leaves complete', () => {
@@ -141,9 +161,9 @@ describe('complete', () => {
     // b is upstream of a only via the back edge b -> a.
     const items = complete('b', ctx({ nodeId: 'a' }));
     expect(items[0]).toMatchObject({ insert: 'b.', backward: true });
-    expect(items[0].detail).toContain('previous iteration');
-    expect(complete('b.', ctx({ nodeId: 'a' }))[0].backward).toBe(true);
-    expect(complete('input1', ctx({ nodeId: 'a' }))[0].backward).toBeUndefined();
+    expect(items[0]!.detail).toContain('previous iteration');
+    expect(complete('b.', ctx({ nodeId: 'a' }))[0]!.backward).toBe(true);
+    expect(complete('input1', ctx({ nodeId: 'a' }))[0]!.backward).toBeUndefined();
   });
 
   it('ignores queries that cannot be references', () => {
@@ -155,7 +175,7 @@ describe('complete', () => {
   it('caps the list', () => {
     const paths = Array.from({ length: 80 }, (_, i) => ({ path: `f${i}` }));
     const c = ctx();
-    c.nodes[0] = { ...c.nodes[0], outputPaths: paths };
+    c.nodes[0] = { ...c.nodes[0]!, outputPaths: paths };
     expect(complete('input1.', c)).toHaveLength(MAX_COMPLETIONS);
   });
 });
@@ -169,7 +189,10 @@ describe('applyCompletion', () => {
   });
 
   it('keeps an existing }} instead of adding a second', () => {
-    expect(applyCompletion('{{b.fl}} tail', 6, 2, leaf)).toEqual({ text: '{{b.flag}} tail', caret: 10 });
+    expect(applyCompletion('{{b.fl}} tail', 6, 2, leaf)).toEqual({
+      text: '{{b.flag}} tail',
+      caret: 10,
+    });
     expect(applyCompletion('{{b.fl }}', 6, 2, leaf)).toEqual({ text: '{{b.flag }}', caret: 11 });
   });
 
@@ -178,7 +201,10 @@ describe('applyCompletion', () => {
   });
 
   it('replaces identifier characters after the caret', () => {
-    expect(applyCompletion('{{b|junk}}'.replace('|', ''), 3, 2, root)).toEqual({ text: '{{b.}}', caret: 4 });
+    expect(applyCompletion('{{b|junk}}'.replace('|', ''), 3, 2, root)).toEqual({
+      text: '{{b.}}',
+      caret: 4,
+    });
   });
 
   it('keeps text after the caret', () => {
