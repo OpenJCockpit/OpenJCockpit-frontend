@@ -1,25 +1,27 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactFlowProvider } from '@xyflow/react';
 
 import { createRegistry, registry } from '../../registry';
-import { selectSelectedNodeId, workflowStore } from '../../store';
+import { selectSelectedNodeId } from '../../store';
 import { NODE_TYPE_MIME } from '../canvas/dnd';
 import Palette from './Palette';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 beforeEach(() => act(() => workflowStore.getState().reset()));
 
 const button = (label: string) => screen.getByRole('button', { name: new RegExp(label) });
 
 const renderPalette = (props: Parameters<typeof Palette>[0] = {}) =>
-  render(
+  renderWithStore(
     <ReactFlowProvider>
       <Palette {...props} />
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
 
 const entryCount = (r = registry) =>
-  r.list().reduce((n, t) => n + (t.variants?.length || 1), 0) + r.annotations().filter((a) => a.palette).length;
+  r.list().reduce((n, t) => n + (t.variants?.length || 1), 0) +
+  r.annotations().filter((a) => a.palette).length;
 const lastNode = () => workflowStore.getState().nodes.slice(-1)[0];
 const questionTypes = (n: { data: { config?: Record<string, unknown> } }) =>
   (n.data.config!.questions as { type: string }[]).map((q) => q.type);
@@ -29,22 +31,20 @@ describe('Palette', () => {
     renderPalette();
     const palette = screen.getByRole('complementary', { name: 'Node palette' });
     expect(within(palette).getAllByRole('button')).toHaveLength(entryCount() + 1); // + collapse toggle
-    expect(within(palette).getAllByRole('heading').map((h) => h.textContent)).toEqual([
-      'Input / Output',
-      'LLM',
-      'JEV',
-      'Logic',
-      'Data',
-      'Tools',
-      'Annotations',
-    ]);
+    expect(
+      within(palette)
+        .getAllByRole('heading')
+        .map((h) => h.textContent),
+    ).toEqual(['Input / Output', 'LLM', 'JEV', 'Logic', 'Data', 'Tools', 'Annotations']);
     expect(screen.queryByRole('heading', { name: 'AI' })).toBeNull();
-    for (const label of ['Agent', 'Prompt', 'Choice', 'Score', 'Noul']) expect(button(label)).toBeInTheDocument();
+    for (const label of ['Agent', 'Prompt', 'Choice', 'Score', 'Noul']) {
+      expect(button(label)).toBeInTheDocument();
+    }
   });
 
   it('renders only what a small registry holds', () => {
     const [input, output] = registry.list().filter((t) => t.category === 'io');
-    renderPalette({ registry: createRegistry([input, output], registry.fallback) });
+    renderPalette({ registry: createRegistry([input!, output!], registry.fallback) });
     expect(screen.getAllByRole('button')).toHaveLength(3); // 2 types + collapse toggle
   });
 
@@ -62,7 +62,10 @@ describe('Palette', () => {
     renderPalette();
     const setData = vi.fn();
     fireEvent.dragStart(button('Score'), { dataTransfer: { setData } });
-    expect(setData).toHaveBeenCalledWith(NODE_TYPE_MIME, JSON.stringify({ type: 'jev', variant: 'score' }));
+    expect(setData).toHaveBeenCalledWith(
+      NODE_TYPE_MIME,
+      JSON.stringify({ type: 'jev', variant: 'score' }),
+    );
   });
 
   it('adds and selects a Prompt node with the default config on click', async () => {
@@ -72,16 +75,16 @@ describe('Palette', () => {
     const { nodes } = workflowStore.getState();
     expect(nodes).toHaveLength(before + 1);
     const added = lastNode();
-    expect(added.type).toBe('llm');
-    expect(added.data.config!).toEqual(registry.get('llm')!.def.defaultConfig);
-    expect(selectSelectedNodeId(workflowStore.getState())).toBe(added.id);
+    expect(added!.type).toBe('llm');
+    expect(added!.data.config!).toEqual(registry.get('llm')!.def.defaultConfig);
+    expect(selectSelectedNodeId(workflowStore.getState())).toBe(added!.id);
   });
 
   it('adds an agent node', async () => {
     renderPalette();
     await userEvent.click(button('Agent'));
-    expect(lastNode().type).toBe('agent');
-    expect(lastNode().id).toMatch(/^agent/);
+    expect(lastNode()!.type).toBe('agent');
+    expect(lastNode()!.id).toMatch(/^agent/);
   });
 
   it.each([
@@ -92,12 +95,12 @@ describe('Palette', () => {
     renderPalette();
     await userEvent.click(button(label));
     const added = lastNode();
-    expect(added.id).toMatch(/^jev/);
-    expect(added.type).toBe('jev');
-    expect(questionTypes(added)).toEqual([type]);
+    expect(added!.id).toMatch(/^jev/);
+    expect(added!.type).toBe('jev');
+    expect(questionTypes(added!)).toEqual([type]);
     if (type === 'choice') {
-      const q = (added.data.config!.questions as { criteria: { options: unknown[] } }[])[0];
-      expect(q.criteria.options).toHaveLength(2);
+      const q = (added!.data.config!.questions as { criteria: { options: unknown[] } }[])[0];
+      expect(q!.criteria.options).toHaveLength(2);
     }
   });
 
@@ -106,8 +109,8 @@ describe('Palette', () => {
     await userEvent.click(button('Choice'));
     await userEvent.click(button('Choice'));
     const [a, b] = workflowStore.getState().nodes.slice(-2);
-    expect(a.data.config!).not.toBe(b.data.config!);
-    expect(a.data.config!.questions).not.toBe(b.data.config!.questions);
+    expect(a!.data.config!).not.toBe(b!.data.config!);
+    expect(a!.data.config!.questions).not.toBe(b!.data.config!.questions);
   });
 
   it('filters by entry label and type id', async () => {
@@ -130,8 +133,8 @@ describe('Palette', () => {
     await userEvent.click(llm);
     await userEvent.click(llm);
     const [a, b] = workflowStore.getState().nodes.slice(-2);
-    expect(a.id).not.toBe(b.id);
-    expect(a.position).not.toEqual(b.position);
+    expect(a!.id).not.toBe(b!.id);
+    expect(a!.position).not.toEqual(b!.position);
   });
 
   it('adds a node on Enter', async () => {
@@ -147,10 +150,12 @@ describe('Palette', () => {
     const spy = { ...registry, list: () => (renders++, registry.list()) };
     renderPalette({ registry: spy });
     act(() => void workflowStore.getState().addNode('llm', { x: 0, y: 0 }));
-    const id = workflowStore.getState().nodes[0].id;
+    const id = workflowStore.getState().nodes[0]!.id;
     const before = renders;
     act(() =>
-      workflowStore.getState().onNodesChange([{ type: 'position', id, position: { x: 1, y: 1 }, dragging: true }])
+      workflowStore
+        .getState()
+        .onNodesChange([{ type: 'position', id, position: { x: 1, y: 1 }, dragging: true }]),
     );
     expect(renders).toBe(before);
   });

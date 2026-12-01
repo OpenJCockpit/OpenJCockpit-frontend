@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { SLUG_PATTERN, type Variable, type VariableType } from '@openjcockpit/workflow-designer-core';
-import { workflowStore, type VariableUse } from '../../store';
+import {
+  SLUG_PATTERN,
+  type Variable,
+  type VariableType,
+} from '@openjcockpit/workflow-designer-core';
+import { type VariableUse, useWorkflowStoreApi } from '../../store';
 import { coerceDefault } from '../../store/variables';
 
 const TYPES: VariableType[] = ['string', 'number', 'boolean', 'json'];
 
 const draftOf = (v: Variable) =>
-  v.default === undefined ? '' : v.type === 'json' ? JSON.stringify(v.default, null, 2) : String(v.default);
+  v.default === undefined
+    ? ''
+    : v.type === 'json'
+      ? JSON.stringify(v.default, null, 2)
+      : String(v.default);
 
 interface Props {
   variable: Variable;
@@ -20,7 +28,14 @@ interface Props {
 }
 
 /** One variable. Name and default keep local drafts, so partial input never reaches the store. */
-export default function VariableRow({ variable, duplicate, uses, autoFocusName, onGoToNode }: Props) {
+export default function VariableRow({
+  variable,
+  duplicate,
+  uses,
+  autoFocusName,
+  onGoToNode,
+}: Props) {
+  const workflowStore = useWorkflowStoreApi();
   const { name, type } = variable;
   const [nameDraft, setNameDraft] = useState(name);
   const [defaultDraft, setDefaultDraft] = useState(draftOf(variable));
@@ -54,7 +69,7 @@ export default function VariableRow({ variable, duplicate, uses, autoFocusName, 
         ? 'Use lowercase letters, digits and underscores, starting with a letter.'
         : result.reason === 'duplicate-name'
           ? 'Another variable already uses this name.'
-          : 'Variable not found.'
+          : 'Variable not found.',
     );
   };
 
@@ -82,7 +97,11 @@ export default function VariableRow({ variable, duplicate, uses, autoFocusName, 
   };
 
   const changeType = (next: VariableType) => {
-    setNote(variable.default !== undefined && coerceDefault(variable.default, next) === undefined ? 'Default cleared.' : undefined);
+    setNote(
+      variable.default !== undefined && coerceDefault(variable.default, next) === undefined
+        ? 'Default cleared.'
+        : undefined,
+    );
     workflowStore.getState().updateVariable(name, { type: next });
   };
 
@@ -109,7 +128,11 @@ export default function VariableRow({ variable, duplicate, uses, autoFocusName, 
           spellCheck={false}
           pattern={SLUG_PATTERN.source}
         />
-        <select aria-label="Type" value={type} onChange={(e) => changeType(e.target.value as VariableType)}>
+        <select
+          aria-label="Type"
+          value={type}
+          onChange={(e) => changeType(e.target.value as VariableType)}
+        >
           {TYPES.map((t) => (
             <option key={t}>{t}</option>
           ))}
@@ -123,7 +146,11 @@ export default function VariableRow({ variable, duplicate, uses, autoFocusName, 
               onChange={(e) => setDefault(e.target.checked)}
             />
             {variable.default !== undefined && (
-              <button type="button" aria-label="Clear default" onClick={() => setDefault(undefined)}>
+              <button
+                type="button"
+                aria-label="Clear default"
+                onClick={() => setDefault(undefined)}
+              >
                 ×
               </button>
             )}
@@ -171,7 +198,8 @@ export default function VariableRow({ variable, duplicate, uses, autoFocusName, 
       )}
       {confirmDelete && (
         <p className="variables__error" role="alert">
-          Used by {uses.length} {uses.length === 1 ? 'field' : 'fields'}. References will show as errors.{' '}
+          Used by {uses.length} {uses.length === 1 ? 'field' : 'fields'}. References will show as
+          errors.{' '}
           <button type="button" onClick={() => workflowStore.getState().removeVariable(name)}>
             Delete anyway
           </button>{' '}

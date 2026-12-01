@@ -1,12 +1,16 @@
-import { act, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, createEvent, fireEvent, screen, waitFor } from '@testing-library/react';
 
-import App from '../App';
-import { workflowStore } from '../store';
+import { DesignerLayout as App } from '../WorkflowDesigner';
 import { ariaLabelForEdge, ariaLabelForNode } from './canvas/accessibleLabels';
-import { renderWithPersistence, fixtureDefinition, serializeWorkflow } from './persistence/persistenceTestUtils';
 import { reloadPrefs, useUiStore } from './uiStore';
 import { NODE_TYPE_MIME } from './canvas/dnd';
 import { loadFixture, node } from './inspector/inspectorTestUtils';
+import {
+  fixtureDefinition,
+  renderWithStore,
+  serializeWorkflow,
+  workflowStore,
+} from './editorTestUtils';
 
 // jsdom reports a zero-size canvas, so the real screenToFlowPosition returns NaN. Wrap it to a known mapping.
 const screenToFlowPosition = vi.fn((p: { x: number; y: number }) => ({ x: p.x + 1, y: p.y + 2 }));
@@ -18,22 +22,28 @@ vi.mock('@xyflow/react', async (importOriginal) => {
 beforeEach(() => {
   localStorage.clear();
   act(() => {
-    useUiStore.setState({ snapToGrid: true, minimapVisible: true, minimapPosition: 'bottom-right' });
+    useUiStore.setState({
+      snapToGrid: true,
+      minimapVisible: true,
+      minimapPosition: 'bottom-right',
+    });
     workflowStore.getState().reset();
   });
 });
 
 async function renderApp() {
-  const view = render(
+  const view = renderWithStore(
     <div style={{ width: 800, height: 600 }}>
       <App />
-    </div>
+    </div>,
   );
   await act(async () => {}); // let the minimap's layout effects settle
   return view.container.querySelector('.react-flow') as HTMLElement;
 }
 
-const payload = (types: string[], value = '') => ({ dataTransfer: { types, getData: () => value } });
+const payload = (types: string[], value = '') => ({
+  dataTransfer: { types, getData: () => value },
+});
 
 describe('Editor drag and drop', () => {
   it('renders the palette beside the canvas', async () => {
@@ -64,37 +74,46 @@ describe('Editor drag and drop', () => {
     const canvas = await renderApp();
     const before = workflowStore.getState().nodes.length;
     // jsdom has no DragEvent, so the init's clientX/clientY are dropped; set them on the event.
-    const drop = createEvent.drop(canvas, payload([NODE_TYPE_MIME], JSON.stringify({ type: 'llm', variant: 'prompt' })));
+    const drop = createEvent.drop(
+      canvas,
+      payload([NODE_TYPE_MIME], JSON.stringify({ type: 'llm', variant: 'prompt' })),
+    );
     Object.assign(drop, { clientX: 120, clientY: 80 });
     fireEvent(canvas, drop);
     const { nodes } = workflowStore.getState();
     expect(nodes).toHaveLength(before + 1);
-    expect(nodes[nodes.length - 1].type).toBe('llm');
+    expect(nodes[nodes.length - 1]!.type).toBe('llm');
     expect(screenToFlowPosition).toHaveBeenCalledWith({ x: 120, y: 80 });
     // (121, 82) snaps to the 16px grid.
-    expect(nodes[nodes.length - 1].position).toEqual({ x: 128, y: 80 });
+    expect(nodes[nodes.length - 1]!.position).toEqual({ x: 128, y: 80 });
   });
 
   it('does not snap the drop position when snapping is off', async () => {
     const canvas = await renderApp();
     act(() => useUiStore.getState().setSnapToGrid(false));
-    const drop = createEvent.drop(canvas, payload([NODE_TYPE_MIME], JSON.stringify({ type: 'llm' })));
+    const drop = createEvent.drop(
+      canvas,
+      payload([NODE_TYPE_MIME], JSON.stringify({ type: 'llm' })),
+    );
     Object.assign(drop, { clientX: 120, clientY: 80 });
     fireEvent(canvas, drop);
     const { nodes } = workflowStore.getState();
-    expect(nodes[nodes.length - 1].position).toEqual({ x: 121, y: 82 });
+    expect(nodes[nodes.length - 1]!.position).toEqual({ x: 121, y: 82 });
   });
 
   it('applies the variant config on drop, and falls back to defaults for an unknown variant', async () => {
     const canvas = await renderApp();
-    const drop = (value: object) => fireEvent.drop(canvas, payload([NODE_TYPE_MIME], JSON.stringify(value)));
+    const drop = (value: object) =>
+      fireEvent.drop(canvas, payload([NODE_TYPE_MIME], JSON.stringify(value)));
     drop({ type: 'jev', variant: 'noul' });
     drop({ type: 'jev', variant: 'stale' });
     const [noul, stale] = workflowStore.getState().nodes.slice(-2);
-    expect(noul.type).toBe('jev');
-    expect((noul.data.config!.questions as { type: string }[]).map((q) => q.type)).toEqual(['noul']);
-    expect(stale.type).toBe('jev');
-    expect(stale.data.config!.questions).toEqual([]);
+    expect(noul!.type).toBe('jev');
+    expect((noul!.data.config!.questions as { type: string }[]).map((q) => q.type)).toEqual([
+      'noul',
+    ]);
+    expect(stale!.type).toBe('jev');
+    expect(stale!.data.config!.questions).toEqual([]);
   });
 
   it('ignores unregistered types and empty payloads', async () => {
@@ -127,7 +146,10 @@ describe('canvas controls', () => {
       useUiStore.setState({ minimapVisible: true, minimapPosition: 'bottom-right' });
       reloadPrefs();
     });
-    expect(useUiStore.getState()).toMatchObject({ minimapVisible: false, minimapPosition: 'bottom-left' });
+    expect(useUiStore.getState()).toMatchObject({
+      minimapVisible: false,
+      minimapPosition: 'bottom-left',
+    });
   });
 
   it('toggles snap to grid and remembers the choice', async () => {
@@ -138,7 +160,11 @@ describe('canvas controls', () => {
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
     expect(useUiStore.getState().snapToGrid).toBe(false);
     act(() => {
-      useUiStore.setState({ snapToGrid: true, minimapVisible: true, minimapPosition: 'bottom-right' });
+      useUiStore.setState({
+        snapToGrid: true,
+        minimapVisible: true,
+        minimapPosition: 'bottom-right',
+      });
       reloadPrefs();
     });
     expect(useUiStore.getState().snapToGrid).toBe(false);
@@ -156,18 +182,19 @@ describe('canvas controls', () => {
 
 describe('dropping a workflow file', () => {
   const fileDrop = (canvas: HTMLElement, file: File) => {
-    const drop = createEvent.drop(canvas, { dataTransfer: { types: ['Files'], files: [file], getData: () => '' } });
+    const drop = createEvent.drop(canvas, {
+      dataTransfer: { types: ['Files'], files: [file], getData: () => '' },
+    });
     fireEvent(canvas, drop);
     return drop;
   };
 
   async function renderImportApp() {
-    const view = renderWithPersistence(
+    const view = renderWithStore(
       <div style={{ width: 800, height: 600 }}>
         <App />
-      </div>
+      </div>,
     );
-    view.autosave.stop();
     await act(async () => {});
     return view.container.querySelector('.react-flow') as HTMLElement;
   }
@@ -175,7 +202,10 @@ describe('dropping a workflow file', () => {
   it('imports a valid workflow', async () => {
     const canvas = await renderImportApp();
     const def = { ...fixtureDefinition(), id: 'wf_dropped', name: 'Dropped one' };
-    const drop = fileDrop(canvas, new File([serializeWorkflow(def)], 'x.workflow.json', { type: 'application/json' }));
+    const drop = fileDrop(
+      canvas,
+      new File([serializeWorkflow(def)], 'x.workflow.json', { type: 'application/json' }),
+    );
     expect(drop.defaultPrevented).toBe(true);
     await waitFor(() => expect(workflowStore.getState().name).toBe('Dropped one'));
   });
@@ -212,7 +242,11 @@ describe('Editor context menu and notices', () => {
     const event = createEvent.contextMenu(pane, { clientX: 40, clientY: 50 });
     fireEvent(pane, event);
     expect(event.defaultPrevented).toBe(true);
-    expect(useUiStore.getState().contextMenu).toMatchObject({ x: 40, y: 50, target: { kind: 'pane' } });
+    expect(useUiStore.getState().contextMenu).toMatchObject({
+      x: 40,
+      y: 50,
+      target: { kind: 'pane' },
+    });
     expect(screen.getByRole('menu', { name: 'Canvas actions' })).toBeInTheDocument();
   });
 
@@ -221,18 +255,27 @@ describe('Editor context menu and notices', () => {
     const canvas = await renderApp();
     const ids = workflowStore.getState().nodes.map((n) => n.id);
     act(() => workflowStore.getState().selectNodes(ids.slice(0, 2)));
-    const el = (id: string) => canvas.querySelector(`.react-flow__node[data-id="${id}"]`) as HTMLElement;
-    fireEvent.contextMenu(el(ids[0]));
+    const el = (id: string) =>
+      canvas.querySelector(`.react-flow__node[data-id="${id}"]`) as HTMLElement;
+    fireEvent.contextMenu(el(ids[0]!));
     expect(workflowStore.getState().nodes.filter((n) => n.selected)).toHaveLength(2);
-    fireEvent.contextMenu(el(ids[2]));
-    expect(workflowStore.getState().nodes.filter((n) => n.selected).map((n) => n.id)).toEqual([ids[2]]);
+    fireEvent.contextMenu(el(ids[2]!));
+    expect(
+      workflowStore
+        .getState()
+        .nodes.filter((n) => n.selected)
+        .map((n) => n.id),
+    ).toEqual([ids[2]]);
     expect(useUiStore.getState().contextMenu?.target).toEqual({ kind: 'node', id: ids[2] });
   });
 
   it('shows the notice region', async () => {
     await renderApp();
     act(() => useUiStore.getState().showNotice('Copied'));
-    expect(screen.getByText('Copied').closest('[role="status"]')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByText('Copied').closest('[role="status"]')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
     act(() => useUiStore.getState().clearNotice());
   });
 });
@@ -240,7 +283,9 @@ describe('Editor context menu and notices', () => {
 describe('accessible names', () => {
   it('labels a workflow node with its type, name and summary, updating when the label changes', () => {
     loadFixture();
-    expect(ariaLabelForNode(node('llm1'))).toBe('LLM: Draft escalation, anthropic · claude-sonnet-5');
+    expect(ariaLabelForNode(node('llm1'))).toBe(
+      'LLM: Draft escalation, anthropic · claude-sonnet-5',
+    );
     expect(ariaLabelForNode(node('input1'))).toBe('Input: input1, ticket');
     act(() => workflowStore.getState().updateNodeMeta('llm1', { label: 'Escalate' }));
     expect(ariaLabelForNode(node('llm1'))).toBe('LLM: Escalate, anthropic · claude-sonnet-5');
@@ -260,16 +305,30 @@ describe('accessible names', () => {
     act(() => workflowStore.getState().reset());
     const id = workflowStore.getState().addNote({ x: 0, y: 0 });
     expect(ariaLabelForNode(node(id))).toBe('Note');
-    act(() => workflowStore.getState().updateAnnotation(id, { text: 'Retries live in the caller, not here.' }));
+    act(() =>
+      workflowStore
+        .getState()
+        .updateAnnotation(id, { text: 'Retries live in the caller, not here.' }),
+    );
     expect(ariaLabelForNode(node(id))).toBe('Note: Retries live in the caller, not…');
   });
 
   it('labels an edge with its ports, its own label and a branch suffix', () => {
     loadFixture();
     const { edges } = workflowStore.getState();
-    expect(ariaLabelForEdge(edges.find((e) => e.id === 'e1')!, workflowStore.getState().nodes)).toBe('Edge from input1 (out) to Classify (in)');
-    expect(ariaLabelForEdge(edges.find((e) => e.id === 'e2')!, workflowStore.getState().nodes)).toBe(
-      'Edge from Classify (urgency: High) to Draft escalation (in), urgency: High branch, labeled "high"'
+    expect(
+      ariaLabelForEdge(
+        edges.find((e) => e.id === 'e1')!,
+        workflowStore.getState().nodes,
+      ),
+    ).toBe('Edge from input1 (out) to Classify (in)');
+    expect(
+      ariaLabelForEdge(
+        edges.find((e) => e.id === 'e2')!,
+        workflowStore.getState().nodes,
+      ),
+    ).toBe(
+      'Edge from Classify (urgency: High) to Draft escalation (in), urgency: High branch, labeled "high"',
     );
   });
 
@@ -278,14 +337,18 @@ describe('accessible names', () => {
     const canvas = await renderApp();
     expect(canvas.querySelector('.react-flow__node[data-id="llm1"]')).toHaveAttribute(
       'aria-label',
-      'LLM: Draft escalation, anthropic · claude-sonnet-5'
+      'LLM: Draft escalation, anthropic · claude-sonnet-5',
     );
   });
 });
 
 describe('focus follow-through', () => {
   const afterRaf = () => new Promise((resolve) => requestAnimationFrame(resolve));
-  const newNodeId = (before: string[]) => workflowStore.getState().nodes.map((n) => n.id).find((id) => !before.includes(id))!;
+  const newNodeId = (before: string[]) =>
+    workflowStore
+      .getState()
+      .nodes.map((n) => n.id)
+      .find((id) => !before.includes(id))!;
 
   it('focuses the node added by clicking a palette entry', async () => {
     const canvas = await renderApp();
@@ -376,7 +439,9 @@ describe('annotations in the editor', () => {
     fireEvent.change(area, { target: { value: 'Retries live in the caller.' } });
     fireEvent.keyDown(area, { key: 'Escape' });
     expect(document.querySelector('.note')).toHaveTextContent('Retries live in the caller.');
-    expect(workflowStore.getState().getDefinition().annotations[0]).toMatchObject({ text: 'Retries live in the caller.' });
+    expect(workflowStore.getState().getDefinition().annotations[0]).toMatchObject({
+      text: 'Retries live in the caller.',
+    });
   });
 
   it('edits a group title in place', async () => {
@@ -387,7 +452,9 @@ describe('annotations in the editor', () => {
     const input = screen.getByLabelText('Group title');
     fireEvent.change(input, { target: { value: 'Triage' } });
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(workflowStore.getState().getDefinition().annotations[0]).toMatchObject({ title: 'Triage' });
+    expect(workflowStore.getState().getDefinition().annotations[0]).toMatchObject({
+      title: 'Triage',
+    });
   });
 
   it('the inspector edits a selected note and colour', async () => {
@@ -398,6 +465,9 @@ describe('annotations in the editor', () => {
     });
     fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'hi' } });
     fireEvent.click(screen.getByRole('radio', { name: 'green' }));
-    expect(workflowStore.getState().getDefinition().annotations[0]).toMatchObject({ text: 'hi', color: 'green' });
+    expect(workflowStore.getState().getDefinition().annotations[0]).toMatchObject({
+      text: 'hi',
+      color: 'green',
+    });
   });
 });

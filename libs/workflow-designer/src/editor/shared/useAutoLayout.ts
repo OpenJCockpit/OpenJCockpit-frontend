@@ -2,15 +2,19 @@ import { useCallback, useState } from 'react';
 import { useReactFlow } from '@xyflow/react';
 
 import { absolutePosition, isWorkflowNode } from '@openjcockpit/workflow-designer-core';
-import { computeLayout, DEFAULT_NODE_SIZE, type LayoutInput } from '@openjcockpit/workflow-designer-core/layout';
+import {
+  computeLayout,
+  DEFAULT_NODE_SIZE,
+  type LayoutInput,
+} from '@openjcockpit/workflow-designer-core/layout';
 import { registry } from '../../registry';
-import { workflowStore } from '../../store';
+import { useWorkflowStoreApi, type WorkflowStoreApi } from '../../store';
 import { snapPosition } from '../canvas/grid';
 import { useUiStore } from '../uiStore';
 
 const FALLBACK_PORTS = { inPorts: ['in'], outPorts: ['out'] };
 
-function buildInput(): LayoutInput {
+function buildInput(workflowStore: WorkflowStoreApi): LayoutInput {
   const { nodes, edges } = workflowStore.getState();
   return {
     nodes: nodes.filter(isWorkflowNode).map((n) => {
@@ -31,7 +35,13 @@ function buildInput(): LayoutInput {
         ...ports,
       };
     }),
-    edges: edges.map((e) => ({ id: e.id, source: e.source, sourceHandle: e.sourceHandle, target: e.target, targetHandle: e.targetHandle })),
+    edges: edges.map((e) => ({
+      id: e.id,
+      source: e.source,
+      sourceHandle: e.sourceHandle,
+      target: e.target,
+      targetHandle: e.targetHandle,
+    })),
   };
 }
 
@@ -40,6 +50,7 @@ function buildInput(): LayoutInput {
  * fails (also reported through `uiStore.layoutError`), true otherwise, including a discarded stale result.
  */
 export function useAutoLayout() {
+  const workflowStore = useWorkflowStoreApi();
   const { fitView } = useReactFlow();
   const [isLaying, setIsLaying] = useState(false);
 
@@ -50,14 +61,17 @@ export function useAutoLayout() {
     setIsLaying(true);
     useUiStore.getState().setLayoutError(undefined);
     try {
-      const positions = await computeLayout(buildInput());
+      const positions = await computeLayout(buildInput(workflowStore));
       const after = workflowStore.getState();
       if (after.nodes !== before.nodes || after.edges !== before.edges) return true; // edited meanwhile: stale
 
       const snap = useUiStore.getState().snapToGrid;
       // Positions are absolute here; the store converts them for nodes inside a group.
       const absolute = laidOut.map((n) => absolutePosition(n, before.nodes));
-      const origin = { x: Math.min(...absolute.map((p) => p.x)), y: Math.min(...absolute.map((p) => p.y)) };
+      const origin = {
+        x: Math.min(...absolute.map((p) => p.x)),
+        y: Math.min(...absolute.map((p) => p.y)),
+      };
       const anchor = snapPosition(origin, snap);
       const placed: Record<string, { x: number; y: number }> = {};
       for (const [id, p] of Object.entries(positions)) {

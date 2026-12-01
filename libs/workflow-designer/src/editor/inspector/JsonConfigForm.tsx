@@ -1,8 +1,9 @@
 import type { EditorNodeType } from '../../registry';
 import { JsonField } from '../../registry/forms/fields';
-import { workflowStore } from '../../store';
+import { useWorkflowStoreApi } from '../../store';
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 interface Props {
   nodeId: string;
@@ -14,7 +15,9 @@ interface Props {
 
 /** Fallback for unknown types and configs that fail their schema. Stores whatever valid JSON object it is given. */
 export default function JsonConfigForm({ nodeId, type, config, entry, problems }: Props) {
-  const update = (next: Record<string, unknown>) => workflowStore.getState().updateNodeConfig(nodeId, next);
+  const workflowStore = useWorkflowStoreApi();
+  const update = (next: Record<string, unknown>) =>
+    workflowStore.getState().updateNodeConfig(nodeId, next);
   return (
     <div className="json-config">
       {entry ? (
@@ -27,7 +30,12 @@ export default function JsonConfigForm({ nodeId, type, config, entry, problems }
               ))}
             </ul>
           )}
-          <button type="button" onClick={() => update(structuredClone(entry.def.defaultConfig) as Record<string, unknown>)}>
+          <button
+            type="button"
+            onClick={() =>
+              update(structuredClone(entry.def.defaultConfig) as Record<string, unknown>)
+            }
+          >
             Reset to defaults
           </button>
         </>

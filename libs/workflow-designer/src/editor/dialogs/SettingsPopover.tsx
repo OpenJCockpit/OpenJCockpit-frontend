@@ -1,9 +1,10 @@
 import { useEffect, useId, useState } from 'react';
 
-import { useWorkflowStore, workflowStore } from '../../store';
+import { useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import { useUiStore } from '../uiStore';
 
 export default function SettingsPopover() {
+  const workflowStore = useWorkflowStoreApi();
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const description = useWorkflowStore((s) => s.description ?? '');
@@ -23,25 +24,49 @@ export default function SettingsPopover() {
       return;
     }
     const n = Number(value);
-    if (Number.isInteger(n) && n >= 1) workflowStore.getState().updateSettings({ maxIterations: n });
+    if (Number.isInteger(n) && n >= 1) {
+      workflowStore.getState().updateSettings({ maxIterations: n });
+    }
   };
 
   return (
     <div className="settings">
-      <button type="button" aria-label="Workflow settings" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        aria-label="Workflow settings"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+      >
         ⚙
       </button>
-      <div id={panelId} className="settings__panel" role="group" aria-label="Workflow settings" hidden={!open}>
+      <div
+        id={panelId}
+        className="settings__panel"
+        role="group"
+        aria-label="Workflow settings"
+        hidden={!open}
+      >
         <label>
           Description
           <textarea
             value={description}
-            onChange={(e) => workflowStore.getState().updateMeta({ description: e.target.value === '' ? undefined : e.target.value })}
+            onChange={(e) =>
+              workflowStore
+                .getState()
+                .updateMeta({ description: e.target.value === '' ? undefined : e.target.value })
+            }
           />
         </label>
         <label>
           Max iterations
-          <input type="number" min={1} step={1} value={text} onChange={(e) => onMaxChange(e.target.value)} />
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={text}
+            onChange={(e) => onMaxChange(e.target.value)}
+          />
         </label>
         <button
           type="button"

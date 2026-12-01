@@ -27,7 +27,8 @@ export default function ExportDialog({ outcome, onShowProblems, onExportAnyway, 
   return (
     <Dialog title="Export with errors?" onClose={onClose}>
       <p>
-        {n} {n === 1 ? 'error' : 'errors'}. A workflow with errors is likely to be rejected by the system that runs it.
+        {n} {n === 1 ? 'error' : 'errors'}. A workflow with errors is likely to be rejected by the
+        system that runs it.
       </p>
       <div className="dialog__actions">
         <button type="button" onClick={onShowProblems}>

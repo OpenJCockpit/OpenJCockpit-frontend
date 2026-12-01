@@ -1,20 +1,12 @@
 import { createWorkflowStore } from '../store';
 import { fromDefinition, type Workflow } from '@openjcockpit/workflow-designer-core';
-import { createAutosave } from './autosave';
-import { createLocalStorageBackend } from './backend';
 import { importWorkflowText, prepareDiagramExport, prepareExport } from './exportImport';
 import { parseWorkflowJson, serializeWorkflow } from './serialize';
-import { FakeStorage, fixtureDefinition } from './testUtils';
-import type { ActionContext } from './workflowActions';
+import { fixtureDefinition } from './testUtils';
 
 function setup(def: Workflow = fixtureDefinition()) {
-  const storage = new FakeStorage();
-  const backend = createLocalStorageBackend(storage);
   const store = createWorkflowStore(fromDefinition(def));
-  const autosave = createAutosave(store, backend);
-  const ctx: ActionContext = { store, backend, autosave };
-  autosave.flush({ force: true }); // the pristine demo is not saved on its own; tests want it listed
-  return { storage, backend, store, autosave, ctx };
+  return { store };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -35,7 +27,9 @@ describe('prepareExport', () => {
     s.removeNodes(s.nodes.filter((n) => n.type === 'output').map((n) => n.id));
     const blocked = prepareExport(store);
     expect(!blocked.ok && blocked.reason).toBe('has-errors');
-    if (!blocked.ok && blocked.reason === 'has-errors') expect(blocked.errorCount).toBeGreaterThan(0);
+    if (!blocked.ok && blocked.reason === 'has-errors') {
+      expect(blocked.errorCount).toBeGreaterThan(0);
+    }
     expect(prepareExport(store, { force: true }).ok).toBe(true);
   });
 
@@ -50,7 +44,10 @@ describe('prepareExport', () => {
   it('cannot export an unrepresentable state, even forced', () => {
     const { store } = setup();
     store.getState().updateMeta({ name: '' });
-    expect(prepareExport(store, { force: true })).toMatchObject({ ok: false, reason: 'unrepresentable' });
+    expect(prepareExport(store, { force: true })).toMatchObject({
+      ok: false,
+      reason: 'unrepresentable',
+    });
   });
 });
 
@@ -83,52 +80,55 @@ describe('prepareDiagramExport', () => {
   it('cannot export an unrepresentable state', () => {
     const { store } = setup();
     store.getState().updateMeta({ name: '' });
-    expect(prepareDiagramExport(store, 'mermaid')).toMatchObject({ ok: false, reason: 'unrepresentable' });
-    expect(prepareDiagramExport(store, 'dot')).toMatchObject({ ok: false, reason: 'unrepresentable' });
+    expect(prepareDiagramExport(store, 'mermaid')).toMatchObject({
+      ok: false,
+      reason: 'unrepresentable',
+    });
+    expect(prepareDiagramExport(store, 'dot')).toMatchObject({
+      ok: false,
+      reason: 'unrepresentable',
+    });
   });
 });
 
 describe('importWorkflowText', () => {
-  it('saves and opens a valid file, keeping the previous workflow listed', () => {
-    const { ctx, backend, store } = setup();
+  it('replaces the open workflow with a valid file', () => {
+    const { store } = setup();
     const incoming = { ...fixtureDefinition(), id: 'incoming', name: 'Incoming' };
-    const out = importWorkflowText(ctx, serializeWorkflow(incoming));
-    expect(out).toMatchObject({ ok: true, renamedId: false });
+    const out = importWorkflowText(store, serializeWorkflow(incoming));
+    expect(out).toEqual({ ok: true, noLayout: false });
     expect(store.getState().id).toBe('incoming');
-    const list = backend.list();
-    expect(list.ok && list.value.map((i) => i.id).sort()).toEqual(['incoming', fixtureDefinition().id].sort());
+    expect(store.getState().name).toBe('Incoming');
   });
 
-  it('imports an id clash as a copy with a new id', () => {
-    const { ctx, backend, store } = setup();
-    const original = store.getState().id;
-    const out = importWorkflowText(ctx, serializeWorkflow(fixtureDefinition()));
-    expect(out).toMatchObject({ ok: true, renamedId: true });
-    expect(store.getState().id).not.toBe(original);
-    expect(store.getState().name).toBe(fixtureDefinition().name);
-    const list = backend.list();
-    expect(list.ok && list.value).toHaveLength(2);
+  it('clears the undo history so the import cannot be half-undone', () => {
+    const { store } = setup();
+    store.getState().updateMeta({ name: 'Edited' });
+    expect(store.getState().canUndo).toBe(true);
+    importWorkflowText(store, serializeWorkflow(fixtureDefinition()));
+    expect(store.getState().canUndo).toBe(false);
   });
 
   it('changes nothing for a bad file', () => {
-    const { ctx, storage, store } = setup();
+    const { store } = setup();
     const before = store.getState();
-    const calls = storage.setItemCalls;
-    const out = importWorkflowText(ctx, '{nope');
+    const out = importWorkflowText(store, '{nope');
     expect(out).toMatchObject({ ok: false, source: 'parse' });
     expect(store.getState()).toBe(before);
-    expect(storage.setItemCalls).toBe(calls);
   });
 
   it('keeps unknown node types with a warning, and imports semantic errors', () => {
-    const { ctx, store } = setup();
+    const { store } = setup();
     const def = fixtureDefinition();
     const incoming = {
       ...def,
       id: 'odd',
-      nodes: [...def.nodes.filter((n) => n.type !== 'output'), { id: 'm', type: 'mystery', join: 'any' as const, config: {} }],
+      nodes: [
+        ...def.nodes.filter((n) => n.type !== 'output'),
+        { id: 'm', type: 'mystery', join: 'any' as const, config: {} },
+      ],
     };
-    const out = importWorkflowText(ctx, serializeWorkflow(incoming));
+    const out = importWorkflowText(store, serializeWorkflow(incoming));
     expect(out.ok).toBe(true);
     const issues = store.getState().issues;
     expect(issues.some((i) => i.code === 'node.type-unknown' && i.level === 'warning')).toBe(true);
@@ -136,10 +136,38 @@ describe('importWorkflowText', () => {
   });
 
   it('flags a file with no layout', () => {
-    const { ctx } = setup();
+    const { store } = setup();
     const noUi: Record<string, unknown> = { ...fixtureDefinition(), id: 'nolayout' };
     delete noUi.ui;
-    const out = importWorkflowText(ctx, JSON.stringify(noUi));
-    expect(out).toMatchObject({ ok: true, noLayout: true });
+    expect(importWorkflowText(store, JSON.stringify(noUi))).toEqual({ ok: true, noLayout: true });
+  });
+
+  it('does not flag an empty workflow as missing a layout', () => {
+    const { store } = setup();
+    const empty = { ...fixtureDefinition(), id: 'empty', nodes: [], edges: [] };
+    expect(importWorkflowText(store, serializeWorkflow(empty))).toEqual({
+      ok: true,
+      noLayout: false,
+    });
+  });
+});
+
+describe('non-Error failures', () => {
+  const throwing = () => {
+    const { store } = setup();
+    vi.spyOn(store.getState(), 'getDefinition').mockImplementation(() => {
+      throw 'boom';
+    });
+    return store;
+  };
+
+  it('reports a thrown string as the message in both exports', () => {
+    const store = throwing();
+    expect(prepareExport(store)).toEqual({ ok: false, reason: 'unrepresentable', message: 'boom' });
+    expect(prepareDiagramExport(store, 'dot')).toEqual({
+      ok: false,
+      reason: 'unrepresentable',
+      message: 'boom',
+    });
   });
 });

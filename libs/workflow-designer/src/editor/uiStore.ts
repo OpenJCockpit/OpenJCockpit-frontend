@@ -1,7 +1,5 @@
 import { create } from 'zustand';
 
-import type { BootNotice } from '../persistence';
-
 const PREFS_KEY = 'wfd:ui-prefs';
 
 export const MINIMAP_POSITIONS = ['bottom-right', 'bottom-left'] as const;
@@ -13,7 +11,11 @@ interface Prefs {
   minimapPosition: MinimapPosition;
 }
 
-const DEFAULT_PREFS: Prefs = { snapToGrid: true, minimapVisible: true, minimapPosition: 'bottom-right' };
+const DEFAULT_PREFS: Prefs = {
+  snapToGrid: true,
+  minimapVisible: true,
+  minimapPosition: 'bottom-right',
+};
 
 /** Reads persisted preferences. Storage can be missing, blocked or corrupt, so every failure (or bad field) falls back to its default. */
 function loadPrefs(): Prefs {
@@ -23,7 +25,8 @@ function loadPrefs(): Prefs {
     const p = raw as Record<string, unknown>;
     return {
       snapToGrid: typeof p.snapToGrid === 'boolean' ? p.snapToGrid : DEFAULT_PREFS.snapToGrid,
-      minimapVisible: typeof p.minimapVisible === 'boolean' ? p.minimapVisible : DEFAULT_PREFS.minimapVisible,
+      minimapVisible:
+        typeof p.minimapVisible === 'boolean' ? p.minimapVisible : DEFAULT_PREFS.minimapVisible,
       minimapPosition: MINIMAP_POSITIONS.includes(p.minimapPosition as MinimapPosition)
         ? (p.minimapPosition as MinimapPosition)
         : DEFAULT_PREFS.minimapPosition,
@@ -46,9 +49,6 @@ interface UiState {
   problemsOpen: boolean;
   setProblemsOpen(open: boolean): void;
 
-  workflowsOpen: boolean;
-  setWorkflowsOpen(open: boolean): void;
-
   shortcutsOpen: boolean;
   setShortcutsOpen(open: boolean): void;
 
@@ -68,9 +68,6 @@ interface UiState {
 
   layoutError: string | undefined;
   setLayoutError(message: string | undefined): void;
-
-  bootNotice: BootNotice | undefined;
-  setBootNotice(notice: BootNotice | undefined): void;
 
   contextMenu: ContextMenuState | undefined;
   openContextMenu(menu: ContextMenuState): void;
@@ -102,9 +99,6 @@ export const useUiStore = create<UiState>()((set) => ({
   problemsOpen: false,
   setProblemsOpen: (problemsOpen) => set({ problemsOpen }),
 
-  workflowsOpen: false,
-  setWorkflowsOpen: (workflowsOpen) => set({ workflowsOpen }),
-
   shortcutsOpen: false,
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
 
@@ -121,9 +115,6 @@ export const useUiStore = create<UiState>()((set) => ({
 
   layoutError: undefined,
   setLayoutError: (layoutError) => set({ layoutError }),
-
-  bootNotice: undefined,
-  setBootNotice: (bootNotice) => set({ bootNotice }),
 
   contextMenu: undefined,
   openContextMenu: (contextMenu) => set({ contextMenu }),

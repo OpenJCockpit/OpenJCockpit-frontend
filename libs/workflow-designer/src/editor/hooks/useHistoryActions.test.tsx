@@ -1,9 +1,9 @@
-import { act, render } from '@testing-library/react';
+import { act } from '@testing-library/react';
 
-import { workflowStore } from '../../store';
 import { loadFixture } from '../inspector/inspectorTestUtils';
 import { useHistoryActions } from './useHistoryActions';
 import { useUiStore } from '../uiStore';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 const fitView = vi.fn();
 const getViewport = vi.fn(() => ({ x: 0, y: 0, zoom: 0.8 }));
@@ -23,8 +23,11 @@ beforeEach(() => {
   fitView.mockClear();
   act(() => loadFixture());
   document.body.innerHTML = '<div class="react-flow"></div>';
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ width: 1000, height: 800 } as DOMRect);
-  render(<Harness />);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    width: 1000,
+    height: 800,
+  } as DOMRect);
+  renderWithStore(<Harness />);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -37,7 +40,12 @@ describe('useHistoryActions', () => {
   it('fits an off-screen restored node without zooming in', () => {
     getNodesBounds.mockReturnValueOnce({ x: 5000, y: 0, width: 100, height: 50 });
     removeAndUndo(['llm1']);
-    expect(fitView).toHaveBeenCalledWith({ nodes: [{ id: 'llm1' }], padding: 0.3, duration: 200, maxZoom: 0.8 });
+    expect(fitView).toHaveBeenCalledWith({
+      nodes: [{ id: 'llm1' }],
+      padding: 0.3,
+      duration: 200,
+      maxZoom: 0.8,
+    });
   });
 
   it('does nothing when the restored node is visible', () => {

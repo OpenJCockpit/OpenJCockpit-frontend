@@ -1,26 +1,23 @@
 import { useRef, type ChangeEvent } from 'react';
 
 import { isGroupNode, isWorkflowNode } from '@openjcockpit/workflow-designer-core';
-import { selectIssueCounts, useWorkflowStore, workflowStore } from '../../store';
+import { selectIssueCounts, useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import { shallow } from 'zustand/shallow';
 import ExportMenu from '../persistence/ExportMenu';
 import { formatKeys } from '../shared/shortcuts';
 import { useAutoLayout } from '../shared/useAutoLayout';
 import { useEditorActions } from '../hooks/useEditorActions';
 import { useHistoryActions } from '../hooks/useHistoryActions';
-import { describeError } from '../persistence/persistenceMessages';
-import { usePersistence, useSaveStatus, type Persistence } from '../shared/persistenceContext';
 import SettingsPopover from '../dialogs/SettingsPopover';
 import { useImportFlow } from '../persistence/useImportFlow';
 import { useUiStore } from '../uiStore';
 import NodeSearchDialog from '../palette/NodeSearchDialog';
 import ShortcutsDialog from '../dialogs/ShortcutsDialog';
 import VariablesDialog from '../inspector/VariablesDialog';
-import WorkflowsDialog from '../persistence/WorkflowsDialog';
 
 export default function Toolbar() {
+  const workflowStore = useWorkflowStoreApi();
   const name = useWorkflowStore((s) => s.name);
-  const persistence = usePersistence();
   const canUndo = useWorkflowStore((s) => s.canUndo);
   const canRedo = useWorkflowStore((s) => s.canRedo);
   const history = useHistoryActions();
@@ -28,15 +25,31 @@ export default function Toolbar() {
   const nodeCount = useWorkflowStore((s) => s.nodes.filter(isWorkflowNode).length);
   const layoutError = useUiStore((s) => s.layoutError);
   const actions = useEditorActions();
-  const groupable = useWorkflowStore((s) => s.nodes.filter((n) => n.selected && !isGroupNode(n)).length);
+  const groupable = useWorkflowStore(
+    (s) => s.nodes.filter((n) => n.selected && !isGroupNode(n)).length,
+  );
   const groupSelected = useWorkflowStore((s) => s.nodes.some((n) => n.selected && isGroupNode(n)));
 
   return (
     <header className="toolbar">
-      <button type="button" aria-label="Undo" title={`Undo (${formatKeys('Mod+Z')})`} disabled={!canUndo} onMouseDown={(e) => e.preventDefault()} onClick={history.undo}>
+      <button
+        type="button"
+        aria-label="Undo"
+        title={`Undo (${formatKeys('Mod+Z')})`}
+        disabled={!canUndo}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={history.undo}
+      >
         ↶
       </button>
-      <button type="button" aria-label="Redo" title={`Redo (${formatKeys('Mod+Shift+Z')})`} disabled={!canRedo} onMouseDown={(e) => e.preventDefault()} onClick={history.redo}>
+      <button
+        type="button"
+        aria-label="Redo"
+        title={`Redo (${formatKeys('Mod+Shift+Z')})`}
+        disabled={!canRedo}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={history.redo}
+      >
         ↷
       </button>
       <button
@@ -47,7 +60,15 @@ export default function Toolbar() {
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => void runAutoLayout()}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
           <rect x="1" y="6" width="4" height="4" rx="1" />
           <rect x="11" y="1.5" width="4" height="4" rx="1" />
           <rect x="11" y="10.5" width="4" height="4" rx="1" />
@@ -66,7 +87,15 @@ export default function Toolbar() {
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => actions.addNote()}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
           <path d="M2.5 2.5h11v7l-4 4h-7z" />
           <path d="M9.5 13.5v-4h4" />
         </svg>
@@ -79,7 +108,15 @@ export default function Toolbar() {
         onMouseDown={(e) => e.preventDefault()}
         onClick={actions.groupSelection}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
           <rect x="1.5" y="1.5" width="13" height="13" rx="2" strokeDasharray="2 2" />
           <rect x="4.5" y="5" width="3" height="3" />
           <rect x="9" y="8.5" width="3" height="3" />
@@ -93,13 +130,34 @@ export default function Toolbar() {
         onMouseDown={(e) => e.preventDefault()}
         onClick={actions.ungroupSelection}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
           <rect x="1.5" y="1.5" width="5" height="5" />
           <rect x="9.5" y="9.5" width="5" height="5" />
         </svg>
       </button>
-      <button type="button" aria-label="Jump to node" title={`Jump to node (${formatKeys('Mod+K')})`} onClick={() => useUiStore.getState().setSearchOpen(true)}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <button
+        type="button"
+        aria-label="Jump to node"
+        title={`Jump to node (${formatKeys('Mod+K')})`}
+        onClick={() => useUiStore.getState().setSearchOpen(true)}
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
           <circle cx="7" cy="7" r="4.5" />
           <path d="M10.5 10.5 14 14" />
         </svg>
@@ -110,8 +168,13 @@ export default function Toolbar() {
         value={name}
         onChange={(e) => workflowStore.getState().updateMeta({ name: e.target.value })}
       />
-      {persistence && <PersistenceControls persistence={persistence} />}
-      <button type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => useUiStore.getState().setShortcutsOpen(true)}>
+      <FileControls />
+      <button
+        type="button"
+        aria-label="Keyboard shortcuts"
+        title="Keyboard shortcuts (?)"
+        onClick={() => useUiStore.getState().setShortcutsOpen(true)}
+      >
         ?
       </button>
       <SettingsPopover />
@@ -122,28 +185,7 @@ export default function Toolbar() {
   );
 }
 
-function SaveStatusText({ persistence }: { persistence: Persistence }) {
-  const status = useSaveStatus(persistence.autosave);
-  if (!status) return null;
-  if (status.kind === 'error') {
-    return (
-      <span className="toolbar__status" role="alert">
-        Not saved: {describeError(status.error)}
-      </span>
-    );
-  }
-  return (
-    <span className="toolbar__status">
-      {status.kind === 'pending'
-        ? 'Saving…'
-        : `Saved ${new Date(status.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
-    </span>
-  );
-}
-
-function PersistenceControls({ persistence }: { persistence: Persistence }) {
-  const workflowsOpen = useUiStore((s) => s.workflowsOpen);
-  const setWorkflowsOpen = useUiStore((s) => s.setWorkflowsOpen);
+function FileControls() {
   const counts = useWorkflowStore(selectIssueCounts, shallow);
   const fileInput = useRef<HTMLInputElement>(null);
   const { importText, dialog: importDialog } = useImportFlow();
@@ -156,11 +198,7 @@ function PersistenceControls({ persistence }: { persistence: Persistence }) {
 
   return (
     <>
-      <SaveStatusText persistence={persistence} />
       <div className="toolbar__spacer" />
-      <button type="button" onClick={() => setWorkflowsOpen(true)}>
-        Workflows
-      </button>
       <button type="button" onClick={() => fileInput.current?.click()}>
         Import…
       </button>
@@ -172,9 +210,7 @@ function PersistenceControls({ persistence }: { persistence: Persistence }) {
         aria-label="Import workflow file"
         onChange={onFile}
       />
-      <ExportMenu persistence={persistence} warningCount={counts.warnings} />
-
-      {workflowsOpen && <WorkflowsDialog onClose={() => setWorkflowsOpen(false)} />}
+      <ExportMenu warningCount={counts.warnings} />
       {importDialog}
     </>
   );

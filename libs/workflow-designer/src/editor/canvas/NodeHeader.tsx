@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
 import type { Registry } from '../../registry';
-import { selectNodeData, selectNodeType, useWorkflowStore, workflowStore } from '../../store';
+import { selectNodeData, selectNodeType, useWorkflowStore, useWorkflowStoreApi } from '../../store';
 
 const ID_RULE = 'Use lowercase letters, digits and underscores, starting with a letter.';
 
 export default function NodeHeader({ nodeId, registry }: { nodeId: string; registry: Registry }) {
+  const workflowStore = useWorkflowStoreApi();
   const type = useWorkflowStore(selectNodeType(nodeId));
   const data = useWorkflowStore(selectNodeData(nodeId));
   const entry = type === undefined ? undefined : registry.get(type);
@@ -50,7 +51,10 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
             }
           }}
         />
-        <div id={`${idInput}-hint`} className="field-hint">{`Used in references as {{${nodeId}.field}}.`}</div>
+        <div
+          id={`${idInput}-hint`}
+          className="field-hint"
+        >{`Used in references as {{${nodeId}.field}}.`}</div>
         {error && (
           <div id={`${idInput}-error`} className="field-error">
             {error}
@@ -64,7 +68,11 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
           type="text"
           value={data.label ?? ''}
           placeholder={entry?.def.label ?? type}
-          onChange={(e) => workflowStore.getState().updateNodeMeta(nodeId, { label: e.target.value === '' ? undefined : e.target.value })}
+          onChange={(e) =>
+            workflowStore
+              .getState()
+              .updateNodeMeta(nodeId, { label: e.target.value === '' ? undefined : e.target.value })
+          }
         />
       </div>
       {type !== 'input' && (
@@ -74,7 +82,11 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
             id="node-join"
             value={data.join}
             aria-describedby="node-join-hint"
-            onChange={(e) => workflowStore.getState().updateNodeMeta(nodeId, { join: e.target.value as 'any' | 'all' })}
+            onChange={(e) =>
+              workflowStore
+                .getState()
+                .updateNodeMeta(nodeId, { join: e.target.value as 'any' | 'all' })
+            }
           >
             <option value="any">Any incoming edge</option>
             <option value="all">All incoming edges</option>

@@ -446,7 +446,8 @@ describe('the format boundary', () => {
     const { s } = await grouped();
     const reloaded = fromDefinition(s.getState().getDefinition());
     const order = reloaded.nodes.map((n: AppNode) => n.id);
-    for (const n of reloaded.nodes)
-      {if (n.parentId) expect(order.indexOf(n.parentId)).toBeLessThan(order.indexOf(n.id));}
+    for (const n of reloaded.nodes) {
+      if (n.parentId) expect(order.indexOf(n.parentId)).toBeLessThan(order.indexOf(n.id));
+    }
   });
 });

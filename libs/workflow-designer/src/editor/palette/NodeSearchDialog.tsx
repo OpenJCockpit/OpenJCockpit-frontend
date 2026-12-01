@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 
 import { registry } from '../../registry';
 import { sameGraphNodes, selectIssues, selectNodes, useWorkflowStore } from '../../store';
@@ -18,7 +18,7 @@ export default function NodeSearchDialog() {
 
 function highlight(text: string, ranges: Array<[number, number]>) {
   if (ranges.length === 0) return text;
-  const out: Array<string | JSX.Element> = [];
+  const out: Array<string | ReactElement> = [];
   let at = 0;
   ranges.forEach(([from, to], i) => {
     if (from > at) out.push(text.slice(at, from));
@@ -41,11 +41,16 @@ function SearchBody() {
   const docs = useMemo(() => buildSearchDocs(nodes, issues), [nodes, issues]);
   const byId = useMemo(() => new Map(docs.map((d) => [d.id, d] as const)), [docs]);
   // A node deleted while the dialog is open drops out here on the next render.
-  const hits = useMemo(() => searchNodes(query, docs).filter((h) => byId.has(h.id)), [query, docs, byId]);
+  const hits = useMemo(
+    () => searchNodes(query, docs).filter((h) => byId.has(h.id)),
+    [query, docs, byId],
+  );
   const current = Math.min(active, Math.max(hits.length - 1, 0));
 
   useEffect(() => {
-    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
+    listRef.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView?.({ block: 'nearest' });
   }, [current, hits]);
 
   const jump = (id: string | undefined) => {
@@ -71,7 +76,12 @@ function SearchBody() {
   };
 
   return (
-    <Dialog title="Search nodes" onClose={() => setOpen(false)} className="dialog--top node-search" initialFocus=".node-search__input">
+    <Dialog
+      title="Search nodes"
+      onClose={() => setOpen(false)}
+      className="dialog--top node-search"
+      initialFocus=".node-search__input"
+    >
       <input
         className="node-search__input"
         type="text"
@@ -96,7 +106,13 @@ function SearchBody() {
           No nodes match
         </p>
       ) : (
-        <ul id={LIST_ID} ref={listRef} role="listbox" aria-label="Nodes" className="node-search__list">
+        <ul
+          id={LIST_ID}
+          ref={listRef}
+          role="listbox"
+          aria-label="Nodes"
+          className="node-search__list"
+        >
           {hits.map((hit, i) => {
             const doc = byId.get(hit.id) as SearchDoc;
             const entry = registry.get(doc.type);
@@ -115,10 +131,15 @@ function SearchBody() {
                   {entry?.icon ?? '?'}
                 </span>
                 <span className="node-search__title">
-                  {highlight(title, hit.field === (doc.label !== undefined ? 'label' : 'id') ? hit.ranges : [])}
+                  {highlight(
+                    title,
+                    hit.field === (doc.label !== undefined ? 'label' : 'id') ? hit.ranges : [],
+                  )}
                 </span>
                 {doc.label !== undefined && doc.label !== doc.id && (
-                  <span className="node-search__id">{highlight(doc.id, hit.field === 'id' ? hit.ranges : [])}</span>
+                  <span className="node-search__id">
+                    {highlight(doc.id, hit.field === 'id' ? hit.ranges : [])}
+                  </span>
                 )}
                 <span className="node-search__type">{doc.typeLabel}</span>
                 {doc.level && (

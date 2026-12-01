@@ -12,9 +12,15 @@ export default function FloatingCard({ className, label, side, children }: Props
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <aside className={`card card--${side} ${className}`} aria-label={label} data-collapsed={collapsed}>
+    <aside
+      className={`card card--${side} ${className}`}
+      aria-label={label}
+      data-collapsed={collapsed}
+    >
       <div className="card__header">
-        <span className="card__title" onClick={() => setCollapsed((c) => !c)}>{label}</span>
+        <span className="card__title" onClick={() => setCollapsed((c) => !c)}>
+          {label}
+        </span>
         <button
           type="button"
           className="card__toggle"

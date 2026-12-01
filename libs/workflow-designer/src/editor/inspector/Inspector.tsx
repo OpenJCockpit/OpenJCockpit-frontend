@@ -15,7 +15,7 @@ import {
   selectAnnotationData,
   selectSelectedNodeId,
   useWorkflowStore,
-  workflowStore,
+  useWorkflowStoreApi,
 } from '../../store';
 import FloatingCard from '../shared/FloatingCard';
 import JsonConfigForm from './JsonConfigForm';
@@ -30,7 +30,11 @@ export default function Inspector({ registry = defaultRegistry }: { registry?: R
   return (
     <FloatingCard className="inspector" label="Node inspector" side="right">
       {nodeId === undefined ? (
-        <p className="form-hint">{count === 0 ? 'Select a node to edit it.' : `${count} nodes selected. Select one to edit it.`}</p>
+        <p className="form-hint">
+          {count === 0
+            ? 'Select a node to edit it.'
+            : `${count} nodes selected. Select one to edit it.`}
+        </p>
       ) : (
         <IssuesProvider>
           <InspectorBody key={nodeId} nodeId={nodeId} registry={registry} />
@@ -41,6 +45,7 @@ export default function Inspector({ registry = defaultRegistry }: { registry?: R
 }
 
 function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registry }) {
+  const workflowStore = useWorkflowStoreApi();
   const type = useWorkflowStore(selectNodeType(nodeId));
   const data = useWorkflowStore(selectNodeData(nodeId));
   const annotation = useWorkflowStore(selectAnnotationData(nodeId))?.annotation;
@@ -54,7 +59,7 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
       completion: buildCompletionContext({ nodes, edges, variables }, nodeId),
       endTypingRun: () => workflowStore.getState().endCoalescing(),
     }),
-    [nodes, edges, variables, nodeId]
+    [nodes, edges, variables, nodeId],
   );
   if (annotation) {
     const entry = registry.getAnnotation(annotation.kind);
@@ -62,11 +67,19 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
     return (
       <>
         {annotation.kind === 'note' ? (
-          <button type="button" className="inspector__duplicate" onClick={() => duplicateSelection()}>
+          <button
+            type="button"
+            className="inspector__duplicate"
+            onClick={() => duplicateSelection(workflowStore)}
+          >
             Duplicate
           </button>
         ) : (
-          <button type="button" className="inspector__duplicate" onClick={() => workflowStore.getState().ungroup(nodeId)}>
+          <button
+            type="button"
+            className="inspector__duplicate"
+            onClick={() => workflowStore.getState().ungroup(nodeId)}
+          >
             Ungroup
           </button>
         )}
@@ -76,7 +89,12 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
             {entry?.label ?? annotation.kind}
           </div>
         </header>
-        {Form && <Form annotation={annotation} onChange={(patch) => workflowStore.getState().updateAnnotation(nodeId, patch)} />}
+        {Form && (
+          <Form
+            annotation={annotation}
+            onChange={(patch) => workflowStore.getState().updateAnnotation(nodeId, patch)}
+          />
+        )}
       </>
     );
   }
@@ -88,7 +106,11 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
 
   return (
     <>
-      <button type="button" className="inspector__duplicate" onClick={() => duplicateSelection()}>
+      <button
+        type="button"
+        className="inspector__duplicate"
+        onClick={() => duplicateSelection(workflowStore)}
+      >
         Duplicate
       </button>
       <NodeHeader nodeId={nodeId} registry={registry} />
@@ -112,7 +134,9 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
             onChange={(patch) => {
               const node = workflowStore.getState().nodes.find((n) => n.id === nodeId);
               const raw = node && isWorkflowNode(node) ? node.data.config : undefined;
-              if (raw) workflowStore.getState().updateNodeConfig(nodeId, mergeConfigPatch(raw, patch));
+              if (raw) {
+                workflowStore.getState().updateNodeConfig(nodeId, mergeConfigPatch(raw, patch));
+              }
             }}
           />
         </ReferenceContext.Provider>
@@ -122,7 +146,11 @@ function InspectorBody({ nodeId, registry }: { nodeId: string; registry: Registr
           type={type}
           config={data.config}
           entry={entry}
-          problems={parsed && !parsed.success ? parsed.error.issues.map((i) => `${i.path.join('.') || 'config'}: ${i.message}`) : []}
+          problems={
+            parsed && !parsed.success
+              ? parsed.error.issues.map((i) => `${i.path.join('.') || 'config'}: ${i.message}`)
+              : []
+          }
         />
       )}
     </>

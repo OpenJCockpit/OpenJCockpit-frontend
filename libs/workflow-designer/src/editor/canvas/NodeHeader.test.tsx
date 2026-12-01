@@ -1,14 +1,15 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { registry } from '../../registry';
-import { workflowStore } from '../../store';
 import { loadFixture, node } from '../inspector/inspectorTestUtils';
 import NodeHeader from './NodeHeader';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 beforeEach(() => loadFixture());
 
-const renderHeader = (id: string) => render(<NodeHeader nodeId={id} registry={registry} />);
+const renderHeader = (id: string) =>
+  renderWithStore(<NodeHeader nodeId={id} registry={registry} />);
 
 describe('NodeHeader id', () => {
   it('renames on Enter, rewriting edges and references', async () => {

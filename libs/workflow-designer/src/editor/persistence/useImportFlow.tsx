@@ -1,59 +1,72 @@
-import { useCallback, useMemo, useState, type ReactElement } from 'react';
+import { useCallback, useState, type ReactElement } from 'react';
 
 import { importWorkflowText, type ImportOutcome } from '../../persistence';
-import ImportDialog from './ImportDialog';
+import { useWorkflowStoreApi } from '../../store';
+import Dialog from '../shared/Dialog';
 import { useAutoLayout } from '../shared/useAutoLayout';
-import { usePersistence } from '../shared/persistenceContext';
-import { workflowStore } from '../../store';
+import ImportDialog from './ImportDialog';
 
 /**
- * The import flow shared by the toolbar's file picker and drag and drop. `dialog` is the result
- * dialog to render, or null. Without a persistence provider, `importText` does nothing.
+ * The import flow shared by the toolbar's file picker and drag and drop. `dialog` is the confirm or
+ * result dialog to render, or null. Importing replaces the open workflow, so unsaved edits are
+ * confirmed first.
  */
-export function useImportFlow(): { importText: (text: string) => void; dialog: ReactElement | null } {
-  const persistence = usePersistence();
-  const ctx = useMemo(
-    () => (persistence ? { store: workflowStore, backend: persistence.backend, autosave: persistence.autosave } : undefined),
-    [persistence]
-  );
+export function useImportFlow(): {
+  importText: (text: string) => void;
+  dialog: ReactElement | null;
+} {
+  const store = useWorkflowStoreApi();
   const { runAutoLayout } = useAutoLayout();
-  const [imported, setImported] = useState<{ outcome: ImportOutcome; text: string; layoutFailed?: boolean }>();
+  const [confirming, setConfirming] = useState<string>();
+  const [imported, setImported] = useState<{ outcome: ImportOutcome; layoutFailed?: boolean }>();
 
   const run = useCallback(
-    (text: string, discardUnsaved = false) => {
-      if (!ctx) return;
-      const outcome = importWorkflowText(ctx, text, { discardUnsaved });
-      const show = (layoutFailed?: boolean) => setImported({ outcome, text, layoutFailed });
+    (text: string) => {
+      setConfirming(undefined);
+      const outcome = importWorkflowText(store, text);
+      const show = (layoutFailed?: boolean) => setImported({ outcome, layoutFailed });
       if (!outcome.ok) return show();
-      if (!outcome.noLayout) {
-        if (outcome.renamedId) show();
-        else setImported(undefined);
-        return;
-      }
+      if (!outcome.noLayout) return setImported(undefined);
       // Nodes need a frame to render and be measured before they can be laid out.
-      const cleanBefore = !workflowStore.getState().dirty;
       requestAnimationFrame(() => {
         void runAutoLayout().then((ok) => {
           if (!ok) return show(true);
-          const state = workflowStore.getState();
+          // The arrangement is part of opening the file, not an edit to undo or save.
+          const state = store.getState();
           state.clearHistory();
-          if (cleanBefore) state.markSaved();
-          if (outcome.renamedId) show();
-          else setImported(undefined);
+          state.markSaved();
+          setImported(undefined);
         });
       });
     },
-    [ctx, runAutoLayout]
+    [store, runAutoLayout],
   );
 
-  const dialog = imported ? (
-    <ImportDialog
-      outcome={imported.outcome}
-      layoutFailed={imported.layoutFailed}
-      onClose={() => setImported(undefined)}
-      onRetryDiscarding={() => run(imported.text, true)}
-    />
-  ) : null;
+  const importText = (text: string) => {
+    if (store.getState().dirty) setConfirming(text);
+    else run(text);
+  };
 
-  return { importText: (text) => run(text), dialog };
+  const dialog =
+    confirming !== undefined ? (
+      <Dialog title="Replace the open workflow?" onClose={() => setConfirming(undefined)}>
+        <p>This workflow has unsaved changes. Importing the file replaces them.</p>
+        <div className="dialog__actions">
+          <button type="button" onClick={() => run(confirming)}>
+            Replace
+          </button>
+          <button type="button" onClick={() => setConfirming(undefined)}>
+            Cancel
+          </button>
+        </div>
+      </Dialog>
+    ) : imported ? (
+      <ImportDialog
+        outcome={imported.outcome}
+        layoutFailed={imported.layoutFailed}
+        onClose={() => setImported(undefined)}
+      />
+    ) : null;
+
+  return { importText, dialog };
 }

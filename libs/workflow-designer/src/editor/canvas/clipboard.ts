@@ -20,7 +20,7 @@ const FragmentSchema = z.object({
         config: z.record(z.string(), z.unknown()),
         join: z.enum(['any', 'all']),
       }),
-    })
+    }),
   ),
   edges: z.array(
     z.object({
@@ -29,7 +29,7 @@ const FragmentSchema = z.object({
       target: z.string(),
       targetHandle: z.string().nullish(),
       label: z.string().optional(),
-    })
+    }),
   ),
 });
 
@@ -49,7 +49,7 @@ export function parseFragment(text: string): GraphFragment | undefined {
   if (!parsed.success) return undefined;
   const { nodes, edges } = parsed.data;
   if (nodes.length === 0 || nodes.length > MAX_FRAGMENT_NODES) return undefined;
-  return { nodes, edges } as GraphFragment;
+  return { nodes, edges };
 }
 
 let memory: GraphFragment | undefined;

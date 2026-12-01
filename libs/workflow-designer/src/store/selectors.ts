@@ -121,8 +121,9 @@ export function selectVariableUsage(s: Pick<WorkflowStore, 'nodes'>): Map<string
         const list = usage.get(ref.segments[0]!) ?? [];
         usage.set(ref.segments[0]!, list);
         // One entry per field, however many times it mentions the variable.
-        if (!list.some((u) => u.nodeId === node.id && u.path === field.path))
-          {list.push({ nodeId: node.id, path: field.path });}
+        if (!list.some((u) => u.nodeId === node.id && u.path === field.path)) {
+          list.push({ nodeId: node.id, path: field.path });
+        }
       }
     }
   }

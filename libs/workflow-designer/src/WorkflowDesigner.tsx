@@ -1,0 +1,43 @@
+import { ReactFlowProvider } from '@xyflow/react';
+
+import Toolbar from './editor/canvas/Toolbar';
+import Editor from './editor/Editor';
+import { useShortcuts } from './editor/hooks/useShortcuts';
+import Inspector from './editor/inspector/Inspector';
+import Palette from './editor/palette/Palette';
+import { WorkflowStoreProvider, type WorkflowStoreApi } from './store';
+
+function Shortcuts() {
+  useShortcuts();
+  return null;
+}
+
+/** The editor chrome: toolbar, palette, canvas and inspector. Needs a WorkflowStoreProvider above it. */
+export function DesignerLayout() {
+  return (
+    <ReactFlowProvider>
+      <Shortcuts />
+      <div className="app">
+        <Toolbar />
+        <div className="app-body">
+          <Editor>
+            <Palette />
+            <Inspector />
+          </Editor>
+        </div>
+      </div>
+    </ReactFlowProvider>
+  );
+}
+
+/**
+ * The graph workflow designer. The host owns the document: create a store with
+ * `createWorkflowStore`, pass it here, and read or subscribe to it to save, load or export.
+ */
+export function WorkflowDesigner({ store }: { store: WorkflowStoreApi }) {
+  return (
+    <WorkflowStoreProvider store={store}>
+      <DesignerLayout />
+    </WorkflowStoreProvider>
+  );
+}

@@ -104,8 +104,9 @@ function flagDanglingEdges(nodes: AppNode[], edges: Edge[]): Edge[] {
     const should = dangling.has(edge.id);
     if (flagged === should) return edge;
     changed = true;
-    if (should)
-      {return { ...edge, data: { ...edge.data, invalid: true }, className: 'edge-invalid' };}
+    if (should) {
+      return { ...edge, data: { ...edge.data, invalid: true }, className: 'edge-invalid' };
+    }
     const data = { ...edge.data };
     delete data.invalid;
     const cleared = { ...edge, data };
