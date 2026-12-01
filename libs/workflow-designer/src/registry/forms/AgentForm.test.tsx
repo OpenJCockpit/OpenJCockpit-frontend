@@ -3,7 +3,13 @@ import userEvent from '@testing-library/user-event';
 
 import { AgentForm } from './AgentForm';
 
-const base = { provider: 'anthropic', model: 'claude-sonnet-5', prompt: 'hi', tools: ['search_kb'], maxSteps: 10 };
+const base = {
+  provider: 'anthropic',
+  model: 'claude-sonnet-5',
+  prompt: 'hi',
+  tools: ['search_kb'],
+  maxSteps: 10,
+};
 const setup = (c: Record<string, unknown> = base) => {
   const onChange = vi.fn();
   render(<AgentForm nodeId="n" config={structuredClone(c)} issues={[]} onChange={onChange} />);
@@ -15,7 +21,12 @@ describe('AgentForm', () => {
     const onChange = setup();
     await userEvent.selectOptions(screen.getByLabelText('Agent type'), 'writer');
     expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ agentType: 'writer', model: 'claude-opus-5-5', tools: [], maxSteps: 5 }),
+      expect.objectContaining({
+        agentType: 'writer',
+        model: 'claude-opus-5-5',
+        tools: [],
+        maxSteps: 5,
+      }),
     );
   });
 

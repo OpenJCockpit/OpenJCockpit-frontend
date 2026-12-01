@@ -34,35 +34,59 @@ export function findDanglingEdges(nodes: AppNode[], edges: Edge[]): DanglingEdge
   const result: DanglingEdge[] = [];
   for (const edge of edges) {
     const sides = [
-      { side: 'source', nodeId: edge.source, handle: resolvePort({ port: edge.sourceHandle ?? undefined }, 'out'), want: 'out' },
-      { side: 'target', nodeId: edge.target, handle: resolvePort({ port: edge.targetHandle ?? undefined }, 'in'), want: 'in' },
+      {
+        side: 'source',
+        nodeId: edge.source,
+        handle: resolvePort({ port: edge.sourceHandle ?? undefined }, 'out'),
+        want: 'out',
+      },
+      {
+        side: 'target',
+        nodeId: edge.target,
+        handle: resolvePort({ port: edge.targetHandle ?? undefined }, 'in'),
+        want: 'in',
+      },
     ] as const;
     for (const { side, nodeId, handle, want } of sides) {
       const ports = portsFor(nodeId);
       if (!ports) continue;
       const port = ports.find((p) => p.id === handle);
       if (!port) result.push({ edgeId: edge.id, nodeId, handle, side, reason: 'missing' });
-      else if (port.direction !== want) result.push({ edgeId: edge.id, nodeId, handle, side, reason: 'direction' });
+      else if (port.direction !== want) {
+        result.push({ edgeId: edge.id, nodeId, handle, side, reason: 'direction' });
+      }
     }
   }
   return result;
 }
 
-export type ConnectionRefusal = 'self' | 'duplicate' | 'no-source-port' | 'no-target-port' | 'missing-node' | 'type-mismatch';
-export type ConnectionVerdict = { ok: true } | { ok: false; reason: ConnectionRefusal; message: string };
+export type ConnectionRefusal =
+  'self' | 'duplicate' | 'no-source-port' | 'no-target-port' | 'missing-node' | 'type-mismatch';
+export type ConnectionVerdict =
+  { ok: true } | { ok: false; reason: ConnectionRefusal; message: string };
 
-const refuse = (reason: ConnectionRefusal, message: string): ConnectionVerdict => ({ ok: false, reason, message });
+const refuse = (reason: ConnectionRefusal, message: string): ConnectionVerdict => ({
+  ok: false,
+  reason,
+  message,
+});
 const nameOf = (node: AppNode) => nodeLabelOf(node) ?? node.id;
 
 /** Decides whether a connection may be created, and says why not when it may not. */
-export function explainConnection(connection: Connection | Edge, nodes: AppNode[], edges: Edge[]): ConnectionVerdict {
+export function explainConnection(
+  connection: Connection | Edge,
+  nodes: AppNode[],
+  edges: Edge[],
+): ConnectionVerdict {
   const { source, target } = connection;
   if (!source || !target) return refuse('missing-node', 'The node no longer exists.');
   if (source === target) return refuse('self', "A node can't connect to itself.");
   const sourceNode = nodes.find((n) => n.id === source);
   const targetNode = nodes.find((n) => n.id === target);
   if (!sourceNode || !targetNode) return refuse('missing-node', 'The node no longer exists.');
-  if (!isWorkflowNode(sourceNode) || !isWorkflowNode(targetNode)) return refuse('missing-node', "Notes and groups can't be connected.");
+  if (!isWorkflowNode(sourceNode) || !isWorkflowNode(targetNode)) {
+    return refuse('missing-node', "Notes and groups can't be connected.");
+  }
 
   const sourceHandle = resolvePort({ port: connection.sourceHandle ?? undefined }, 'out');
   const targetHandle = resolvePort({ port: connection.targetHandle ?? undefined }, 'in');
@@ -70,7 +94,10 @@ export function explainConnection(connection: Connection | Edge, nodes: AppNode[
   // Unknown types (and unparseable configs) are allowed through.
   const sourcePorts = portsOf(sourceNode);
   if (sourcePorts && !sourcePorts.some((p) => p.id === sourceHandle && p.direction === 'out')) {
-    return refuse('no-source-port', `"${nameOf(sourceNode)}" has no output port "${sourceHandle}".`);
+    return refuse(
+      'no-source-port',
+      `"${nameOf(sourceNode)}" has no output port "${sourceHandle}".`,
+    );
   }
   const targetPorts = portsOf(targetNode);
   if (targetPorts && !targetPorts.some((p) => p.id === targetHandle && p.direction === 'in')) {
@@ -80,7 +107,10 @@ export function explainConnection(connection: Connection | Edge, nodes: AppNode[
   const sourceType = sourcePorts?.find((p) => p.id === sourceHandle)?.dataType;
   const targetType = targetPorts?.find((p) => p.id === targetHandle)?.dataType;
   if (sourceType && targetType && sourceType !== targetType) {
-    return refuse('type-mismatch', `"${nameOf(sourceNode)}" outputs ${sourceType}, but "${nameOf(targetNode)}" expects ${targetType}.`);
+    return refuse(
+      'type-mismatch',
+      `"${nameOf(sourceNode)}" outputs ${sourceType}, but "${nameOf(targetNode)}" expects ${targetType}.`,
+    );
   }
 
   const duplicate = edges.some(
@@ -88,13 +118,16 @@ export function explainConnection(connection: Connection | Edge, nodes: AppNode[
       e.source === source &&
       e.target === target &&
       resolvePort({ port: e.sourceHandle ?? undefined }, 'out') === sourceHandle &&
-      resolvePort({ port: e.targetHandle ?? undefined }, 'in') === targetHandle
+      resolvePort({ port: e.targetHandle ?? undefined }, 'in') === targetHandle,
   );
   return duplicate ? refuse('duplicate', 'These two ports are already connected.') : { ok: true };
 }
 
-export const isValidConnection = (connection: Connection | Edge, nodes: AppNode[], edges: Edge[]): boolean =>
-  explainConnection(connection, nodes, edges).ok;
+export const isValidConnection = (
+  connection: Connection | Edge,
+  nodes: AppNode[],
+  edges: Edge[],
+): boolean => explainConnection(connection, nodes, edges).ok;
 
 export interface ConnectCandidatePort {
   id: string;
@@ -124,7 +157,7 @@ export function connectionCandidates(
   fromPort: string,
   fromDirection: 'out' | 'in',
   nodes: AppNode[],
-  edges: Edge[]
+  edges: Edge[],
 ): ConnectCandidateNode[] {
   const wantDirection = fromDirection === 'out' ? 'in' : 'out';
   const result: ConnectCandidateNode[] = [];
@@ -140,7 +173,14 @@ export function connectionCandidates(
           : { source: node.id, sourceHandle: port.id, target: fromNodeId, targetHandle: fromPort };
       const verdict = explainConnection(connection, nodes, edges);
       if (verdict.ok) entries.push({ id: port.id, label: port.label ?? port.id, ok: true });
-      else if (verdict.reason === 'duplicate') entries.push({ id: port.id, label: port.label ?? port.id, ok: false, message: verdict.message });
+      else if (verdict.reason === 'duplicate') {
+        entries.push({
+          id: port.id,
+          label: port.label ?? port.id,
+          ok: false,
+          message: verdict.message,
+        });
+      }
       // Every other refusal (self, type mismatch, missing ports...) is structural, not specific to
       // this pairing being worth a look, so it's left off rather than shown as a dead entry.
     }

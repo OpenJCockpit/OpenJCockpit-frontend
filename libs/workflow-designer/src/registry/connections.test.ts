@@ -2,12 +2,21 @@
 import { z } from 'zod';
 import type { Edge } from '@xyflow/react';
 
-import { builtInNodeTypes, fromDefinition, WorkflowSchema } from '@openjcockpit/workflow-designer-core';
+import {
+  builtInNodeTypes,
+  fromDefinition,
+  WorkflowSchema,
+} from '@openjcockpit/workflow-designer-core';
 import { defineNodeType } from '@openjcockpit/workflow-designer-core';
 import { fixtureDefinition } from '@openjcockpit/workflow-designer-core/testing';
 const triage = fixtureDefinition();
 import type { AppNode } from '@openjcockpit/workflow-designer-core';
-import { connectionCandidates, explainConnection, findDanglingEdges, isValidConnection } from './connections';
+import {
+  connectionCandidates,
+  explainConnection,
+  findDanglingEdges,
+  isValidConnection,
+} from './connections';
 
 const fixture = () => structuredClone(fromDefinition(WorkflowSchema.parse(triage)));
 
@@ -21,7 +30,7 @@ describe('findDanglingEdges', () => {
     const { nodes, edges } = fixture();
     const jev = nodes.find((n) => n.id === 'jev1') as AppNode;
     const questions = jev.data.config!.questions as { criteria: { options: { id: string }[] } }[];
-    questions[0].criteria.options = questions[0].criteria.options.filter((o) => o.id !== 'high');
+    questions[0]!.criteria.options = questions[0]!.criteria.options.filter((o) => o.id !== 'high');
     expect(findDanglingEdges(nodes, edges)).toEqual([
       { edgeId: 'e2', nodeId: 'jev1', handle: 'urgency.high', side: 'source', reason: 'missing' },
     ]);
@@ -29,25 +38,31 @@ describe('findDanglingEdges', () => {
 
   it('reports a target handle that is an out port as direction', () => {
     const { nodes, edges } = fixture();
-    edges[0].targetHandle = 'urgency.high';
+    edges[0]!.targetHandle = 'urgency.high';
     const result = findDanglingEdges(nodes, edges);
-    expect(result).toEqual([{ edgeId: 'e1', nodeId: 'jev1', handle: 'urgency.high', side: 'target', reason: 'direction' }]);
+    expect(result).toEqual([
+      { edgeId: 'e1', nodeId: 'jev1', handle: 'urgency.high', side: 'target', reason: 'direction' },
+    ]);
   });
 
   it('skips unknown types, invalid configs and missing nodes', () => {
     const { nodes, edges } = fixture();
-    nodes[1].type = 'mystery';
-    nodes[2].data.config! = { bogus: true };
-    edges[3].target = 'ghost';
+    nodes[1]!.type = 'mystery';
+    nodes[2]!.data.config = { bogus: true };
+    edges[3]!.target = 'ghost';
     expect(findDanglingEdges(nodes, edges)).toEqual([]);
   });
 
   it('uses default ports for null handles', () => {
     const { nodes } = fixture();
-    const edges: Edge[] = [{ id: 'x', source: 'input1', target: 'llm1', sourceHandle: null, targetHandle: null }];
+    const edges: Edge[] = [
+      { id: 'x', source: 'input1', target: 'llm1', sourceHandle: null, targetHandle: null },
+    ];
     expect(findDanglingEdges(nodes, edges)).toEqual([]);
     // jev1 has no plain 'out' -> it does (JEV has OUT_PORT); condition-less check via output source:
-    const bad: Edge[] = [{ id: 'y', source: 'out_low', target: 'llm1', sourceHandle: null, targetHandle: null }];
+    const bad: Edge[] = [
+      { id: 'y', source: 'out_low', target: 'llm1', sourceHandle: null, targetHandle: null },
+    ];
     expect(findDanglingEdges(nodes, bad)).toEqual([
       { edgeId: 'y', nodeId: 'out_low', handle: 'out', side: 'source', reason: 'missing' },
     ]);
@@ -56,7 +71,12 @@ describe('findDanglingEdges', () => {
 
 describe('isValidConnection', () => {
   const { nodes, edges } = fixture();
-  const c = (source: string | null, target: string | null, sourceHandle?: string | null, targetHandle?: string | null) => ({
+  const c = (
+    source: string | null,
+    target: string | null,
+    sourceHandle?: string | null,
+    targetHandle?: string | null,
+  ) => ({
     source: source as string,
     target: target as string,
     sourceHandle: sourceHandle ?? null,
@@ -84,14 +104,19 @@ describe('isValidConnection', () => {
 
   it('allows unknown node types', () => {
     const ns = structuredClone(nodes);
-    ns[0].type = 'mystery';
+    ns[0]!.type = 'mystery';
     expect(isValidConnection(c('input1', 'llm1', 'custom'), ns, [])).toBe(true);
   });
 });
 
 describe('explainConnection', () => {
   const { nodes, edges } = fixture();
-  const c = (source: string, target: string, sourceHandle: string | null = null, targetHandle: string | null = null) => ({
+  const c = (
+    source: string,
+    target: string,
+    sourceHandle: string | null = null,
+    targetHandle: string | null = null,
+  ) => ({
     source,
     target,
     sourceHandle,
@@ -102,8 +127,16 @@ describe('explainConnection', () => {
     ['self', c('llm1', 'llm1'), "A node can't connect to itself."],
     ['missing-node', c('ghost', 'llm1'), 'The node no longer exists.'],
     ['duplicate', c('input1', 'jev1'), 'These two ports are already connected.'],
-    ['no-source-port', c('jev1', 'llm1', 'urgency.nope'), '"Classify" has no output port "urgency.nope".'],
-    ['no-target-port', c('input1', 'llm1', 'out', 'out'), '"Draft escalation" has no input port "out".'],
+    [
+      'no-source-port',
+      c('jev1', 'llm1', 'urgency.nope'),
+      '"Classify" has no output port "urgency.nope".',
+    ],
+    [
+      'no-target-port',
+      c('input1', 'llm1', 'out', 'out'),
+      '"Draft escalation" has no input port "out".',
+    ],
   ])('refuses with %s', (reason, connection, message) => {
     expect(explainConnection(connection, nodes, edges)).toEqual({ ok: false, reason, message });
   });
@@ -148,7 +181,12 @@ describe('type-mismatch', () => {
   });
 
   const nodes = [
-    { id: 'llm1', type: 'llm', position: { x: 0, y: 0 }, data: { config: { provider: 'p', model: 'm', prompt: '' } } },
+    {
+      id: 'llm1',
+      type: 'llm',
+      position: { x: 0, y: 0 },
+      data: { config: { provider: 'p', model: 'm', prompt: '' } },
+    },
     { id: 'dummy1', type: DUMMY_TYPE, position: { x: 0, y: 0 }, data: { config: {} } },
   ] as never as Parameters<typeof explainConnection>[1];
   const c = { source: 'llm1', target: 'dummy1', sourceHandle: 'out', targetHandle: 'in' };
@@ -163,7 +201,9 @@ describe('type-mismatch', () => {
 
   it('is unaffected when the source omits a type (llm with a structured outputSchema)', () => {
     const untyped = nodes.map((n) =>
-      n.id === 'llm1' ? { ...n, data: { config: { ...n.data.config, outputSchema: { type: 'object' } } } } : n
+      n.id === 'llm1'
+        ? { ...n, data: { config: { ...n.data.config, outputSchema: { type: 'object' } } } }
+        : n,
     ) as never as Parameters<typeof explainConnection>[1];
     expect(explainConnection(c, untyped, []).ok).toBe(true);
   });
@@ -173,7 +213,13 @@ describe('type-mismatch', () => {
       nodes[0],
       { id: 'output1', type: 'output', position: { x: 0, y: 0 }, data: { config: { value: 'x' } } },
     ] as never as Parameters<typeof explainConnection>[1];
-    expect(explainConnection({ source: 'llm1', target: 'output1', sourceHandle: 'out', targetHandle: 'in' }, untypedTarget, []).ok).toBe(true);
+    expect(
+      explainConnection(
+        { source: 'llm1', target: 'output1', sourceHandle: 'out', targetHandle: 'in' },
+        untypedTarget,
+        [],
+      ).ok,
+    ).toBe(true);
   });
 });
 
@@ -184,7 +230,9 @@ describe('connectionCandidates', () => {
     const byId = new Map(result.map((r) => [r.nodeId, r]));
     expect(byId.has('jev1')).toBe(false); // never itself
     expect(byId.has('input1')).toBe(false); // input has no in port to receive it
-    expect(byId.get('llm1')?.ports).toEqual([{ id: 'in', label: 'in', ok: false, message: 'These two ports are already connected.' }]);
+    expect(byId.get('llm1')?.ports).toEqual([
+      { id: 'in', label: 'in', ok: false, message: 'These two ports are already connected.' },
+    ]);
     expect(byId.get('out_high')?.ports).toEqual([{ id: 'in', label: 'in', ok: true }]);
     expect(byId.get('out_low')?.ports).toEqual([{ id: 'in', label: 'in', ok: true }]);
   });
@@ -192,7 +240,11 @@ describe('connectionCandidates', () => {
   it('omits a node with no port in the opposite direction', () => {
     const { nodes, edges } = fixture();
     // Output nodes have no out port, so they can never be a source.
-    expect(connectionCandidates('out_low', 'in', 'in', nodes, edges).some((c) => c.nodeId === 'out_high')).toBe(false);
+    expect(
+      connectionCandidates('out_low', 'in', 'in', nodes, edges).some(
+        (c) => c.nodeId === 'out_high',
+      ),
+    ).toBe(false);
   });
 
   it('mirrors for "Connect to…" (starting from an in port)', () => {
@@ -202,9 +254,14 @@ describe('connectionCandidates', () => {
     expect(jev?.ports).toEqual(
       expect.arrayContaining([
         { id: 'out', label: 'out', ok: true },
-        { id: 'urgency.high', label: 'urgency: High', ok: false, message: 'These two ports are already connected.' },
+        {
+          id: 'urgency.high',
+          label: 'urgency: High',
+          ok: false,
+          message: 'These two ports are already connected.',
+        },
         { id: 'urgency.low', label: 'urgency: Low', ok: true },
-      ])
+      ]),
     );
   });
 });
@@ -212,11 +269,31 @@ describe('connectionCandidates', () => {
 describe('annotations', () => {
   it('refuses connections to a note or group', () => {
     const nodes = [
-      { id: 'a', type: 'input', position: { x: 0, y: 0 }, data: { config: { fields: [] }, join: 'any' } },
-      { id: 'note1', type: 'note', position: { x: 0, y: 0 }, data: { annotation: { id: 'note1', kind: 'note', text: '', color: 'yellow' } } },
+      {
+        id: 'a',
+        type: 'input',
+        position: { x: 0, y: 0 },
+        data: { config: { fields: [] }, join: 'any' },
+      },
+      {
+        id: 'note1',
+        type: 'note',
+        position: { x: 0, y: 0 },
+        data: { annotation: { id: 'note1', kind: 'note', text: '', color: 'yellow' } },
+      },
     ] as never as Parameters<typeof explainConnection>[1];
-    const verdict = explainConnection({ source: 'a', target: 'note1', sourceHandle: null, targetHandle: null }, nodes, []);
+    const verdict = explainConnection(
+      { source: 'a', target: 'note1', sourceHandle: null, targetHandle: null },
+      nodes,
+      [],
+    );
     expect(verdict).toMatchObject({ ok: false, reason: 'missing-node' });
-    expect(explainConnection({ source: 'note1', target: 'a', sourceHandle: null, targetHandle: null }, nodes, []).ok).toBe(false);
+    expect(
+      explainConnection(
+        { source: 'note1', target: 'a', sourceHandle: null, targetHandle: null },
+        nodes,
+        [],
+      ).ok,
+    ).toBe(false);
   });
 });

@@ -2,10 +2,20 @@
 import type { ValidationIssue } from '@openjcockpit/workflow-designer-core';
 import { issuesAt } from './issuesAt';
 
-const issue = (message: string, path?: string): ValidationIssue => ({ level: 'error', code: 'x', message, path });
+const issue = (message: string, path?: string): ValidationIssue => ({
+  level: 'error',
+  code: 'x',
+  message,
+  path,
+});
 
 describe('issuesAt', () => {
-  const issues = [issue('a', 'questions[0].id'), issue('b', 'questions'), issue('c'), issue('d', 'questions[0].id')];
+  const issues = [
+    issue('a', 'questions[0].id'),
+    issue('b', 'questions'),
+    issue('c'),
+    issue('d', 'questions[0].id'),
+  ];
 
   it('matches the path exactly, in order', () => {
     expect(issuesAt(issues, 'questions[0].id').map((i) => i.message)).toEqual(['a', 'd']);

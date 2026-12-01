@@ -9,7 +9,11 @@ import { useEffect, type RefObject } from 'react';
  * e.g. an inline editor already open), matching the old `e.target === e.currentTarget` guard one
  * level up.
  */
-export function useEnterToEdit(rootRef: RefObject<HTMLElement | null>, enabled: boolean, onEnter: () => void): void {
+export function useEnterToEdit(
+  rootRef: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  onEnter: () => void,
+): void {
   useEffect(() => {
     if (!enabled) return;
     const wrapper = rootRef.current?.closest<HTMLElement>('.react-flow__node');

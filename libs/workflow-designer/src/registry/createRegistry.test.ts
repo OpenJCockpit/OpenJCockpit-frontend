@@ -2,12 +2,19 @@
 import { builtInNodeTypes } from '@openjcockpit/workflow-designer-core';
 import { createRegistry } from './createRegistry';
 import { registry } from './index';
-import { conditionMeta, inputMeta, jevMeta, llmMeta, outputMeta, toolMeta } from './components/meta';
+import {
+  conditionMeta,
+  inputMeta,
+  jevMeta,
+  llmMeta,
+  outputMeta,
+  toolMeta,
+} from './components/meta';
 import type { EditorNodeType } from './types';
 
 const Dummy = () => null;
 const entry = (type: string): EditorNodeType => ({
-  def: { ...builtInNodeTypes.input, type },
+  def: { ...builtInNodeTypes.input!, type },
   component: Dummy,
   icon: 'x',
   category: 'io',
@@ -38,7 +45,12 @@ describe('createRegistry', () => {
 
 describe('built-in registry', () => {
   it('has an entry for every schema type', () => {
-    expect(registry.list().map((e) => e.def.type).sort()).toEqual(Object.keys(builtInNodeTypes).sort());
+    expect(
+      registry
+        .list()
+        .map((e) => e.def.type)
+        .sort(),
+    ).toEqual(Object.keys(builtInNodeTypes).sort());
   });
 
   it('keys nodeTypes by def.type', () => {
@@ -48,7 +60,11 @@ describe('built-in registry', () => {
 
 describe('summary', () => {
   it.each([
-    [llmMeta, { provider: 'anthropic', model: 'claude-sonnet-5', prompt: '' }, 'anthropic · claude-sonnet-5'],
+    [
+      llmMeta,
+      { provider: 'anthropic', model: 'claude-sonnet-5', prompt: '' },
+      'anthropic · claude-sonnet-5',
+    ],
     [jevMeta, { questions: [{}, {}] }, '2 questions'],
     [jevMeta, { questions: [{}] }, '1 question'],
     [toolMeta, { tool: 'search_kb', arguments: {} }, 'search_kb'],
@@ -59,12 +75,17 @@ describe('summary', () => {
     expect(meta.summary(config)).toBe(expected);
   });
 
-  it.each([undefined, null, 5, 'x', [], {}, { fields: 3, questions: 'x', branches: null, tool: 1, provider: 2 }])(
-    'never throws on malformed config %#',
-    (config) => {
-      for (const e of registry.list()) expect(() => e.summary(config)).not.toThrow();
-    }
-  );
+  it.each([
+    undefined,
+    null,
+    5,
+    'x',
+    [],
+    {},
+    { fields: 3, questions: 'x', branches: null, tool: 1, provider: 2 },
+  ])('never throws on malformed config %#', (config) => {
+    for (const e of registry.list()) expect(() => e.summary(config)).not.toThrow();
+  });
 
   it('returns empty string for wrong shapes', () => {
     for (const e of registry.list()) expect(e.summary({ nonsense: true })).toBe('');

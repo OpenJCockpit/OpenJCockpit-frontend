@@ -1,4 +1,12 @@
-import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useContext,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 
 import { applyCompletion, complete, referenceQueryAt } from './referenceCompletion';
 import { caretCoordinates } from './caretCoordinates';
@@ -9,44 +17,86 @@ import { TextField, type TextFieldProps } from './TextField';
 const DEFAULT_HINT = 'Use {{node.field}} to insert a value from an earlier node.';
 
 /** A text field that allows {{ }} references, with autocomplete when a ReferenceContext is provided. */
-export function TemplatedInput({ multiline, hint, ...props }: TextFieldProps & { multiline?: boolean }) {
+export function TemplatedInput({
+  multiline,
+  hint,
+  ...props
+}: TextFieldProps & { multiline?: boolean }) {
   const Field = multiline ? TextAreaField : TextField;
-  const autocomplete = useReferenceAutocomplete(props.value, props.onChange, props.disabled, multiline);
-  return <Field {...props} {...autocomplete} hint={hint ?? DEFAULT_HINT} className="mono" spellCheck={false} />;
+  const autocomplete = useReferenceAutocomplete(
+    props.value,
+    props.onChange,
+    props.disabled,
+    multiline,
+  );
+  return (
+    <Field
+      {...props}
+      {...autocomplete}
+      hint={hint ?? DEFAULT_HINT}
+      className="mono"
+      spellCheck={false}
+    />
+  );
 }
 
 type Control = HTMLInputElement & HTMLTextAreaElement;
 
+/** Where the suggestion list sits under the caret (multiline fields only). */
+function measureAnchor(el: Control, caret: number, multiline?: boolean) {
+  if (!multiline) return undefined;
+  const c = caretCoordinates(el, caret);
+  return { top: el.offsetTop + c.top + c.height, left: el.offsetLeft + c.left };
+}
+
 /** Props for the field: the control's combobox wiring and the listbox. Empty outside a ReferenceContext. */
-function useReferenceAutocomplete(value: string, onChange: (v: string) => void, disabled?: boolean, multiline?: boolean) {
+function useReferenceAutocomplete(
+  value: string,
+  onChange: (v: string) => void,
+  disabled?: boolean,
+  multiline?: boolean,
+) {
   const ctx = useContext(ReferenceContext);
   const listId = useId();
   const ref = useRef<Control>(null);
   const [caret, setCaret] = useState(0);
   const [focused, setFocused] = useState(false);
-  const [active, setActive] = useState(0);
-  const [dismissedAt, setDismissedAt] = useState<number>();
+  const [activeState, setActiveState] = useState<{ query?: string; index: number }>({ index: 0 });
+  const [anchor, setAnchor] = useState<{ top: number; left: number } | undefined>(undefined);
+  const [dismissedAt, setDismissedAt] = useState<number | undefined>(undefined);
   const [composing, setComposing] = useState(false);
-  const pendingCaret = useRef<number>();
+  const pendingCaret = useRef<number | undefined>(undefined);
 
-  const query = useMemo(() => (ctx && focused && !disabled ? referenceQueryAt(value, caret) : undefined), [ctx, focused, disabled, value, caret]);
-  const items = useMemo(() => (ctx && query ? complete(query.query, ctx.completion) : []), [ctx, query]);
+  const query = useMemo(
+    () => (ctx && focused && !disabled ? referenceQueryAt(value, caret) : undefined),
+    [ctx, focused, disabled, value, caret],
+  );
+  const items = useMemo(
+    () => (ctx && query ? complete(query.query, ctx.completion) : []),
+    [ctx, query],
+  );
+  // The highlighted option resets whenever the query text changes.
+  const active = activeState.query === query?.query ? activeState.index : 0;
+  const setActive = (update: (i: number) => number) =>
+    setActiveState({ query: query?.query, index: update(active) });
   const open = items.length > 0 && query !== undefined && query.start !== dismissedAt && !composing;
-
-  useEffect(() => setActive(0), [query?.query]);
 
   // Put the caret where the accepted completion ends, once React has written the new value.
   useLayoutEffect(() => {
     if (pendingCaret.current === undefined || !ref.current) return;
     ref.current.setSelectionRange(pendingCaret.current, pendingCaret.current);
     setCaret(pendingCaret.current);
+    setAnchor(measureAnchor(ref.current, pendingCaret.current, multiline));
     pendingCaret.current = undefined;
   }, [value]);
 
   if (!ctx) return {};
 
   const sync = () => {
-    if (ref.current?.selectionStart != null) setCaret(ref.current.selectionStart);
+    const el = ref.current;
+    if (el?.selectionStart == null) return;
+    setCaret(el.selectionStart);
+    setAnchor(measureAnchor(el, el.selectionStart, multiline));
   };
 
   const accept = (index: number) => {
@@ -76,8 +126,6 @@ function useReferenceAutocomplete(value: string, onChange: (v: string) => void, 
   };
 
   const optionId = (i: number) => `${listId}-${i}`;
-  const anchor = open && multiline && ref.current ? caretCoordinates(ref.current, caret) : undefined;
-
   return {
     controlProps: {
       ref,
@@ -99,12 +147,7 @@ function useReferenceAutocomplete(value: string, onChange: (v: string) => void, 
       },
     },
     adornment: open ? (
-      <ul
-        id={listId}
-        role="listbox"
-        className="ref-list"
-        style={anchor ? { top: (ref.current?.offsetTop ?? 0) + anchor.top + anchor.height, left: (ref.current?.offsetLeft ?? 0) + anchor.left } : undefined}
-      >
+      <ul id={listId} role="listbox" className="ref-list" style={anchor}>
         {items.map((item, i) => (
           <li
             key={item.insert}

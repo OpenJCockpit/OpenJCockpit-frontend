@@ -1,4 +1,12 @@
-import { memo, useCallback, useContext, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { NodeResizer, type NodeProps } from '@xyflow/react';
 
 import { MIN_GROUP_SIZE, type AnnotationFlowNode } from '@openjcockpit/workflow-designer-core';

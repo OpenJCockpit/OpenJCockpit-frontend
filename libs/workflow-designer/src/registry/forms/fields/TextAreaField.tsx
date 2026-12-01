@@ -1,7 +1,17 @@
 import { FieldShell } from './FieldShell';
 import type { TextFieldProps } from './TextField';
 
-export function TextAreaField({ value, onChange, disabled, required, className, spellCheck, controlProps, adornment, ...shell }: TextFieldProps) {
+export function TextAreaField({
+  value,
+  onChange,
+  disabled,
+  required,
+  className,
+  spellCheck,
+  controlProps,
+  adornment,
+  ...shell
+}: TextFieldProps) {
   return (
     <FieldShell {...shell} required={required}>
       {(control) => (

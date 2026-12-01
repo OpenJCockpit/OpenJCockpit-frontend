@@ -48,7 +48,10 @@ function AgentFormImpl({ config, issues, onChange }: ConfigFormProps<AgentConfig
         issues={issues}
         value={config.agentType ?? ''}
         placeholder="Custom"
-        options={[{ value: '', label: 'Custom' }, ...builtInAgents.map((a) => ({ value: a.id, label: a.label }))]}
+        options={[
+          { value: '', label: 'Custom' },
+          ...builtInAgents.map((a) => ({ value: a.id, label: a.label })),
+        ]}
         onChange={pickAgent}
       />
       <SelectField
@@ -57,7 +60,9 @@ function AgentFormImpl({ config, issues, onChange }: ConfigFormProps<AgentConfig
         issues={issues}
         value={config.provider}
         options={PROVIDERS}
-        onChange={(id) => onChange({ provider: id, model: getProvider(id)?.models[0]?.id ?? config.model })}
+        onChange={(id) =>
+          onChange({ provider: id, model: getProvider(id)?.models[0]?.id ?? config.model })
+        }
       />
       {provider ? (
         <SelectField
@@ -69,7 +74,13 @@ function AgentFormImpl({ config, issues, onChange }: ConfigFormProps<AgentConfig
           onChange={(model) => onChange({ model })}
         />
       ) : (
-        <TextField label="Model" path="model" issues={issues} value={config.model} onChange={(model) => onChange({ model })} />
+        <TextField
+          label="Model"
+          path="model"
+          issues={issues}
+          value={config.model}
+          onChange={(model) => onChange({ model })}
+        />
       )}
       <TemplatedInput
         multiline
@@ -79,14 +90,36 @@ function AgentFormImpl({ config, issues, onChange }: ConfigFormProps<AgentConfig
         value={config.systemPrompt ?? ''}
         onChange={(v) => onChange({ systemPrompt: v === '' ? undefined : v })}
       />
-      <TemplatedInput multiline label="Prompt" path="prompt" issues={issues} value={config.prompt} onChange={(prompt) => onChange({ prompt })} />
+      <TemplatedInput
+        multiline
+        label="Prompt"
+        path="prompt"
+        issues={issues}
+        value={config.prompt}
+        onChange={(prompt) => onChange({ prompt })}
+      />
       <div role="group" aria-label="Tools" className="list-field">
         <div className="list-title">Tools</div>
         {choices.map((t) => (
-          <CheckboxField key={t.id} label={t.label} path="tools" issues={[]} checked={config.tools.includes(t.id)} onChange={(on) => toggle(t.id, on)} />
+          <CheckboxField
+            key={t.id}
+            label={t.label}
+            path="tools"
+            issues={[]}
+            checked={config.tools.includes(t.id)}
+            onChange={(on) => toggle(t.id, on)}
+          />
         ))}
       </div>
-      <NumberField label="Max steps" path="maxSteps" issues={issues} integer min={1} value={config.maxSteps} onChange={(maxSteps) => onChange({ maxSteps })} />
+      <NumberField
+        label="Max steps"
+        path="maxSteps"
+        issues={issues}
+        integer
+        min={1}
+        value={config.maxSteps}
+        onChange={(maxSteps) => onChange({ maxSteps })}
+      />
     </>
   );
 }

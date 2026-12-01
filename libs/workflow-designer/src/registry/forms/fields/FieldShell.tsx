@@ -44,7 +44,9 @@ export function FieldShell({
   const hintId = `${uid}-hint`;
   const errorId = `${uid}-error`;
   const messages = fieldMessages(issues, path, error);
-  const describedBy = [hint ? hintId : '', messages.length > 0 ? errorId : ''].filter(Boolean).join(' ');
+  const describedBy = [hint ? hintId : '', messages.length > 0 ? errorId : '']
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="field">

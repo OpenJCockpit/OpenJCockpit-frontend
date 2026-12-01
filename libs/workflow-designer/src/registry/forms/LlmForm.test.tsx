@@ -3,7 +3,13 @@ import userEvent from '@testing-library/user-event';
 
 import { LlmForm } from './LlmForm';
 
-const base = { provider: 'anthropic', model: 'claude-sonnet-5', prompt: 'hi', systemPrompt: 'sys', temperature: 0.2 };
+const base = {
+  provider: 'anthropic',
+  model: 'claude-sonnet-5',
+  prompt: 'hi',
+  systemPrompt: 'sys',
+  temperature: 0.2,
+};
 const setup = (c: Record<string, unknown> = base) => {
   const onChange = vi.fn();
   render(<LlmForm nodeId="n" config={structuredClone(c)} issues={[]} onChange={onChange} />);
@@ -37,7 +43,9 @@ describe('LlmForm', () => {
 
   it('edits the prompt', () => {
     const onChange = setup();
-    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'Use {{input1.ticket}}' } });
+    fireEvent.change(screen.getByLabelText('Prompt'), {
+      target: { value: 'Use {{input1.ticket}}' },
+    });
     expect(onChange).toHaveBeenCalledWith({ prompt: 'Use {{input1.ticket}}' });
   });
 
@@ -54,7 +62,9 @@ describe('LlmForm', () => {
 
   it('commits an output schema as parsed JSON', () => {
     const onChange = setup();
-    fireEvent.change(screen.getByLabelText('Output schema'), { target: { value: '{"type":"object"}' } });
+    fireEvent.change(screen.getByLabelText('Output schema'), {
+      target: { value: '{"type":"object"}' },
+    });
     expect(onChange).toHaveBeenCalledWith({ outputSchema: { type: 'object' } });
   });
 });

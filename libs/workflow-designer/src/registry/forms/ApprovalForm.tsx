@@ -17,7 +17,14 @@ const TIMEOUT_BEHAVIORS = [
 function ApprovalFormImpl({ config, issues, onChange }: ConfigFormProps<ApprovalConfig>) {
   return (
     <>
-      <TemplatedInput multiline label="Prompt" path="prompt" issues={issues} value={config.prompt} onChange={(prompt) => onChange({ prompt })} />
+      <TemplatedInput
+        multiline
+        label="Prompt"
+        path="prompt"
+        issues={issues}
+        value={config.prompt}
+        onChange={(prompt) => onChange({ prompt })}
+      />
       <TemplatedInput
         label="Assigned to"
         path="assignedTo"
@@ -25,7 +32,15 @@ function ApprovalFormImpl({ config, issues, onChange }: ConfigFormProps<Approval
         value={config.assignedTo ?? ''}
         onChange={(v) => onChange({ assignedTo: v === '' ? undefined : v })}
       />
-      <NumberField label="Timeout (ms)" path="timeoutMs" issues={issues} integer min={1} value={config.timeoutMs} onChange={(timeoutMs) => onChange({ timeoutMs })} />
+      <NumberField
+        label="Timeout (ms)"
+        path="timeoutMs"
+        issues={issues}
+        integer
+        min={1}
+        value={config.timeoutMs}
+        onChange={(timeoutMs) => onChange({ timeoutMs })}
+      />
       <SelectField
         label="On timeout"
         path="timeoutBehavior"
@@ -33,7 +48,9 @@ function ApprovalFormImpl({ config, issues, onChange }: ConfigFormProps<Approval
         value={config.timeoutBehavior ?? ''}
         placeholder="—"
         options={TIMEOUT_BEHAVIORS}
-        onChange={(v) => onChange({ timeoutBehavior: v === '' ? undefined : (v as 'reject' | 'proceed') })}
+        onChange={(v) =>
+          onChange({ timeoutBehavior: v === '' ? undefined : (v as 'reject' | 'proceed') })
+        }
       />
     </>
   );

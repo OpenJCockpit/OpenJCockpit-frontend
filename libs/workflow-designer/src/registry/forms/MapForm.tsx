@@ -12,14 +12,23 @@ const CONCURRENCY = [
 function MapFormImpl({ config, issues, onChange }: ConfigFormProps<MapConfig>) {
   return (
     <>
-      <TemplatedInput label="Items" path="items" issues={issues} hint="Must resolve to a JSON array." value={config.items} onChange={(items) => onChange({ items })} />
+      <TemplatedInput
+        label="Items"
+        path="items"
+        issues={issues}
+        hint="Must resolve to a JSON array."
+        value={config.items}
+        onChange={(items) => onChange({ items })}
+      />
       <SelectField
         label="Concurrency"
         path="concurrency"
         issues={issues}
         value={config.concurrency}
         options={CONCURRENCY}
-        onChange={(concurrency) => onChange({ concurrency: concurrency as MapConfig['concurrency'] })}
+        onChange={(concurrency) =>
+          onChange({ concurrency: concurrency as MapConfig['concurrency'] })
+        }
       />
     </>
   );

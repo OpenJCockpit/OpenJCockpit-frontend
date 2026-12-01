@@ -62,8 +62,15 @@ export const registry = createRegistry(
   UnknownNode,
   [
     { kind: 'note', label: 'Note', icon: '✎', component: NoteNode, form: NoteForm, palette: true },
-    { kind: 'group', label: 'Group', icon: '▭', component: GroupNode, form: GroupForm, palette: false },
-  ]
+    {
+      kind: 'group',
+      label: 'Group',
+      icon: '▭',
+      component: GroupNode,
+      form: GroupForm,
+      palette: false,
+    },
+  ],
 );
 
 export { createRegistry } from './createRegistry';
@@ -82,6 +89,18 @@ export {
 } from './connections';
 export { IssuesContext, NodeActionsContext, useNodeIssues, type NodeActions } from './issues';
 export { builtInProviders, getProvider, type ProviderDef } from './providers';
-export { builtInRetrievalSources, getRetrievalSource, type RetrievalSourceDef } from '@openjcockpit/workflow-designer-core';
+export {
+  builtInRetrievalSources,
+  getRetrievalSource,
+  type RetrievalSourceDef,
+} from '@openjcockpit/workflow-designer-core';
 export { builtInTools, getTool, type ToolDef } from '@openjcockpit/workflow-designer-core';
-export type { AnnotationFormProps, AnnotationType, ConfigFormProps, EditorNodeType, NodeCategory, PaletteVariant, Registry } from './types';
+export type {
+  AnnotationFormProps,
+  AnnotationType,
+  ConfigFormProps,
+  EditorNodeType,
+  NodeCategory,
+  PaletteVariant,
+  Registry,
+} from './types';

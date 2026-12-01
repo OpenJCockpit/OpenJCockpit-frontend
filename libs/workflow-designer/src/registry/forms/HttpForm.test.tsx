@@ -2,7 +2,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import { HttpForm } from './HttpForm';
 
-const base = { method: 'GET', url: 'https://x', headers: { Accept: 'json' }, body: '', auth: { type: 'none' } };
+const base = {
+  method: 'GET',
+  url: 'https://x',
+  headers: { Accept: 'json' },
+  body: '',
+  auth: { type: 'none' },
+};
 const setup = (c: Record<string, unknown> = base) => {
   const onChange = vi.fn();
   render(<HttpForm nodeId="n" config={structuredClone(c)} issues={[]} onChange={onChange} />);
@@ -32,9 +38,14 @@ describe('HttpForm', () => {
   });
 
   it('shows basic fields for basic auth', () => {
-    const onChange = setup({ ...base, auth: { type: 'basic', usernameRef: 'u', passwordRef: 'p' } });
+    const onChange = setup({
+      ...base,
+      auth: { type: 'basic', usernameRef: 'u', passwordRef: 'p' },
+    });
     fireEvent.change(screen.getByLabelText('Username ref'), { target: { value: 'u2' } });
-    expect(onChange).toHaveBeenCalledWith({ auth: { type: 'basic', usernameRef: 'u2', passwordRef: 'p' } });
+    expect(onChange).toHaveBeenCalledWith({
+      auth: { type: 'basic', usernameRef: 'u2', passwordRef: 'p' },
+    });
   });
 
   it('edits the timeout', () => {

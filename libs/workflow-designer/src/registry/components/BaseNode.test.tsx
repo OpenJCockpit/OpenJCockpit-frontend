@@ -12,9 +12,13 @@ import type { NodeMeta } from './meta';
 function renderNode(
   meta: NodeMeta,
   data: Partial<AppNode['data']> & { config?: unknown },
-  opts: { issues?: ValidationIssue[]; edges?: Edge[] } = {}
+  opts: { issues?: ValidationIssue[]; edges?: Edge[] } = {},
 ) {
-  const props = { id: 'n1', type: meta.def.type, data: { join: 'any', config: {}, ...data } } as never;
+  const props = {
+    id: 'n1',
+    type: meta.def.type,
+    data: { join: 'any', config: {}, ...data },
+  } as never;
   const nodes = [{ id: 'n1', position: { x: 0, y: 0 }, data: {} }];
   const issues = new Map(opts.issues ? [['n1', opts.issues]] : []);
   return render(
@@ -22,7 +26,7 @@ function renderNode(
       <IssuesContext.Provider value={issues}>
         <BaseNode {...(props as object as Parameters<typeof BaseNode>[0])} meta={meta} />
       </IssuesContext.Provider>
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
 }
 
@@ -55,7 +59,12 @@ describe('BaseNode', () => {
 
   it('renders one out handle per condition branch', () => {
     const { container } = renderNode(conditionMeta, {
-      config: { branches: [{ id: 'a', when: '1 == 1' }, { id: 'else', else: true }] },
+      config: {
+        branches: [
+          { id: 'a', when: '1 == 1' },
+          { id: 'else', else: true },
+        ],
+      },
     });
     expect(handles(container)).toEqual([
       { id: 'in', kind: 'target' },
@@ -68,15 +77,30 @@ describe('BaseNode', () => {
   it('renders one out handle per jev option', () => {
     const { container } = renderNode(jevMeta, {
       config: {
-        model: 'm', state: 's',
-        questions: [{ id: 'q', type: 'choice', instructions: '', criteria: { options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] } }],
+        model: 'm',
+        state: 's',
+        questions: [
+          {
+            id: 'q',
+            type: 'choice',
+            instructions: '',
+            criteria: {
+              options: [
+                { id: 'a', label: 'A' },
+                { id: 'b', label: 'B' },
+              ],
+            },
+          },
+        ],
       },
     });
     expect(handles(container).map((h) => h.id)).toEqual(['in', 'out', 'q.a', 'q.b']);
   });
 
   it('renders two labeled target handles for a node with two in ports (map), single stays unstyled otherwise', () => {
-    const { container } = renderNode(mapMeta, { config: { items: '{{a.b}}', concurrency: 'sequential' } });
+    const { container } = renderNode(mapMeta, {
+      config: { items: '{{a.b}}', concurrency: 'sequential' },
+    });
     expect(handles(container)).toEqual([
       { id: 'in', kind: 'target' },
       { id: 'next', kind: 'target' },
@@ -94,7 +118,9 @@ describe('BaseNode', () => {
     expect(container.querySelector('[data-handleid="in"]')).toHaveAttribute('aria-label', 'in');
     expect(container.querySelector('[data-handleid="out"]')).toHaveAttribute('aria-label', 'out');
 
-    const { container: multi } = renderNode(mapMeta, { config: { items: '{{a.b}}', concurrency: 'sequential' } });
+    const { container: multi } = renderNode(mapMeta, {
+      config: { items: '{{a.b}}', concurrency: 'sequential' },
+    });
     expect(multi.querySelector('[data-handleid="next"]')).toHaveAttribute('aria-label', 'next');
   });
 
@@ -108,7 +134,11 @@ describe('BaseNode', () => {
     expect(screen.queryByRole('img')).toBeNull();
     none.unmount();
 
-    const err = renderNode(outputMeta, { config: { value: '' } }, { issues: [issue('error'), issue('warning')] });
+    const err = renderNode(
+      outputMeta,
+      { config: { value: '' } },
+      { issues: [issue('error'), issue('warning')] },
+    );
     const badge = screen.getByRole('img', { name: '1 error, 1 warning' });
     expect(badge).toHaveTextContent('1');
     expect(badge).toHaveClass('node-badge--error');
@@ -119,22 +149,41 @@ describe('BaseNode', () => {
   });
 
   it('does not count an invalid config on top of the issues the validator reports for it', () => {
-    renderNode(conditionMeta, { config: { branches: 'nope' } }, { issues: [{ level: 'error', code: 'node.config-invalid', message: 'bad' }] });
+    renderNode(
+      conditionMeta,
+      { config: { branches: 'nope' } },
+      { issues: [{ level: 'error', code: 'node.config-invalid', message: 'bad' }] },
+    );
     expect(screen.getByRole('img', { name: '1 error' })).toHaveTextContent('1');
   });
 
   it('makes the badge a button that focuses the node when actions are provided', async () => {
     const focusNode = vi.fn();
     const showInProblems = vi.fn();
-    const props = { id: 'n1', type: 'output', data: { join: 'any', config: { value: '' } } } as never;
+    const props = {
+      id: 'n1',
+      type: 'output',
+      data: { join: 'any', config: { value: '' } },
+    } as never;
     render(
-      <ReactFlowProvider initialNodes={[{ id: 'n1', position: { x: 0, y: 0 }, data: {} }]} initialEdges={[]}>
-        <NodeActionsContext.Provider value={{ focusNode, showInProblems, updateAnnotation: vi.fn() }}>
-          <IssuesContext.Provider value={new Map([['n1', [{ level: 'error', code: 'x', message: 'Broken thing', path: 'value' }]]])}>
+      <ReactFlowProvider
+        initialNodes={[{ id: 'n1', position: { x: 0, y: 0 }, data: {} }]}
+        initialEdges={[]}
+      >
+        <NodeActionsContext.Provider
+          value={{ focusNode, showInProblems, updateAnnotation: vi.fn() }}
+        >
+          <IssuesContext.Provider
+            value={
+              new Map([
+                ['n1', [{ level: 'error', code: 'x', message: 'Broken thing', path: 'value' }]],
+              ])
+            }
+          >
             <BaseNode {...(props as object as Parameters<typeof BaseNode>[0])} meta={outputMeta} />
           </IssuesContext.Provider>
         </NodeActionsContext.Provider>
-      </ReactFlowProvider>
+      </ReactFlowProvider>,
     );
     const button = screen.getByRole('button', { name: '1 error' });
     await userEvent.click(button);

@@ -1,4 +1,10 @@
-import { canReach, forwardAdjacency, getNodeType, VARS_ROOT, type Adjacency } from '@openjcockpit/workflow-designer-core';
+import {
+  canReach,
+  forwardAdjacency,
+  getNodeType,
+  VARS_ROOT,
+  type Adjacency,
+} from '@openjcockpit/workflow-designer-core';
 import { isWorkflowNode, type AppNode } from '@openjcockpit/workflow-designer-core';
 import type { Edge } from '@xyflow/react';
 import type { OutputField, Variable } from '@openjcockpit/workflow-designer-core';
@@ -25,7 +31,7 @@ export interface Completion {
 /** Builds the context for `nodeId` from store state. Adjacency ignores self-loops and edges to missing nodes, like the validator. */
 export function buildCompletionContext(
   state: { nodes: AppNode[]; edges: Edge[]; variables: Variable[] },
-  nodeId: string
+  nodeId: string,
 ): CompletionContext {
   const workflowNodes = state.nodes.filter(isWorkflowNode); // notes and groups are not part of the graph
   const ids = new Set(workflowNodes.map((n) => n.id));
@@ -53,7 +59,10 @@ export function buildCompletionContext(
 }
 
 /** The unclosed `{{` before `caret`, or undefined when the caret is not inside one. `start` skips leading spaces. */
-export function referenceQueryAt(text: string, caret: number): { start: number; query: string } | undefined {
+export function referenceQueryAt(
+  text: string,
+  caret: number,
+): { start: number; query: string } | undefined {
   const open = caret >= 2 ? text.lastIndexOf('{{', caret - 2) : -1;
   if (open === -1) return undefined;
   if (open > 0 && text[open - 1] === '\\') return undefined;
@@ -84,12 +93,15 @@ export function complete(query: string, ctx: CompletionContext): Completion[] {
   const segments = query.split('.');
   const partial = segments.pop() as string;
   const upstream = (id: string) => id !== ctx.nodeId && canReach(ctx.adjacency, id, ctx.nodeId);
-  const backward = (id: string) => canReach(ctx.adjacency, ctx.nodeId, id) && !canReach(ctx.forward, id, ctx.nodeId);
+  const backward = (id: string) =>
+    canReach(ctx.adjacency, ctx.nodeId, id) && !canReach(ctx.forward, id, ctx.nodeId);
   const previous = (id: string) => (backward(id) ? ' · previous iteration' : '');
   let out: Completion[] = [];
 
   if (segments.length === 0) {
-    const roots = ctx.nodes.filter((n) => upstream(n.id) && !(Array.isArray(n.outputPaths) && n.outputPaths.length === 0));
+    const roots = ctx.nodes.filter(
+      (n) => upstream(n.id) && !(Array.isArray(n.outputPaths) && n.outputPaths.length === 0),
+    );
     const items: Completion[] = roots.map((n) => ({
       insert: `${n.id}.`,
       label: n.id,
@@ -117,7 +129,7 @@ export function complete(query: string, ctx: CompletionContext): Completion[] {
       }));
     }
   } else {
-    const [root, ...deeper] = segments;
+    const [root = '', ...deeper] = segments;
     const node = ctx.nodes.find((n) => n.id === root);
     if (node && upstream(root) && node.outputPaths !== 'any') {
       const outputPaths = node.outputPaths;
@@ -125,13 +137,15 @@ export function complete(query: string, ctx: CompletionContext): Completion[] {
       for (const field of outputPaths) {
         const parts = field.path.split('.');
         if (parts.length <= deeper.length || !deeper.every((s, i) => parts[i] === s)) continue;
-        const seg = parts[deeper.length];
+        const seg = parts[deeper.length]!;
         next.set(seg, (next.get(seg) ?? false) || parts.length === deeper.length + 1);
       }
       out = rank([...next], ([seg]) => seg, partial).map(([seg, leaf]) => ({
         insert: [root, ...deeper, seg].join('.') + (leaf ? '' : '.'),
         label: seg,
-        detail: leaf ? outputPaths.find((f) => f.path === [...deeper, seg].join('.'))?.type : 'more…',
+        detail: leaf
+          ? outputPaths.find((f) => f.path === [...deeper, seg].join('.'))?.type
+          : 'more…',
         kind: 'path' as const,
         complete: leaf,
         ...(backward(root) ? { backward: true } : {}),
@@ -146,13 +160,15 @@ export function applyCompletion(
   text: string,
   caret: number,
   start: number,
-  c: Completion
+  c: Completion,
 ): { text: string; caret: number } {
   const word = /^[A-Za-z0-9_]*/.exec(text.slice(caret))?.[0].length ?? 0;
   const before = text.slice(0, start);
   const after = text.slice(caret + word);
   if (!c.complete) return { text: before + c.insert + after, caret: start + c.insert.length };
   const closed = /^\s*\}\}/.exec(after)?.[0].length;
-  if (closed !== undefined) return { text: before + c.insert + after, caret: start + c.insert.length + closed };
+  if (closed !== undefined) {
+    return { text: before + c.insert + after, caret: start + c.insert.length + closed };
+  }
   return { text: `${before}${c.insert}}}${after}`, caret: start + c.insert.length + 2 };
 }

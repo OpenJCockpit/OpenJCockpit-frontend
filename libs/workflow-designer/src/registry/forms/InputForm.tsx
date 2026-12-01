@@ -6,7 +6,9 @@ import type { ConfigFormProps } from '../types';
 type FieldType = 'string' | 'number' | 'boolean' | 'json';
 type InputConfig = { fields: { name: string; type: FieldType; required?: boolean }[] };
 
-const TYPES: { value: FieldType; label: string }[] = (['string', 'number', 'boolean', 'json'] as const).map((t) => ({ value: t, label: t }));
+const TYPES: { value: FieldType; label: string }[] = (
+  ['string', 'number', 'boolean', 'json'] as const
+).map((t) => ({ value: t, label: t }));
 
 function InputFormImpl({ config, issues, onChange }: ConfigFormProps<InputConfig>) {
   return (
@@ -17,12 +19,33 @@ function InputFormImpl({ config, issues, onChange }: ConfigFormProps<InputConfig
       itemLabel="Field"
       items={config.fields}
       onChange={(fields) => onChange({ fields })}
-      createItem={(items) => ({ name: nextName('field', items.map((f) => f.name)), type: 'string' as FieldType })}
+      createItem={(items) => ({
+        name: nextName(
+          'field',
+          items.map((f) => f.name),
+        ),
+        type: 'string' as const,
+      })}
       renderItem={(f, i, update) => (
         <>
-          <TextField label="Name" path={`fields[${i}].name`} issues={issues} value={f.name} onChange={(name) => update({ ...f, name })} />
-          <SelectField label="Type" options={TYPES} value={f.type} onChange={(type) => update({ ...f, type: type as FieldType })} />
-          <CheckboxField label="Required" checked={f.required === true} onChange={(r) => update(setKey(f, 'required', r ? true : undefined))} />
+          <TextField
+            label="Name"
+            path={`fields[${i}].name`}
+            issues={issues}
+            value={f.name}
+            onChange={(name) => update({ ...f, name })}
+          />
+          <SelectField
+            label="Type"
+            options={TYPES}
+            value={f.type}
+            onChange={(type) => update({ ...f, type: type as FieldType })}
+          />
+          <CheckboxField
+            label="Required"
+            checked={f.required === true}
+            onChange={(r) => update(setKey(f, 'required', r ? true : undefined))}
+          />
         </>
       )}
     />

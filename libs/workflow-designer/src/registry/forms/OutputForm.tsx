@@ -16,14 +16,33 @@ function OutputFormImpl({ config, issues, onChange }: ConfigFormProps<OutputConf
       <fieldset className="radio-group">
         <legend>Mode</legend>
         <label>
-          <input type="radio" name={`${uid}-mode`} checked={isText} onChange={() => !isText && onChange({ value: '' })} /> Text
+          <input
+            type="radio"
+            name={`${uid}-mode`}
+            checked={isText}
+            onChange={() => !isText && onChange({ value: '' })}
+          />{' '}
+          Text
         </label>
         <label>
-          <input type="radio" name={`${uid}-mode`} checked={!isText} onChange={() => isText && onChange({ value: {} })} /> Fields
+          <input
+            type="radio"
+            name={`${uid}-mode`}
+            checked={!isText}
+            onChange={() => isText && onChange({ value: {} })}
+          />{' '}
+          Fields
         </label>
       </fieldset>
       {typeof value === 'string' ? (
-        <TemplatedInput multiline label="Value" path="value" issues={issues} value={value} onChange={(v) => onChange({ value: v })} />
+        <TemplatedInput
+          multiline
+          label="Value"
+          path="value"
+          issues={issues}
+          value={value}
+          onChange={(v) => onChange({ value: v })}
+        />
       ) : (
         <FieldsMode value={value} issues={issues} onChange={(v) => onChange({ value: v })} />
       )}
@@ -48,7 +67,13 @@ function FieldsMode({
   }
   return (
     <>
-      <KeyValueField label="Fields" path="value" issues={issues} value={strings} onChange={(next) => onChange({ ...next, ...Object.fromEntries(others) })} />
+      <KeyValueField
+        label="Fields"
+        path="value"
+        issues={issues}
+        value={strings}
+        onChange={(next) => onChange({ ...next, ...Object.fromEntries(others) })}
+      />
       {others.length > 0 && (
         <div className="list-field">
           <div className="list-title">Other values (not text)</div>
@@ -60,7 +85,9 @@ function FieldsMode({
               <button
                 type="button"
                 aria-label={`Remove ${k}`}
-                onClick={() => onChange(Object.fromEntries(Object.entries(value).filter(([key]) => key !== k)))}
+                onClick={() =>
+                  onChange(Object.fromEntries(Object.entries(value).filter(([key]) => key !== k)))
+                }
               >
                 Remove
               </button>

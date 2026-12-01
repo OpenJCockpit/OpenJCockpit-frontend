@@ -25,17 +25,31 @@ function UnknownNodeImpl({ id, type: renderedType, data }: NodeProps<WorkflowFlo
       style={{ position: 'relative', minWidth: 140, borderColor: '#f5a524' }}
     >
       {targets.map((h, i) => (
-        <Handle key={`t:${h}`} id={h} type="target" position={Position.Left} style={{ top: `${((i + 1) / (targets.length + 1)) * 100}%` }} />
+        <Handle
+          key={`t:${h}`}
+          id={h}
+          type="target"
+          position={Position.Left}
+          style={{ top: `${((i + 1) / (targets.length + 1)) * 100}%` }}
+        />
       ))}
       <NodeBadge nodeId={id} />
       <div>⚠ {type}</div>
       <div style={{ fontSize: 11, opacity: 0.7 }}>Unknown node type</div>
       <details style={{ fontSize: 10, textAlign: 'left' }}>
         <summary>config</summary>
-        <pre style={{ margin: 0, maxWidth: 200, overflow: 'auto' }}>{JSON.stringify(data.config, null, 2)}</pre>
+        <pre style={{ margin: 0, maxWidth: 200, overflow: 'auto' }}>
+          {JSON.stringify(data.config, null, 2)}
+        </pre>
       </details>
       {sources.map((h, i) => (
-        <Handle key={`s:${h}`} id={h} type="source" position={Position.Right} style={{ top: `${((i + 1) / (sources.length + 1)) * 100}%` }} />
+        <Handle
+          key={`s:${h}`}
+          id={h}
+          type="source"
+          position={Position.Right}
+          style={{ top: `${((i + 1) / (sources.length + 1)) * 100}%` }}
+        />
       ))}
     </div>
   );

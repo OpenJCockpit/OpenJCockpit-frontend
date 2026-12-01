@@ -4,7 +4,11 @@ import { mergeConfigPatch, nextName, parseNumberInput, setKey } from './patch';
 describe('mergeConfigPatch', () => {
   it('sets keys, keeps unmentioned and unknown keys, and removes keys patched to undefined', () => {
     const raw = { a: 1, b: 2, unknown: 'kept' };
-    expect(mergeConfigPatch(raw, { a: 5, c: 3, b: undefined })).toEqual({ a: 5, c: 3, unknown: 'kept' });
+    expect(mergeConfigPatch(raw, { a: 5, c: 3, b: undefined })).toEqual({
+      a: 5,
+      c: 3,
+      unknown: 'kept',
+    });
   });
 
   it('never mutates its input', () => {
@@ -22,9 +26,12 @@ describe('parseNumberInput', () => {
     ['1e3', 1000],
   ])('accepts %s', (text, value) => expect(parseNumberInput(text)).toEqual({ ok: true, value }));
 
-  it('treats the empty string as no value', () => expect(parseNumberInput('')).toEqual({ ok: true, value: undefined }));
+  it('treats the empty string as no value', () =>
+    expect(parseNumberInput('')).toEqual({ ok: true, value: undefined }));
 
-  it.each(['abc', '1.2.3', ' ', 'Infinity'])('rejects %j', (text) => expect(parseNumberInput(text)).toEqual({ ok: false }));
+  it.each(['abc', '1.2.3', ' ', 'Infinity'])('rejects %j', (text) =>
+    expect(parseNumberInput(text)).toEqual({ ok: false }),
+  );
 });
 
 describe('setKey / nextName', () => {

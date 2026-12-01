@@ -8,9 +8,21 @@ const nodeTypes = { group: GroupNode };
 
 function renderGroup(title = '', actions: Partial<NodeActions> = {}) {
   const nodes: Node[] = [
-    { id: 'g1', type: 'group', position: { x: 0, y: 0 }, width: 200, height: 120, data: { annotation: { id: 'g1', kind: 'group', title, color: 'blue' } } },
+    {
+      id: 'g1',
+      type: 'group',
+      position: { x: 0, y: 0 },
+      width: 200,
+      height: 120,
+      data: { annotation: { id: 'g1', kind: 'group', title, color: 'blue' } },
+    },
   ];
-  const value: NodeActions = { focusNode: vi.fn(), showInProblems: vi.fn(), updateAnnotation: vi.fn(), ...actions };
+  const value: NodeActions = {
+    focusNode: vi.fn(),
+    showInProblems: vi.fn(),
+    updateAnnotation: vi.fn(),
+    ...actions,
+  };
   render(
     <ReactFlowProvider>
       <NodeActionsContext.Provider value={value}>
@@ -18,7 +30,7 @@ function renderGroup(title = '', actions: Partial<NodeActions> = {}) {
           <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes} />
         </div>
       </NodeActionsContext.Provider>
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
   return value;
 }
@@ -66,14 +78,21 @@ describe('GroupNode', () => {
 
   it('ignores Enter without an actions provider (read-only)', () => {
     const nodes: Node[] = [
-      { id: 'g1', type: 'group', position: { x: 0, y: 0 }, width: 200, height: 120, data: { annotation: { id: 'g1', kind: 'group', title: 'Triage', color: 'blue' } } },
+      {
+        id: 'g1',
+        type: 'group',
+        position: { x: 0, y: 0 },
+        width: 200,
+        height: 120,
+        data: { annotation: { id: 'g1', kind: 'group', title: 'Triage', color: 'blue' } },
+      },
     ];
     render(
       <ReactFlowProvider>
         <div style={{ width: 800, height: 600 }}>
           <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes} />
         </div>
-      </ReactFlowProvider>
+      </ReactFlowProvider>,
     );
     act(() => wrapper().focus());
     fireEvent.keyDown(wrapper(), { key: 'Enter' });

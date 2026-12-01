@@ -10,11 +10,21 @@ describe('summarizeIssues', () => {
   });
 
   it('counts errors when there are any', () => {
-    expect(summarizeIssues([w('a'), e('b'), w('c'), e('d')])).toMatchObject({ errors: 2, warnings: 2, level: 'error', count: 2, label: '2 errors, 2 warnings' });
+    expect(summarizeIssues([w('a'), e('b'), w('c'), e('d')])).toMatchObject({
+      errors: 2,
+      warnings: 2,
+      level: 'error',
+      count: 2,
+      label: '2 errors, 2 warnings',
+    });
   });
 
   it('counts warnings when there are only warnings', () => {
-    expect(summarizeIssues([w('a'), w('b'), w('c')])).toMatchObject({ level: 'warning', count: 3, label: '3 warnings' });
+    expect(summarizeIssues([w('a'), w('b'), w('c')])).toMatchObject({
+      level: 'warning',
+      count: 3,
+      label: '3 warnings',
+    });
   });
 
   it('uses singular labels', () => {
@@ -23,7 +33,15 @@ describe('summarizeIssues', () => {
   });
 
   it('lists errors first, at most five', () => {
-    const top = summarizeIssues([w('w1'), w('w2'), e('e1'), w('w3'), e('e2'), w('w4'), w('w5')])!.top;
+    const top = summarizeIssues([
+      w('w1'),
+      w('w2'),
+      e('e1'),
+      w('w3'),
+      e('e2'),
+      w('w4'),
+      w('w5'),
+    ])!.top;
     expect(top.map((i) => i.message)).toEqual(['e1', 'e2', 'w1', 'w2', 'w3']);
   });
 });

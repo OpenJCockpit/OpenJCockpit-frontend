@@ -48,15 +48,29 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
       }}
       onKeyDown={onKeyDown}
     >
-      <button type="button" className={cls} aria-label={summary.label} aria-describedby={open ? popoverId : undefined} onClick={onClick}>
+      <button
+        type="button"
+        className={cls}
+        aria-label={summary.label}
+        aria-describedby={open ? popoverId : undefined}
+        onClick={onClick}
+      >
         {summary.count}
       </button>
       {open && (
-        <div id={popoverId} className="node-badge__popover" role="dialog" aria-modal="false" aria-label={summary.label}>
+        <div
+          id={popoverId}
+          className="node-badge__popover"
+          role="dialog"
+          aria-modal="false"
+          aria-label={summary.label}
+        >
           <ul>
             {summary.top.map((issue, i) => (
               <li key={`${issue.code}:${issue.path ?? ''}:${i}`} data-level={issue.level}>
-                <span aria-label={issue.level === 'error' ? 'Error' : 'Warning'}>{issue.level === 'error' ? '✕' : '!'}</span>
+                <span aria-label={issue.level === 'error' ? 'Error' : 'Warning'}>
+                  {issue.level === 'error' ? '✕' : '!'}
+                </span>
                 <span>
                   {issue.message}
                   {issue.path && <code>{issue.path}</code>}
@@ -65,7 +79,11 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
             ))}
           </ul>
           {more > 0 && <p>and {more} more</p>}
-          <button type="button" className="node-badge__link" onClick={() => actions.showInProblems(nodeId)}>
+          <button
+            type="button"
+            className="node-badge__link"
+            onClick={() => actions.showInProblems(nodeId)}
+          >
             Show in Problems
           </button>
         </div>
