@@ -14,7 +14,12 @@ import {
   type WorkflowFlowNode,
 } from '@openjcockpit/workflow-designer-core';
 import { findDanglingEdges, isValidConnection, registry } from '../registry';
-import { SLUG_PATTERN, toDefinition, type EditorState, type Workflow } from '@openjcockpit/workflow-designer-core';
+import {
+  SLUG_PATTERN,
+  toDefinition,
+  type EditorState,
+  type Workflow,
+} from '@openjcockpit/workflow-designer-core';
 import { createHistory } from './history';
 import {
   boundsOf,
@@ -28,7 +33,11 @@ import {
 } from './groups';
 import { newWorkflowId, nextEdgeId, nextNodeId } from './ids';
 import { analyzeDocument } from './issues';
-import { rewriteConfigReferences, rewriteConfigReferencesMap, rewriteConfigVariableReferences } from './rename';
+import {
+  rewriteConfigReferences,
+  rewriteConfigReferencesMap,
+  rewriteConfigVariableReferences,
+} from './rename';
 import type { WorkflowState, WorkflowStore } from './types';
 import { coerceDefault, nextVariableName } from './variables';
 
@@ -72,7 +81,10 @@ function pickDocument(s: EditorState): EditorState {
 
 /** Canonical text of a definition. The viewport is excluded so panning never makes a workflow dirty. */
 function snapshot(definition: Workflow): string {
-  return JSON.stringify({ ...definition, ui: { positions: definition.ui?.positions, sizes: definition.ui?.sizes } });
+  return JSON.stringify({
+    ...definition,
+    ui: { positions: definition.ui?.positions, sizes: definition.ui?.sizes },
+  });
 }
 
 function tryDefinition(state: EditorState): Workflow | undefined {
@@ -92,7 +104,8 @@ function flagDanglingEdges(nodes: AppNode[], edges: Edge[]): Edge[] {
     const should = dangling.has(edge.id);
     if (flagged === should) return edge;
     changed = true;
-    if (should) return { ...edge, data: { ...edge.data, invalid: true }, className: 'edge-invalid' };
+    if (should)
+      {return { ...edge, data: { ...edge.data, invalid: true }, className: 'edge-invalid' };}
     const data = { ...edge.data };
     delete data.invalid;
     const cleared = { ...edge, data };
@@ -106,7 +119,9 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
   const start = initial ?? blankState();
   const startEdges = flagDanglingEdges(start.nodes, start.edges);
   const startAnalysis = analyzeDocument({ ...start, edges: startEdges });
-  let savedSnapshot: string | null = startAnalysis.definition ? snapshot(startAnalysis.definition) : null;
+  let savedSnapshot: string | null = startAnalysis.definition
+    ? snapshot(startAnalysis.definition)
+    : null;
 
   const isDirty = (definition: Workflow | undefined) =>
     definition === undefined || savedSnapshot === null || snapshot(definition) !== savedSnapshot;
@@ -130,12 +145,20 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
     }
 
     /** Pushes the pre-change entry unless this change belongs to the current gesture or typing run. */
-    function record(state: WorkflowState, patch: Patch, opts: { coalesce?: string; base?: HistoryEntry }) {
+    function record(
+      state: WorkflowState,
+      patch: Patch,
+      opts: { coalesce?: string; base?: HistoryEntry },
+    ) {
       dragBase = undefined;
       if (!opts.base && ENTRY_KEYS.every((k) => !(k in patch) || patch[k] === state[k])) return;
       if (openStep) return;
       const now = Date.now();
-      if (opts.coalesce !== undefined && opts.coalesce === lastKey && now - lastKeyAt < COALESCE_MS) {
+      if (
+        opts.coalesce !== undefined &&
+        opts.coalesce === lastKey &&
+        now - lastKeyAt < COALESCE_MS
+      ) {
         lastKeyAt = now;
         return;
       }
@@ -164,7 +187,7 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         history?: 'skip';
         coalesce?: string;
         base?: HistoryEntry;
-      }
+      },
     ) {
       set((state) => {
         if (!opts.document) return patch;
@@ -193,21 +216,32 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
 
     const nodeIndex = (id: string) => get().nodes.findIndex((n) => n.id === id);
 
-    function replaceNode(id: string, fn: (n: AppNode) => AppNode, revalidate = true, coalesce?: string) {
+    function replaceNode(
+      id: string,
+      fn: (n: AppNode) => AppNode,
+      revalidate = true,
+      coalesce?: string,
+    ) {
       const i = nodeIndex(id);
       if (i === -1) return;
       const nodes = get().nodes.slice();
-      nodes[i] = fn(nodes[i]);
+      nodes[i] = fn(nodes[i]!);
       commit({ nodes }, { document: true, revalidate, coalesce });
     }
 
     /** Like replaceNode, for the workflow nodes that have a config. Notes and groups are left alone. */
-    function replaceWorkflowNode(id: string, fn: (n: WorkflowFlowNode) => WorkflowFlowNode, coalesce?: string) {
+    function replaceWorkflowNode(
+      id: string,
+      fn: (n: WorkflowFlowNode) => WorkflowFlowNode,
+      coalesce?: string,
+    ) {
       replaceNode(id, (n) => (isWorkflowNode(n) ? fn(n) : n), true, coalesce);
     }
 
     function deselected<T extends { selected?: boolean }>(items: T[]): T[] {
-      return items.some((i) => i.selected) ? items.map((i) => (i.selected ? { ...i, selected: false } : i)) : items;
+      return items.some((i) => i.selected)
+        ? items.map((i) => (i.selected ? { ...i, selected: false } : i))
+        : items;
     }
 
     /** Restores the previous (undo) or next (redo) entry and returns the ids of nodes that differ. */
@@ -232,23 +266,32 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
       dirty: false,
 
       onNodesChange: (changes: NodeChange<AppNode>[]) => {
-        const structural = changes.some((c) => c.type === 'add' || c.type === 'remove' || c.type === 'replace');
+        const structural = changes.some(
+          (c) => c.type === 'add' || c.type === 'remove' || c.type === 'replace',
+        );
         // A note or group being resized from its handles. A gesture, so it is one undo step and it dirties.
-        const resizing = changes.find((c): c is Extract<NodeChange<AppNode>, { type: 'dimensions' }> => c.type === 'dimensions' && !!c.setAttributes);
-        const dragEnd = !resizing && changes.some((c) => c.type === 'position' && c.dragging !== true);
+        const resizing = changes.find(
+          (c): c is Extract<NodeChange<AppNode>, { type: 'dimensions' }> =>
+            c.type === 'dimensions' && !!c.setAttributes,
+        );
+        const dragEnd =
+          !resizing && changes.some((c) => c.type === 'position' && c.dragging !== true);
         if (!dragBase && changes.some((c) => c.type === 'position' && c.dragging === true)) {
           dragBase = entryOf(get());
         }
         let nodes = releaseOrphans(get().nodes, applyNodeChanges(changes, get().nodes));
         if (resizing) {
-          commit({ nodes }, { document: true, revalidate: false, coalesce: `resize:${resizing.id}` });
+          commit(
+            { nodes },
+            { document: true, revalidate: false, coalesce: `resize:${resizing.id}` },
+          );
           return;
         }
         if (dragEnd && !structural) {
           // A dragged node that ends inside (or outside) a group joins (or leaves) it, within the same undo step.
           nodes = reassignMembership(
             nodes,
-            changes.flatMap((c) => (c.type === 'position' && c.dragging === false ? [c.id] : []))
+            changes.flatMap((c) => (c.type === 'position' && c.dragging === false ? [c.id] : [])),
           );
         }
         if (dragEnd && !structural && dragBase) {
@@ -258,15 +301,25 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
             const p = before.get(n.id);
             return p !== undefined && (p.x !== n.position.x || p.y !== n.position.y);
           });
-          commit({ nodes }, moved ? { document: true, revalidate: false, base } : { document: true, revalidate: false, history: 'skip' });
+          commit(
+            { nodes },
+            moved
+              ? { document: true, revalidate: false, base }
+              : { document: true, revalidate: false, history: 'skip' },
+          );
           return;
         }
         commit({ nodes }, { document: structural || dragEnd, revalidate: structural });
       },
 
       onEdgesChange: (changes) => {
-        const structural = changes.some((c) => c.type === 'add' || c.type === 'remove' || c.type === 'replace');
-        commit({ edges: applyEdgeChanges(changes, get().edges) }, { document: structural, revalidate: structural });
+        const structural = changes.some(
+          (c) => c.type === 'add' || c.type === 'remove' || c.type === 'replace',
+        );
+        commit(
+          { edges: applyEdgeChanges(changes, get().edges) },
+          { document: structural, revalidate: structural },
+        );
       },
 
       onConnect: (connection) => {
@@ -288,13 +341,22 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         const def = registry.get(type);
         if (!def) return undefined;
         const { nodes } = get();
-        const id = nextNodeId(type, nodes.map((n) => n.id));
+        const id = nextNodeId(
+          type,
+          nodes.map((n) => n.id),
+        );
         const node: AppNode = {
           id,
           type,
           position,
           selected: true,
-          data: { config: structuredClone({ ...(def.def.defaultConfig as Record<string, unknown>), ...config }), join: 'any' },
+          data: {
+            config: structuredClone({
+              ...(def.def.defaultConfig as Record<string, unknown>),
+              ...config,
+            }),
+            join: 'any',
+          },
         };
         commit({ nodes: [...deselected(nodes), node] }, { document: true, revalidate: true });
         return id;
@@ -302,7 +364,10 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
 
       addNote: (position) => {
         const { nodes } = get();
-        const id = nextNodeId(NOTE_TYPE, nodes.map((n) => n.id));
+        const id = nextNodeId(
+          NOTE_TYPE,
+          nodes.map((n) => n.id),
+        );
         const node: AppNode = {
           id,
           type: NOTE_TYPE,
@@ -324,11 +389,13 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
             const a = n.data.annotation;
             const color = patch.color ?? a.color;
             const annotation =
-              a.kind === 'note' ? { ...a, color, text: patch.text ?? a.text } : { ...a, color, title: patch.title ?? a.title };
+              a.kind === 'note'
+                ? { ...a, color, text: patch.text ?? a.text }
+                : { ...a, color, title: patch.title ?? a.title };
             return { ...n, data: { annotation } };
           },
           true,
-          `annotation:${id}:${Object.keys(patch).join()}`
+          `annotation:${id}:${Object.keys(patch).join()}`,
         ),
 
       groupNodes: (ids) => {
@@ -336,7 +403,10 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         const wanted = new Set(ids);
         const members = nodes.filter((n) => wanted.has(n.id) && !isGroupNode(n));
         if (members.length < 2) return undefined;
-        const id = nextNodeId(GROUP_TYPE, nodes.map((n) => n.id));
+        const id = nextNodeId(
+          GROUP_TYPE,
+          nodes.map((n) => n.id),
+        );
         const b = boundsOf(members.map((m) => rectOf(m, nodes)));
         const origin = { x: b.x - GROUP_PADDING, y: b.y - GROUP_PADDING };
         const memberIds = new Set(members.map((m) => m.id));
@@ -353,9 +423,17 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         const moved = nodes.map((n) => {
           if (!memberIds.has(n.id)) return n.selected ? { ...n, selected: false } : n;
           const abs = absolutePosition(n, nodes);
-          return { ...n, selected: false, parentId: id, position: { x: abs.x - origin.x, y: abs.y - origin.y } } as AppNode;
+          return {
+            ...n,
+            selected: false,
+            parentId: id,
+            position: { x: abs.x - origin.x, y: abs.y - origin.y },
+          };
         });
-        commit({ nodes: groupsFirst([group, ...moved]), edges: deselected(get().edges) }, { document: true, revalidate: true });
+        commit(
+          { nodes: groupsFirst([group, ...moved]), edges: deselected(get().edges) },
+          { document: true, revalidate: true },
+        );
         return id;
       },
 
@@ -363,7 +441,15 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         const { nodes } = get();
         const group = nodes.find((n) => n.id === id);
         if (!group || !isGroupNode(group)) return;
-        commit({ nodes: releaseOrphans(nodes, nodes.filter((n) => n.id !== id)) }, { document: true, revalidate: true });
+        commit(
+          {
+            nodes: releaseOrphans(
+              nodes,
+              nodes.filter((n) => n.id !== id),
+            ),
+          },
+          { document: true, revalidate: true },
+        );
       },
 
       setGroupMembership: (nodeId, groupId) => {
@@ -376,15 +462,19 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         replaceWorkflowNode(id, (n) => ({ ...n, data: { ...n.data, config } }), `config:${id}`),
 
       updateNodeMeta: (id, patch) =>
-        replaceWorkflowNode(id, (n) => {
-          const data = { ...n.data };
-          if ('label' in patch) {
-            if (patch.label === undefined) delete data.label;
-            else data.label = patch.label;
-          }
-          if (patch.join !== undefined) data.join = patch.join;
-          return { ...n, data };
-        }, `meta:${id}`),
+        replaceWorkflowNode(
+          id,
+          (n) => {
+            const data = { ...n.data };
+            if ('label' in patch) {
+              if (patch.label === undefined) delete data.label;
+              else data.label = patch.label;
+            }
+            if (patch.join !== undefined) data.join = patch.join;
+            return { ...n, data };
+          },
+          `meta:${id}`,
+        ),
 
       renameNode: (oldId, newId) => {
         const { nodes, edges } = get();
@@ -397,21 +487,36 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
             nodes: nodes.map((n) => {
               const parentId = n.parentId === oldId ? newId : n.parentId;
               if (!isWorkflowNode(n)) {
-                const annotation = n.id === oldId ? { ...n.data.annotation, id: newId } : n.data.annotation;
+                const annotation =
+                  n.id === oldId ? { ...n.data.annotation, id: newId } : n.data.annotation;
                 if (n.id !== oldId && parentId === n.parentId) return n;
-                return { ...n, id: n.id === oldId ? newId : n.id, ...(parentId !== undefined && { parentId }), data: { annotation } } as AppNode;
+                return {
+                  ...n,
+                  id: n.id === oldId ? newId : n.id,
+                  ...(parentId !== undefined && { parentId }),
+                  data: { annotation },
+                };
               }
               const config = rewriteConfigReferences(n.data.config, oldId, newId);
               if (n.id !== oldId && config === n.data.config && parentId === n.parentId) return n;
-              return { ...n, id: n.id === oldId ? newId : n.id, ...(parentId !== undefined && { parentId }), data: { ...n.data, config } };
+              return {
+                ...n,
+                id: n.id === oldId ? newId : n.id,
+                ...(parentId !== undefined && { parentId }),
+                data: { ...n.data, config },
+              };
             }),
             edges: edges.map((e) =>
               e.source === oldId || e.target === oldId
-                ? { ...e, source: e.source === oldId ? newId : e.source, target: e.target === oldId ? newId : e.target }
-                : e
+                ? {
+                    ...e,
+                    source: e.source === oldId ? newId : e.source,
+                    target: e.target === oldId ? newId : e.target,
+                  }
+                : e,
             ),
           },
-          { document: true, revalidate: true }
+          { document: true, revalidate: true },
         );
         return { ok: true };
       },
@@ -470,7 +575,7 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         if (added.length === 0) return [];
         commit(
           { nodes: [...deselected(nodes), ...added], edges: [...deselected(edges), ...addedEdges] },
-          { document: true, revalidate: true }
+          { document: true, revalidate: true },
         );
         return added.map((n) => n.id);
       },
@@ -481,10 +586,13 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         commit(
           {
             // Deleting a group frees its members; it does not delete them.
-            nodes: releaseOrphans(nodes, nodes.filter((n) => !gone.has(n.id))),
+            nodes: releaseOrphans(
+              nodes,
+              nodes.filter((n) => !gone.has(n.id)),
+            ),
             edges: edges.filter((e) => !gone.has(e.source) && !gone.has(e.target)),
           },
-          { document: true, revalidate: true }
+          { document: true, revalidate: true },
         );
       },
 
@@ -495,8 +603,11 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         let nodes = before.map((n) => {
           const p = positions[n.id];
           if (!p || !isWorkflowNode(n)) return n;
-          const parent = n.parentId === undefined ? undefined : before.find((g) => g.id === n.parentId);
-          const position = parent ? { x: p.x - parent.position.x, y: p.y - parent.position.y } : { x: p.x, y: p.y };
+          const parent =
+            n.parentId === undefined ? undefined : before.find((g) => g.id === n.parentId);
+          const position = parent
+            ? { x: p.x - parent.position.x, y: p.y - parent.position.y }
+            : { x: p.x, y: p.y };
           if (position.x === n.position.x && position.y === n.position.y) return n;
           moved = true;
           return { ...n, position };
@@ -508,7 +619,10 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
 
       removeEdges: (ids) => {
         const gone = new Set(ids);
-        commit({ edges: get().edges.filter((e) => !gone.has(e.id)) }, { document: true, revalidate: true });
+        commit(
+          { edges: get().edges.filter((e) => !gone.has(e.id)) },
+          { document: true, revalidate: true },
+        );
       },
 
       updateEdgeLabel: (id, label) => {
@@ -521,11 +635,12 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
               return label === undefined ? next : { ...next, label };
             }),
           },
-          { document: true, revalidate: false, coalesce: `edge-label:${id}` }
+          { document: true, revalidate: false, coalesce: `edge-label:${id}` },
         );
       },
 
-      updateMeta: (patch) => commit(patch, { document: true, revalidate: false, coalesce: 'workflow-meta' }),
+      updateMeta: (patch) =>
+        commit(patch, { document: true, revalidate: false, coalesce: 'workflow-meta' }),
       updateSettings: (patch) =>
         commit({ settings: { ...get().settings, ...patch } }, { document: true, revalidate: true }),
       setVariables: (variables) => commit({ variables }, { document: true, revalidate: true }),
@@ -545,7 +660,7 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
               return config === n.data.config ? n : { ...n, data: { ...n.data, config } };
             }),
           },
-          { document: true, revalidate: true }
+          { document: true, revalidate: true },
         );
         return { ok: true };
       },
@@ -563,28 +678,34 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
               return { name: v.name, type, ...(value !== undefined ? { default: value } : {}) };
             }),
           },
-          { document: true, revalidate: true }
+          { document: true, revalidate: true },
         );
       },
 
       addVariable: () => {
         const { variables } = get();
         const name = nextVariableName(variables.map((v) => v.name));
-        commit({ variables: [...variables, { name, type: 'string' }] }, { document: true, revalidate: true });
+        commit(
+          { variables: [...variables, { name, type: 'string' }] },
+          { document: true, revalidate: true },
+        );
         return name;
       },
 
       removeVariable: (name) => {
         const { variables } = get();
         if (!variables.some((v) => v.name === name)) return;
-        commit({ variables: variables.filter((v) => v.name !== name) }, { document: true, revalidate: true });
+        commit(
+          { variables: variables.filter((v) => v.name !== name) },
+          { document: true, revalidate: true },
+        );
       },
 
       loadWorkflow: (state) => {
         const doc = pickDocument(state);
         commit(
           { ...doc, nodes: deselected(doc.nodes), edges: deselected(doc.edges) },
-          { document: true, revalidate: true, baseline: true }
+          { document: true, revalidate: true, baseline: true },
         );
       },
 
@@ -615,10 +736,12 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         const { nodes, edges } = get();
         commit(
           {
-            nodes: nodes.map((n) => (!!n.selected === want.has(n.id) ? n : { ...n, selected: want.has(n.id) })),
+            nodes: nodes.map((n) =>
+              !!n.selected === want.has(n.id) ? n : { ...n, selected: want.has(n.id) },
+            ),
             edges: deselected(edges),
           },
-          { document: false, revalidate: false }
+          { document: false, revalidate: false },
         );
       },
 
@@ -628,9 +751,11 @@ export function createWorkflowStore(initial?: EditorState): StoreApi<WorkflowSto
         commit(
           {
             nodes: deselected(nodes),
-            edges: edges.map((e) => (!!e.selected === want.has(e.id) ? e : { ...e, selected: want.has(e.id) })),
+            edges: edges.map((e) =>
+              !!e.selected === want.has(e.id) ? e : { ...e, selected: want.has(e.id) },
+            ),
           },
-          { document: false, revalidate: false }
+          { document: false, revalidate: false },
         );
       },
 

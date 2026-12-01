@@ -1,4 +1,10 @@
-import { isAnnotationNode, isWorkflowNode, type AnnotationNodeData, type AppNode, type WorkflowNodeData } from '@openjcockpit/workflow-designer-core';
+import {
+  isAnnotationNode,
+  isWorkflowNode,
+  type AnnotationNodeData,
+  type AppNode,
+  type WorkflowNodeData,
+} from '@openjcockpit/workflow-designer-core';
 import { absolutePosition } from '@openjcockpit/workflow-designer-core';
 import { getNodeType, parseReferences, VARS_ROOT } from '@openjcockpit/workflow-designer-core';
 import type { GraphFragment, WorkflowStore } from './types';
@@ -10,7 +16,11 @@ export const selectIssues = (s: WorkflowStore) => s.issues;
 export const selectDirty = (s: WorkflowStore) => s.dirty;
 
 /** Fresh object each call: use with shallow equality. */
-export const selectWorkflowMeta = (s: WorkflowStore) => ({ id: s.id, name: s.name, description: s.description });
+export const selectWorkflowMeta = (s: WorkflowStore) => ({
+  id: s.id,
+  name: s.name,
+  description: s.description,
+});
 
 export const selectNodeById =
   (id: string) =>
@@ -19,7 +29,7 @@ export const selectNodeById =
 
 export function selectSelectedNodeId(s: WorkflowStore): string | undefined {
   const selected = s.nodes.filter((n) => n.selected);
-  return selected.length === 1 ? selected[0].id : undefined;
+  return selected.length === 1 ? selected[0]!.id : undefined;
 }
 
 /** Fresh object each call: use with shallow equality. */
@@ -60,7 +70,9 @@ export const selectSelectedCount = (s: WorkflowStore) => s.nodes.filter((n) => n
 /** Selected nodes and the edges between them. Fresh object each call. */
 export function selectSelectedFragment(s: WorkflowStore): GraphFragment {
   // Groups are not copied: a copy of a group's members lands as free nodes. Positions are absolute.
-  const nodes = s.nodes.filter((n) => n.selected && !(isAnnotationNode(n) && n.data.annotation.kind === 'group'));
+  const nodes = s.nodes.filter(
+    (n) => n.selected && !(isAnnotationNode(n) && n.data.annotation.kind === 'group'),
+  );
   const ids = new Set(nodes.map((n) => n.id));
   return {
     nodes: nodes.map((n) => ({
@@ -106,10 +118,11 @@ export function selectVariableUsage(s: Pick<WorkflowStore, 'nodes'>): Map<string
     for (const field of def.templatedFields(parsed.data)) {
       for (const ref of parseReferences(field.value).refs) {
         if (ref.root !== VARS_ROOT || ref.segments.length === 0) continue;
-        const list = usage.get(ref.segments[0]) ?? [];
-        usage.set(ref.segments[0], list);
+        const list = usage.get(ref.segments[0]!) ?? [];
+        usage.set(ref.segments[0]!, list);
         // One entry per field, however many times it mentions the variable.
-        if (!list.some((u) => u.nodeId === node.id && u.path === field.path)) list.push({ nodeId: node.id, path: field.path });
+        if (!list.some((u) => u.nodeId === node.id && u.path === field.path))
+          {list.push({ nodeId: node.id, path: field.path });}
       }
     }
   }
@@ -119,4 +132,6 @@ export function selectVariableUsage(s: Pick<WorkflowStore, 'nodes'>): Map<string
 
 /** Equal when only positions or selection differ, so dragging does not rebuild what depends on node content. */
 export const sameGraphNodes = (a: AppNode[], b: AppNode[]) =>
-  a === b || (a.length === b.length && a.every((n, i) => n.id === b[i].id && n.type === b[i].type && n.data === b[i].data));
+  a === b ||
+  (a.length === b.length &&
+    a.every((n, i) => n.id === b[i]!.id && n.type === b[i]!.type && n.data === b[i]!.data));

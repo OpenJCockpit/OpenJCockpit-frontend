@@ -3,17 +3,22 @@ import { fixtureDefinition } from '@openjcockpit/workflow-designer-core/testing'
 const triageFixture = fixtureDefinition();
 import { registry } from '../registry';
 import * as schema from '@openjcockpit/workflow-designer-core';
-import { fromDefinition, validateWorkflow, WorkflowSchema } from '@openjcockpit/workflow-designer-core';
+import {
+  fromDefinition,
+  validateWorkflow,
+  WorkflowSchema,
+} from '@openjcockpit/workflow-designer-core';
 import { createWorkflowStore } from './createWorkflowStore';
 import { selectSelectedFragment, selectVariableUsage } from './selectors';
 
 const doc = () => WorkflowSchema.parse(structuredClone(triageFixture));
 const demo = () => createWorkflowStore(fromDefinition(doc()));
-const jevConfig = (store: ReturnType<typeof demo>) => store.getState().nodes.find((n) => n.id === 'jev1')!.data.config!;
+const jevConfig = (store: ReturnType<typeof demo>) =>
+  store.getState().nodes.find((n) => n.id === 'jev1')!.data.config!;
 
 function withOptions(config: Record<string, unknown>, ids: string[]) {
   const c = structuredClone(config) as { questions: { criteria: { options: unknown[] } }[] };
-  c.questions[0].criteria.options = ids.map((id) => ({ id, label: id }));
+  c.questions[0]!.criteria.options = ids.map((id) => ({ id, label: id }));
   return c as unknown as Record<string, unknown>;
 }
 
@@ -38,7 +43,9 @@ describe('addNode with a config', () => {
     const config = store.getState().nodes.find((n) => n.id === id)!.data.config!;
     expect(config).toEqual({ model: 'jev-latest', state: '', questions });
     expect(config.questions).not.toBe(questions);
-    expect((registry.get('jev')!.def.defaultConfig as { questions: unknown[] }).questions).toEqual([]);
+    expect((registry.get('jev')!.def.defaultConfig as { questions: unknown[] }).questions).toEqual(
+      [],
+    );
   });
 });
 
@@ -68,7 +75,9 @@ describe('updateNodeConfig', () => {
   it('stores an invalid config as given and reports a node issue', () => {
     const store = demo();
     store.getState().updateNodeConfig('llm1', { provider: 1 });
-    expect(store.getState().nodes.find((n) => n.id === 'llm1')!.data.config!).toEqual({ provider: 1 });
+    expect(store.getState().nodes.find((n) => n.id === 'llm1')!.data.config!).toEqual({
+      provider: 1,
+    });
     expect(store.getState().issues.some((i) => i.nodeId === 'llm1')).toBe(true);
   });
 });
@@ -83,8 +92,15 @@ describe('dangling edges', () => {
     expect(e2.data?.invalid).toBe(true);
     expect(e2.className).toBe('edge-invalid');
     expect(store.getState().edges.find((e) => e.id === 'e1')).toBe(e1);
-    expect(store.getState().getDefinition().edges.map((e) => e.id)).toContain('e2');
-    expect(validateWorkflow(store.getState().getDefinition()).map((i) => i.code)).toContain('edge.port-missing');
+    expect(
+      store
+        .getState()
+        .getDefinition()
+        .edges.map((e) => e.id),
+    ).toContain('e2');
+    expect(validateWorkflow(store.getState().getDefinition()).map((i) => i.code)).toContain(
+      'edge.port-missing',
+    );
 
     store.getState().updateNodeConfig('jev1', original);
     const restored = store.getState().edges.find((e) => e.id === 'e2')!;
@@ -120,7 +136,9 @@ describe('renameNode', () => {
     expect(store.getState().renameNode('jev1', 'jev2')).toEqual({ ok: true });
     const s = store.getState();
     expect(s.nodes.some((n) => n.id === 'jev2')).toBe(true);
-    expect(s.nodes.find((n) => n.id === 'out_high')!.data.config!).toEqual({ value: '{{jev2.urgency.choice}}' });
+    expect(s.nodes.find((n) => n.id === 'out_high')!.data.config!).toEqual({
+      value: '{{jev2.urgency.choice}}',
+    });
     expect(s.nodes.find((n) => n.id === 'out_low')).toBe(out);
     expect(s.edges.find((e) => e.id === 'e1')!.target).toBe('jev2');
     expect(s.edges.find((e) => e.id === 'e2')!.source).toBe('jev2');
@@ -130,7 +148,9 @@ describe('renameNode', () => {
   it('renames input1 and updates references to it', () => {
     const store = demo();
     store.getState().renameNode('input1', 'ticket_in');
-    expect(store.getState().nodes.find((n) => n.id === 'llm1')!.data.config!.prompt).toContain('{{ticket_in.ticket}}');
+    expect(store.getState().nodes.find((n) => n.id === 'llm1')!.data.config!.prompt).toContain(
+      '{{ticket_in.ticket}}',
+    );
     expect(store.getState().issues.some((i) => i.code === 'ref.unknown-root')).toBe(false);
   });
 });
@@ -140,7 +160,12 @@ describe('removeNodes', () => {
     const store = demo();
     store.getState().removeNodes(['llm1']);
     expect(store.getState().nodes.map((n) => n.id)).not.toContain('llm1');
-    expect(store.getState().edges.map((e) => e.id).sort()).toEqual(['e1', 'e4']);
+    expect(
+      store
+        .getState()
+        .edges.map((e) => e.id)
+        .sort(),
+    ).toEqual(['e1', 'e4']);
   });
 });
 
@@ -149,7 +174,7 @@ describe('onConnect', () => {
     const store = demo();
     const conn = { source: 'input1', sourceHandle: 'out', target: 'out_low', targetHandle: 'in' };
     store.getState().onConnect(conn);
-    expect(store.getState().edges[store.getState().edges.length - 1].id).toBe('e5');
+    expect(store.getState().edges[store.getState().edges.length - 1]!.id).toBe('e5');
     store.getState().onConnect(conn); // duplicate
     store.getState().onConnect({ ...conn, target: 'input1' }); // self
     store.getState().onConnect({ ...conn, targetHandle: 'nope' }); // bad handle
@@ -161,7 +186,9 @@ describe('onNodesChange', () => {
   it('drag frames move the node without dirty or revalidation', () => {
     const store = demo();
     const { issues } = store.getState();
-    store.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x: 9, y: 9 }, dragging: true }]);
+    store
+      .getState()
+      .onNodesChange([{ type: 'position', id: 'llm1', position: { x: 9, y: 9 }, dragging: true }]);
     expect(store.getState().nodes.find((n) => n.id === 'llm1')!.position).toEqual({ x: 9, y: 9 });
     expect(store.getState().dirty).toBe(false);
     expect(store.getState().issues).toBe(issues);
@@ -170,17 +197,25 @@ describe('onNodesChange', () => {
   it('drag end sets dirty without revalidating, and moving back clears it', () => {
     const store = demo();
     const { issues } = store.getState();
-    store.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x: 9, y: 9 }, dragging: false }]);
+    store
+      .getState()
+      .onNodesChange([{ type: 'position', id: 'llm1', position: { x: 9, y: 9 }, dragging: false }]);
     expect(store.getState().dirty).toBe(true);
     expect(store.getState().issues).toBe(issues);
-    store.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x: 0, y: 280 }, dragging: false }]);
+    store
+      .getState()
+      .onNodesChange([
+        { type: 'position', id: 'llm1', position: { x: 0, y: 280 }, dragging: false },
+      ]);
     expect(store.getState().dirty).toBe(false);
   });
 
   it('does not call toDefinition on a drag frame', () => {
     const store = demo();
     const spy = vi.spyOn(schema, 'toDefinition');
-    store.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x: 9, y: 9 }, dragging: true }]);
+    store
+      .getState()
+      .onNodesChange([{ type: 'position', id: 'llm1', position: { x: 9, y: 9 }, dragging: true }]);
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
   });
@@ -303,11 +338,11 @@ describe('loadWorkflow / getDefinition / reset', () => {
 });
 
 describe('selection', () => {
-  const edgeId = () => demo().getState().edges[0].id;
+  const edgeId = () => demo().getState().edges[0]!.id;
 
   it('selectEdges selects exactly those edges, deselects nodes, and is not a document change', () => {
     const store = demo();
-    const id = store.getState().edges[0].id;
+    const id = store.getState().edges[0]!.id;
     store.getState().selectNodes(['llm1']);
     const issues = store.getState().issues;
     store.getState().selectEdges([id]);
@@ -323,17 +358,31 @@ describe('selection', () => {
     store.getState().selectEdges([edgeId()]);
     store.getState().selectNodes(['llm1']);
     expect(store.getState().edges.some((e) => e.selected)).toBe(false);
-    expect(store.getState().nodes.filter((n) => n.selected).map((n) => n.id)).toEqual(['llm1']);
+    expect(
+      store
+        .getState()
+        .nodes.filter((n) => n.selected)
+        .map((n) => n.id),
+    ).toEqual(['llm1']);
   });
 });
 
 describe('insertFragment', () => {
-  const llm = (prompt: string) => ({ label: undefined, join: 'any' as const, config: { provider: 'anthropic', model: 'm', prompt } });
+  const llm = (prompt: string) => ({
+    label: undefined,
+    join: 'any' as const,
+    config: { provider: 'anthropic', model: 'm', prompt },
+  });
   const chain = () => ({
     nodes: [
       { id: 'a', type: 'llm', position: { x: 0, y: 0 }, data: llm('hi') },
       { id: 'b', type: 'llm', position: { x: 100, y: 0 }, data: llm('{{a.text}}') },
-      { id: 'c', type: 'llm', position: { x: 200, y: 0 }, data: llm('{{b.text}} {{a.text}} {{ext.text}}') },
+      {
+        id: 'c',
+        type: 'llm',
+        position: { x: 200, y: 0 },
+        data: llm('{{b.text}} {{a.text}} {{ext.text}}'),
+      },
     ],
     edges: [
       { source: 'a', target: 'b' },
@@ -359,7 +408,8 @@ describe('insertFragment', () => {
     store.getState().addNode('llm', { x: 0, y: 0 }); // occupies llm1
     const ids = store.getState().insertFragment(chain(), { x: 0, y: 0 });
     expect(ids).toEqual(['llm2', 'llm3', 'llm4']);
-    const prompt = (id: string) => store.getState().nodes.find((n) => n.id === id)!.data.config!.prompt;
+    const prompt = (id: string) =>
+      store.getState().nodes.find((n) => n.id === id)!.data.config!.prompt;
     expect(prompt('llm3')).toBe('{{llm2.text}}');
     expect(prompt('llm4')).toBe('{{llm3.text}} {{llm2.text}} {{ext.text}}');
   });
@@ -382,14 +432,14 @@ describe('insertFragment', () => {
     store.subscribe(() => notifications++);
     store.getState().insertFragment(fragment, { x: 0, y: 0 });
     expect(notifications).toBe(1);
-    expect(store.getState().nodes[0].data.config!).not.toBe(fragment.nodes[0].data.config!);
+    expect(store.getState().nodes[0]!.data.config!).not.toBe(fragment.nodes[0]!.data.config);
     expect(store.getState().dirty).toBe(true);
   });
 
   it('skips unknown types and the edges touching them', () => {
     const store = createWorkflowStore();
     const fragment = chain();
-    fragment.nodes[1].type = 'mystery';
+    fragment.nodes[1]!.type = 'mystery';
     const ids = store.getState().insertFragment(fragment, { x: 0, y: 0 });
     expect(ids).toEqual(['llm1', 'llm2']);
     expect(store.getState().edges).toEqual([]);
@@ -416,7 +466,7 @@ describe('selection helpers', () => {
     const all = selectSelectedFragment(store.getState());
     expect(all.nodes).toHaveLength(store.getState().nodes.length);
     expect(all.edges).toHaveLength(store.getState().edges.length);
-    const first = store.getState().nodes[0].id;
+    const first = store.getState().nodes[0]!.id;
     store.getState().selectNodes([first]);
     expect(selectSelectedFragment(store.getState()).edges).toEqual([]);
   });
@@ -424,7 +474,8 @@ describe('selection helpers', () => {
 
 describe('undo and redo', () => {
   const tick = () => new Promise<void>((r) => queueMicrotask(r));
-  const pos = (store: ReturnType<typeof demo>, id: string) => store.getState().nodes.find((n) => n.id === id)!.position;
+  const pos = (store: ReturnType<typeof demo>, id: string) =>
+    store.getState().nodes.find((n) => n.id === id)!.position;
 
   it('undoes and redoes addNode with the same id', async () => {
     const store = demo();
@@ -461,7 +512,9 @@ describe('undo and redo', () => {
     const store = demo();
     const start = { ...pos(store, 'llm1') };
     const drag = (x: number, dragging: boolean) =>
-      store.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x, y: start.y }, dragging }]);
+      store
+        .getState()
+        .onNodesChange([{ type: 'position', id: 'llm1', position: { x, y: start.y }, dragging }]);
     drag(start.x + 5, true);
     drag(start.x + 10, true);
     expect(store.getState().canUndo).toBe(false);
@@ -476,8 +529,14 @@ describe('undo and redo', () => {
   it('adds no step for a drag that ends where it started, and one step for a multi-node drag', async () => {
     const store = demo();
     const p = pos(store, 'llm1');
-    store.getState().onNodesChange([{ type: 'position', id: 'llm1', position: { x: p.x + 3, y: p.y }, dragging: true }]);
-    store.getState().onNodesChange([{ type: 'position', id: 'llm1', position: p, dragging: false }]);
+    store
+      .getState()
+      .onNodesChange([
+        { type: 'position', id: 'llm1', position: { x: p.x + 3, y: p.y }, dragging: true },
+      ]);
+    store
+      .getState()
+      .onNodesChange([{ type: 'position', id: 'llm1', position: p, dragging: false }]);
     expect(store.getState().canUndo).toBe(false);
 
     const a = pos(store, 'llm1');
@@ -591,7 +650,9 @@ describe('undo and redo', () => {
     store.getState().selectAllNodes();
     store.getState().clearSelection();
     store.getState().onViewportChange({ x: 1, y: 2, zoom: 1 });
-    store.getState().onNodesChange([{ type: 'dimensions', id: 'llm1', dimensions: { width: 10, height: 10 } }]);
+    store
+      .getState()
+      .onNodesChange([{ type: 'dimensions', id: 'llm1', dimensions: { width: 10, height: 10 } }]);
     store.getState().onNodesChange([{ type: 'select', id: 'llm1', selected: true }]);
     expect(store.getState().canUndo).toBe(false);
   });
@@ -640,10 +701,10 @@ describe('applyLayout', () => {
     const store = demo();
     const before = store.getState().nodes.map((n) => n.position);
     const [a, b] = store.getState().nodes;
-    store.getState().applyLayout({ [a.id]: { x: 1001, y: 2 }, [b.id]: { x: 3, y: 1002 } });
+    store.getState().applyLayout({ [a!.id]: { x: 1001, y: 2 }, [b!.id]: { x: 3, y: 1002 } });
     const s = store.getState();
-    expect(s.nodes[0].position).toEqual({ x: 1001, y: 2 });
-    expect(s.nodes[2].position).toEqual(before[2]);
+    expect(s.nodes[0]!.position).toEqual({ x: 1001, y: 2 });
+    expect(s.nodes[2]!.position).toEqual(before[2]);
     expect(s.dirty).toBe(true);
     s.undo();
     expect(store.getState().nodes.map((n) => n.position)).toEqual(before);
@@ -667,11 +728,15 @@ describe('variables', () => {
       { name: 'limit', type: 'number', default: 5 },
     ]);
     const llm = store.getState().nodes.find((n) => n.type === 'llm')!;
-    store.getState().updateNodeConfig(llm.id, { ...llm.data.config!, prompt: 'Be {{$vars.tone}} ({{$vars.limit}})' });
+    store.getState().updateNodeConfig(llm.id, {
+      ...llm.data.config!,
+      prompt: 'Be {{$vars.tone}} ({{$vars.limit}})',
+    });
     store.getState().endCoalescing();
     return { store, llmId: llm.id };
   };
-  const prompt = (store: ReturnType<typeof demo>, id: string) => store.getState().nodes.find((n) => n.id === id)!.data.config!.prompt;
+  const prompt = (store: ReturnType<typeof demo>, id: string) =>
+    store.getState().nodes.find((n) => n.id === id)!.data.config!.prompt;
 
   it('renameVariable rewrites the declaration and references in one undo step', async () => {
     const { store, llmId } = withVars();
@@ -724,7 +789,10 @@ describe('variables', () => {
     const store = demo();
     expect(store.getState().addVariable()).toBe('var1');
     store.getState().endCoalescing();
-    store.getState().setVariables([{ name: 'var1', type: 'string' }, { name: 'var3', type: 'string' }]);
+    store.getState().setVariables([
+      { name: 'var1', type: 'string' },
+      { name: 'var3', type: 'string' },
+    ]);
     expect(store.getState().addVariable()).toBe('var2');
     expect(store.getState().variables).toHaveLength(3);
   });

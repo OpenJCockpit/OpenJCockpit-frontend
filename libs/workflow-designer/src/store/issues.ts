@@ -1,12 +1,24 @@
-import { toDefinition, validateWorkflow, type EditorState, type ValidationIssue, type Workflow } from '@openjcockpit/workflow-designer-core';
+import {
+  toDefinition,
+  validateWorkflow,
+  type EditorState,
+  type ValidationIssue,
+  type Workflow,
+} from '@openjcockpit/workflow-designer-core';
 
-export function analyzeDocument(state: EditorState): { definition: Workflow | undefined; issues: ValidationIssue[] } {
+export function analyzeDocument(state: EditorState): {
+  definition: Workflow | undefined;
+  issues: ValidationIssue[];
+} {
   let definition: Workflow;
   try {
     definition = toDefinition(state);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return { definition: undefined, issues: [{ level: 'error', code: 'document.unrepresentable', message }] };
+    return {
+      definition: undefined,
+      issues: [{ level: 'error', code: 'document.unrepresentable', message }],
+    };
   }
   return { definition, issues: validateWorkflow(definition) };
 }
