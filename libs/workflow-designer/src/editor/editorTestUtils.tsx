@@ -14,7 +14,6 @@ export { fixtureDefinition, serializeWorkflow };
  * The store of the most recent `renderWithStore`. A live binding, so tests can import it and drive
  * or assert on the document the rendered editor is showing.
  */
-// eslint-disable-next-line import/no-mutable-exports -- a live binding keeps test bodies terse
 export let workflowStore: WorkflowStoreApi = createWorkflowStore(
   fromDefinition(fixtureDefinition()),
 );

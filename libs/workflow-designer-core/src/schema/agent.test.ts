@@ -2,7 +2,10 @@
 import { getNodeType } from './nodeTypes';
 
 const agent = getNodeType('agent')!;
-const base = { ...agent.defaultConfig, agentRef: 'local:writer' } as Record<string, unknown>;
+const base: Record<string, unknown> = {
+  ...(agent.defaultConfig as Record<string, unknown>),
+  agentRef: 'local:writer',
+};
 const codes = (c: Record<string, unknown>) =>
   agent.validate!(agent.configSchema.parse(c)).map((i) => i.code);
 
@@ -28,7 +31,7 @@ describe('agent node type', () => {
   });
 
   it('errors on duplicate tools', () => {
-    const issues = agent.validate!({ ...base, tools: ['a', 'b', 'a'] } as never);
+    const issues = agent.validate!(agent.configSchema.parse({ ...base, tools: ['a', 'b', 'a'] }));
     expect(issues.map((i) => i.code)).toEqual(['agent-tool-duplicate']);
   });
 });

@@ -82,15 +82,18 @@ export function useEditorActions(): EditorActions {
   const { runAutoLayout } = useAutoLayout();
   const pasted = useRef({ key: '', count: 0 });
 
-  const copy = useCallback((data?: DataTransfer | null, cut = false) => {
-    const fragment = selectSelectedFragment(workflowStore.getState());
-    if (fragment.nodes.length === 0) return false;
-    memoryClipboard.set(fragment);
-    if (data) data.setData('text/plain', serializeFragment(fragment));
-    else void navigator.clipboard?.writeText(serializeFragment(fragment)).catch(() => {}); // best effort: the in-app clipboard already has it
-    if (cut) workflowStore.getState().removeNodes(fragment.nodes.map((n) => n.id));
-    return true;
-  }, []);
+  const copy = useCallback(
+    (data?: DataTransfer | null, cut = false) => {
+      const fragment = selectSelectedFragment(workflowStore.getState());
+      if (fragment.nodes.length === 0) return false;
+      memoryClipboard.set(fragment);
+      if (data) data.setData('text/plain', serializeFragment(fragment));
+      else void navigator.clipboard?.writeText(serializeFragment(fragment)).catch(() => {}); // best effort: the in-app clipboard already has it
+      if (cut) workflowStore.getState().removeNodes(fragment.nodes.map((n) => n.id));
+      return true;
+    },
+    [workflowStore],
+  );
 
   const pasteFragment = useCallback(
     (fragment: GraphFragment, at?: XYPosition) => {
@@ -117,7 +120,7 @@ export function useEditorActions(): EditorActions {
       if (ids[0]) focusNodeElement(ids[0]);
       announceAdded(workflowStore, ids);
     },
-    [screenToFlowPosition],
+    [workflowStore, screenToFlowPosition],
   );
 
   return useMemo(
@@ -177,6 +180,6 @@ export function useEditorActions(): EditorActions {
         for (const n of nodes) if (n.selected && isGroupNode(n)) ungroup(n.id);
       },
     }),
-    [copy, pasteFragment, fitView, runAutoLayout, screenToFlowPosition],
+    [workflowStore, copy, pasteFragment, fitView, runAutoLayout, screenToFlowPosition],
   );
 }

@@ -113,6 +113,7 @@ function SearchBody() {
             const entry = registry.get(doc.type);
             const title = doc.label ?? doc.id;
             return (
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- options are driven by the combobox input's arrow/Enter keys (aria-activedescendant)
               <li
                 key={hit.id}
                 id={`node-search-${i}`}

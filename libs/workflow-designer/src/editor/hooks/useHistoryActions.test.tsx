@@ -1,4 +1,5 @@
 import { act } from '@testing-library/react';
+import { useEffect } from 'react';
 
 import { loadFixture } from '../inspector/inspectorTestUtils';
 import { useHistoryActions } from './useHistoryActions';
@@ -15,7 +16,11 @@ vi.mock('@xyflow/react', async (importOriginal) => {
 
 let actions: ReturnType<typeof useHistoryActions>;
 function Harness() {
-  actions = useHistoryActions();
+  const current = useHistoryActions();
+  // Published from an effect: tests read the latest actions without writing outside render.
+  useEffect(() => {
+    actions = current;
+  });
   return null;
 }
 

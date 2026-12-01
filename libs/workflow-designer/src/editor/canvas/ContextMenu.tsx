@@ -220,7 +220,7 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
       window.removeEventListener('blur', close);
       unsubscribe();
     };
-  }, [close]);
+  }, [workflowStore, close]);
 
   const run = useCallback(
     (fn: () => void) => () => {
@@ -304,9 +304,9 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
                 label: 'Copy id',
                 onSelect: run(() => {
                   const ui = useUiStore.getState();
-                  const write = navigator.clipboard?.writeText(nodeId);
-                  if (!write) return ui.showNotice('Could not copy');
-                  write.then(
+                  const clipboard: Clipboard | undefined = navigator.clipboard;
+                  if (!clipboard) return ui.showNotice('Could not copy');
+                  void clipboard.writeText(nodeId).then(
                     () => ui.showNotice('Copied'),
                     () => ui.showNotice('Could not copy'),
                   );
@@ -361,6 +361,7 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
       { label: 'Select all', keys: keysOf('Select all nodes'), onSelect: run(actions.selectAll) },
     ];
   }, [
+    workflowStore,
     kind,
     many,
     selectedCount,
@@ -573,6 +574,7 @@ function EditPopover({
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape handled here for the input inside; the form itself takes no focus
     <form
       className={styles.edit}
       onSubmit={(e) => {

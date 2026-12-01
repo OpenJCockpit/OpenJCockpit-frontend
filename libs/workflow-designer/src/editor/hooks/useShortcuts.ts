@@ -139,5 +139,5 @@ export function useShortcuts() {
       document.removeEventListener('cut', onCut);
       document.removeEventListener('paste', onPaste);
     };
-  }, [actions, screenToFlowPosition, history]);
+  }, [workflowStore, actions, screenToFlowPosition, history]);
 }

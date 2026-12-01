@@ -43,6 +43,7 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- hover/focus/Escape are delegated from the badge button inside
     <span
       className={`${styles.wrap} nodrag nopan`}
       onMouseEnter={() => setOpen(true)}

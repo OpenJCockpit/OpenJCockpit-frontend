@@ -97,12 +97,14 @@ export default function ProblemsPanel() {
   return (
     <section className={styles.problems} aria-label="Problems">
       {open && (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a focusable separator is the ARIA window-splitter pattern; arrow keys resize it
         <div
           role="separator"
           aria-orientation="horizontal"
           aria-label="Resize problems panel"
           aria-valuenow={height}
           aria-valuemin={MIN_HEIGHT}
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable so the splitter is keyboard-resizable
           tabIndex={0}
           className={styles.resize}
           data-dragging={dragging || undefined}
@@ -175,6 +177,7 @@ export default function ProblemsPanel() {
           </div>
         )}
       </div>
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keydown delegated from the row buttons inside: arrows move focus, Escape closes */}
       <div
         id={LIST_ID}
         className={styles.body}

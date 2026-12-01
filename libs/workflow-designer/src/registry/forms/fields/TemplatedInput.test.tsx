@@ -65,7 +65,7 @@ function Harness({
 const endTypingRun = vi.fn();
 beforeEach(() => endTypingRun.mockClear());
 
-const box = () => screen.getByLabelText('Prompt') as HTMLInputElement;
+const box = () => screen.getByLabelText<HTMLInputElement>('Prompt');
 const options = () => screen.queryAllByRole('option').map((o) => o.textContent);
 
 describe('TemplatedInput autocomplete', () => {
@@ -124,6 +124,7 @@ describe('TemplatedInput autocomplete', () => {
     const user = userEvent.setup();
     const outer = vi.fn();
     render(
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- test double that observes whether Escape bubbles
       <div onKeyDown={outer}>
         <Harness />
       </div>,

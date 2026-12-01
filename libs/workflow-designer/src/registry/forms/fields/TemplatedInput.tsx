@@ -90,7 +90,7 @@ function useReferenceAutocomplete(
     setCaret(pendingCaret.current);
     setAnchor(measureAnchor(ref.current, pendingCaret.current, multiline));
     pendingCaret.current = undefined;
-  }, [value]);
+  }, [multiline, value]);
 
   if (!ctx) return {};
 

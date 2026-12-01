@@ -86,7 +86,7 @@ export function useAutoLayout() {
     } finally {
       setIsLaying(false);
     }
-  }, [fitView]);
+  }, [workflowStore, fitView]);
 
   return { runAutoLayout, isLaying };
 }

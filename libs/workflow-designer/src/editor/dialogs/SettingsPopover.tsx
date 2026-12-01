@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import { useUiStore } from '../uiStore';
@@ -13,10 +13,12 @@ export default function SettingsPopover() {
   const variableCount = useWorkflowStore((s) => s.variables.length);
   const [text, setText] = useState(maxIterations === undefined ? '' : String(maxIterations));
 
-  // Follow the store when another workflow is loaded.
-  useEffect(() => {
+  // Follow the store when another workflow is loaded (adjusting state while rendering, not in an effect).
+  const [seenMax, setSeenMax] = useState(maxIterations);
+  if (seenMax !== maxIterations) {
+    setSeenMax(maxIterations);
     setText(maxIterations === undefined ? '' : String(maxIterations));
-  }, [maxIterations]);
+  }
 
   const onMaxChange = (value: string) => {
     setText(value);

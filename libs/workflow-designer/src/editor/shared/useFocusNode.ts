@@ -26,6 +26,6 @@ export function useFocusNode(): (id: string) => void {
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       void fitView({ nodes: [{ id }], padding: 0.4, maxZoom: 1.2, duration: reduced ? 0 : 300 });
     },
-    [fitView],
+    [workflowStore, fitView],
   );
 }

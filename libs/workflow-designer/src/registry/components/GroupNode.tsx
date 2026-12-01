@@ -25,7 +25,9 @@ function GroupNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (editing) input.current?.select();
+    if (!editing) return;
+    input.current?.focus();
+    input.current?.select();
   }, [editing]);
 
   const start = useCallback(() => {
@@ -57,7 +59,6 @@ function GroupNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
           className={`${styles.editor} nodrag nopan`}
           aria-label="Group title"
           value={draft}
-          autoFocus
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={onKeyDown}
