@@ -10,3 +10,4 @@ export {
   type ImportOutcome,
 } from './persistence';
 export type { CatalogAgent, CatalogSkill, HostCatalog } from './catalog';
+export { WithWorkflowDesignerTranslations } from './translations';

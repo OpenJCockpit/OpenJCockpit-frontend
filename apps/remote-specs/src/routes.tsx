@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Outlet, useNavigate, useParams, type RouteObject } from 'react-router';
 import {
   AddToQueueDialog,
@@ -14,7 +14,24 @@ import {
   useSelectedProject,
   useSettingsLink,
 } from '@openjcockpit/hub-contract';
+import { useTranslation } from '@openjcockpit/i18n';
+import { StatusMessage } from '@openjcockpit/ui';
+import { isGraphDesignerEnabled } from './graphDesignerFlag';
 import { workflowRunPath } from './routePaths';
+
+// Lazy so React Flow and ELK stay out of the remote's main chunk.
+const GraphDesignerPanel = lazy(() => import('./GraphDesignerPanel'));
+
+function GraphDesigner() {
+  const { t } = useTranslation('workflow');
+  return (
+    <Suspense
+      fallback={<StatusMessage variant="loading">{t('design.graphLoading')}</StatusMessage>}
+    >
+      <GraphDesignerPanel />
+    </Suspense>
+  );
+}
 
 /** Every page needs a project: without one the user is sent to project selection and back. */
 function projectRoute(translations: (props: { children: ReactNode }) => ReactNode): {
@@ -83,6 +100,7 @@ function WorkflowPage() {
       initialExecution={workflowId && runId ? { workflowId, runId } : undefined}
       onBack={useBack()}
       header={useHubHeader()}
+      renderGraphDesigner={isGraphDesignerEnabled() ? () => <GraphDesigner /> : undefined}
     />
   );
 }

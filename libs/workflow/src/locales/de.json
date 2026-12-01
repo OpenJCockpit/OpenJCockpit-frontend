@@ -222,10 +222,18 @@
       "runLoadFailed": "Der Workflow dieses Laufs konnte nicht geladen werden — {{error}}",
       "workflowLoadFailed": "Der Workflow konnte nicht geladen werden."
     },
+    "graph": {
+      "title": "Grafischer Workflow-Designer",
+      "intro": "Zeichnen Sie einen Workflow als Graph aus Agents, Tools, Bedingungen und Freigaben. Er öffnet sich im Vollbild. Entwürfe leben nur in diesem Browser-Tab und werden noch nicht gespeichert; mit Export sichern Sie einen.",
+      "open": "Designer öffnen",
+      "close": "Schließen"
+    },
     "design": {
       "tabsLabel": "Design-Bereiche",
+      "graphLoading": "Grafik-Designer wird geladen …",
       "tabs": {
         "workflows": "Workflows",
+        "graph": "Graph",
         "groups": "Gruppen",
         "agents": "Agenten",
         "subagents": "Subagenten",

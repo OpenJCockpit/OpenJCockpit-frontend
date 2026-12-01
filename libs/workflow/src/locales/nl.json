@@ -222,10 +222,18 @@
       "runLoadFailed": "De workflow van deze run kon niet worden geladen — {{error}}",
       "workflowLoadFailed": "De workflow kon niet worden geladen."
     },
+    "graph": {
+      "title": "Grafische workflowontwerper",
+      "intro": "Teken een workflow als graaf van agents, tools, voorwaarden en goedkeuringen. Opent op volledig scherm. Concepten leven alleen in dit browsertabblad en worden nog niet opgeslagen; gebruik Exporteren om er een te bewaren.",
+      "open": "Ontwerper openen",
+      "close": "Sluiten"
+    },
     "design": {
       "tabsLabel": "Ontwerpsecties",
+      "graphLoading": "Grafische ontwerper laden…",
       "tabs": {
         "workflows": "Workflows",
+        "graph": "Graaf",
         "groups": "Groepen",
         "agents": "Agents",
         "subagents": "Subagents",

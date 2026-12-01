@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from '@openjcockpit/i18n';
 import { AgentsPanel } from './panels/agents/AgentsPanel';
 import { GroupsPanel } from './panels/groups/GroupsPanel';
@@ -6,10 +6,19 @@ import { SkillsPanel } from './panels/skills/SkillsPanel';
 import { SubagentsPanel } from './panels/subagents/SubagentsPanel';
 import { WorkflowsPanel } from './panels/workflows/WorkflowsPanel';
 import { Tab, TabNav } from '@openjcockpit/ui';
+import { GraphDesignerLauncher } from './GraphDesignerLauncher';
 
-type DesignTab = 'workflows' | 'groups' | 'agents' | 'subagents' | 'skills';
+type DesignTab = 'workflows' | 'graph' | 'groups' | 'agents' | 'subagents' | 'skills';
 
-export function WorkflowDesign() {
+interface Props {
+  /**
+   * Renders the graph workflow designer. Supplied by the app, because feature libs cannot import
+   * each other; without it there is no Graph tab.
+   */
+  renderGraphDesigner?: () => ReactNode;
+}
+
+export function WorkflowDesign({ renderGraphDesigner }: Props) {
   const { t } = useTranslation('workflow');
   const [tab, setTab] = useState<DesignTab>('workflows');
 
@@ -19,6 +28,11 @@ export function WorkflowDesign() {
         <Tab active={tab === 'workflows'} onClick={() => setTab('workflows')}>
           {t('design.tabs.workflows')}
         </Tab>
+        {renderGraphDesigner && (
+          <Tab active={tab === 'graph'} onClick={() => setTab('graph')}>
+            {t('design.tabs.graph')}
+          </Tab>
+        )}
         <Tab active={tab === 'groups'} onClick={() => setTab('groups')}>
           {t('design.tabs.groups')}
         </Tab>
@@ -34,6 +48,9 @@ export function WorkflowDesign() {
       </TabNav>
 
       {tab === 'workflows' && <WorkflowsPanel />}
+      {tab === 'graph' && renderGraphDesigner && (
+        <GraphDesignerLauncher renderGraphDesigner={renderGraphDesigner} />
+      )}
       {tab === 'groups' && <GroupsPanel />}
       {tab === 'agents' && <AgentsPanel />}
       {tab === 'subagents' && <SubagentsPanel />}
