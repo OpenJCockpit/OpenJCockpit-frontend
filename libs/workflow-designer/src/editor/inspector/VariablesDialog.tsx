@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
-import { selectVariableUsage, useWorkflowStore, workflowStore } from '../../store';
+import { selectVariableUsage, useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import Dialog from '../shared/Dialog';
 import { useFocusIssue } from '../problems/useFocusIssue';
 import { useUiStore } from '../uiStore';
 import VariableRow from './VariableRow';
 
 export default function VariablesDialog() {
+  const workflowStore = useWorkflowStoreApi();
   const open = useUiStore((s) => s.variablesOpen);
   const setOpen = useUiStore((s) => s.setVariablesOpen);
   const variables = useWorkflowStore((s) => s.variables);
@@ -27,7 +28,8 @@ export default function VariablesDialog() {
     <Dialog title="Variables" onClose={() => setOpen(false)}>
       {variables.length === 0 ? (
         <p className="variables__empty">
-          No variables declared. Read one in any templated field with <code>{'{{$vars.name}}'}</code>.
+          No variables declared. Read one in any templated field with{' '}
+          <code>{'{{$vars.name}}'}</code>.
         </p>
       ) : (
         <ul className="variables">

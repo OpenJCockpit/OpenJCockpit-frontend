@@ -1,16 +1,24 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { registry } from '../../registry';
 import { builtInNodeTypes } from '@openjcockpit/workflow-designer-core';
-import { workflowStore } from '../../store';
 import JsonConfigForm from './JsonConfigForm';
 import { loadFixture, node } from './inspectorTestUtils';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 beforeEach(() => loadFixture());
 
 const renderForm = (id: string, type: string, problems: string[] = []) =>
-  render(<JsonConfigForm nodeId={id} type={type} config={node(id).data.config!} entry={registry.get(type)} problems={problems} />);
+  renderWithStore(
+    <JsonConfigForm
+      nodeId={id}
+      type={type}
+      config={node(id).data.config!}
+      entry={registry.get(type)}
+      problems={problems}
+    />,
+  );
 const editor = () => screen.getByLabelText('Config (JSON)');
 
 describe('JsonConfigForm', () => {
@@ -39,7 +47,9 @@ describe('JsonConfigForm', () => {
 
   it('explains an unknown type and offers no reset', () => {
     renderForm('llm1', 'mystery');
-    expect(screen.getByText('Unknown node type "mystery". Its config is kept as-is.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Unknown node type "mystery". Its config is kept as-is.'),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reset to defaults' })).not.toBeInTheDocument();
   });
 
@@ -49,10 +59,10 @@ describe('JsonConfigForm', () => {
     expect(screen.getByText('model: Invalid input')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
     const config = node('llm1').data.config!;
-    expect(config).toEqual(builtInNodeTypes.llm.defaultConfig);
-    expect(config).not.toBe(builtInNodeTypes.llm.defaultConfig);
-    (config as Record<string, unknown>).prompt = 'mutated';
-    expect((builtInNodeTypes.llm.defaultConfig as Record<string, unknown>).prompt).toBe('');
+    expect(config).toEqual(builtInNodeTypes.llm!.defaultConfig);
+    expect(config).not.toBe(builtInNodeTypes.llm!.defaultConfig);
+    config.prompt = 'mutated';
+    expect((builtInNodeTypes.llm!.defaultConfig as Record<string, unknown>).prompt).toBe('');
   });
 
   it('leaves the config reference-equal when opened and blurred', async () => {

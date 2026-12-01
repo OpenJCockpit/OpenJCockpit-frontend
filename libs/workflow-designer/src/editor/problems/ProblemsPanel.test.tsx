@@ -1,14 +1,15 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactFlowProvider } from '@xyflow/react';
 
 import { fixtureDefinition } from '@openjcockpit/workflow-designer-core/testing';
 const triage = fixtureDefinition();
 import { fromDefinition, WorkflowSchema } from '@openjcockpit/workflow-designer-core';
-import { selectIssueCounts, selectSelectedNodeId, workflowStore } from '../../store';
+import { selectIssueCounts, selectSelectedNodeId } from '../../store';
 import { loadFixture } from '../inspector/inspectorTestUtils';
 import ProblemsPanel from './ProblemsPanel';
 import { useUiStore } from '../uiStore';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 const fitView = vi.fn();
 vi.mock('@xyflow/react', async (importOriginal) => {
@@ -29,10 +30,10 @@ afterEach(() => vi.unstubAllGlobals());
 const state = () => workflowStore.getState();
 const renderPanel = (openPanel = true) => {
   act(() => useUiStore.getState().setProblemsOpen(openPanel));
-  return render(
+  return renderWithStore(
     <ReactFlowProvider>
       <ProblemsPanel />
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
 };
 const breakNode = () => act(() => state().updateNodeConfig('llm1', { provider: 5 }));
@@ -40,12 +41,16 @@ const breakNode = () => act(() => state().updateNodeConfig('llm1', { provider: 5
 const loadBadEdge = () =>
   act(() => {
     const def = WorkflowSchema.parse(structuredClone(triage));
-    def.edges[1].source.port = 'nope';
+    def.edges[1]!.source.port = 'nope';
     state().loadWorkflow(fromDefinition(def));
   });
-const count = (level: 'error' | 'warning') => state().issues.filter((i) => i.level === level).length;
+const count = (level: 'error' | 'warning') =>
+  state().issues.filter((i) => i.level === level).length;
 const rows = () => screen.queryAllByRole('listitem');
-const rowLevel = (row: HTMLElement) => within(row).getByLabelText(/^(Error|Warning)$/).getAttribute('aria-label');
+const rowLevel = (row: HTMLElement) =>
+  within(row)
+    .getByLabelText(/^(Error|Warning)$/)
+    .getAttribute('aria-label');
 
 describe('ProblemsPanel', () => {
   it('is collapsed by default with the counts hidden; the toggle opens it and shows them', async () => {
@@ -58,7 +63,9 @@ describe('ProblemsPanel', () => {
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('button', { name: `Errors ${count('error')}` })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: `Warnings ${count('warning')}` })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: `Warnings ${count('warning')}` }),
+    ).toBeInTheDocument();
     expect(rows()).toHaveLength(state().issues.length);
   });
 
@@ -96,16 +103,18 @@ describe('ProblemsPanel', () => {
   it('selects the node for a node issue and animates the view', async () => {
     breakNode();
     renderPanel();
-    await userEvent.click(within(rows()[0]).getByRole('button'));
+    await userEvent.click(within(rows()[0]!).getByRole('button'));
     expect(selectSelectedNodeId(state())).toBe('llm1');
-    expect(fitView).toHaveBeenCalledWith(expect.objectContaining({ nodes: [{ id: 'llm1' }], duration: 300 }));
+    expect(fitView).toHaveBeenCalledWith(
+      expect.objectContaining({ nodes: [{ id: 'llm1' }], duration: 300 }),
+    );
   });
 
   it('uses no animation under reduced motion', async () => {
     stubMotion(true);
     breakNode();
     renderPanel();
-    await userEvent.click(within(rows()[0]).getByRole('button'));
+    await userEvent.click(within(rows()[0]!).getByRole('button'));
     expect(fitView).toHaveBeenCalledWith(expect.objectContaining({ duration: 0 }));
   });
 
@@ -114,16 +123,22 @@ describe('ProblemsPanel', () => {
     renderPanel();
     const button = document.querySelector('[data-code="edge.port-missing"]') as HTMLElement;
     await userEvent.click(button);
-    expect(state().edges.filter((e) => e.selected).map((e) => e.id)).toEqual(['e2']);
+    expect(
+      state()
+        .edges.filter((e) => e.selected)
+        .map((e) => e.id),
+    ).toEqual(['e2']);
     expect(state().nodes.some((n) => n.selected)).toBe(false);
-    expect(fitView).toHaveBeenCalledWith(expect.objectContaining({ nodes: [{ id: 'jev1' }, { id: 'llm1' }] }));
+    expect(fitView).toHaveBeenCalledWith(
+      expect.objectContaining({ nodes: [{ id: 'jev1' }, { id: 'llm1' }] }),
+    );
   });
 
   it('leaves workflow-level issues inert but readable', async () => {
     act(() => state().updateSettings({ maxIterations: undefined }));
     act(() => state().loadWorkflow({ ...state(), nodes: [], edges: [] }));
     renderPanel();
-    const button = within(rows()[0]).getByRole('button');
+    const button = within(rows()[0]!).getByRole('button');
     expect(button).toHaveAttribute('aria-disabled', 'true');
     const before = state().nodes;
     await userEvent.click(button);
@@ -148,9 +163,7 @@ describe('collapsed badges', () => {
     const { errors, warnings } = selectIssueCounts(state());
     expect(errors).toBeGreaterThan(0);
     const button = screen.getByRole('button', { name: /^Problems/ });
-    expect(button).toHaveAccessibleName(
-      new RegExp(`${errors} error${errors === 1 ? '' : 's'}`)
-    );
+    expect(button).toHaveAccessibleName(new RegExp(`${errors} error${errors === 1 ? '' : 's'}`));
     expect(button.querySelector('.problems__badge--error')).toHaveTextContent(String(errors));
     expect(!!button.querySelector('.problems__badge--warning')).toBe(warnings > 0);
   });
@@ -160,7 +173,9 @@ describe('collapsed badges', () => {
     const button = screen.getByRole('button', { name: 'Problems' });
     expect(button.querySelector('.problems__badge')).toBeNull();
     breakNode();
-    expect(screen.getByRole('button', { name: /^Problems/ }).querySelector('.problems__badge--error')).not.toBeNull();
+    expect(
+      screen.getByRole('button', { name: /^Problems/ }).querySelector('.problems__badge--error'),
+    ).not.toBeNull();
   });
 
   it('hides badges while open', () => {

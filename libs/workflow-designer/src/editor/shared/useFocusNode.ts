@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useReactFlow } from '@xyflow/react';
 
-import { workflowStore } from '../../store';
+import { useWorkflowStoreApi } from '../../store';
 
 /**
  * Moves DOM focus onto a node already rendered on the canvas, so the next Tab/Delete/context-menu
@@ -9,11 +9,14 @@ import { workflowStore } from '../../store';
  * first. Silently does nothing for a node not (yet, or no longer) in the DOM.
  */
 export function focusNodeElement(id: string): void {
-  requestAnimationFrame(() => document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)?.focus());
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)?.focus(),
+  );
 }
 
 /** Returns a callback that selects only the given node and brings it into view. Unknown ids do nothing. */
 export function useFocusNode(): (id: string) => void {
+  const workflowStore = useWorkflowStoreApi();
   const { fitView } = useReactFlow();
   return useCallback(
     (id) => {
@@ -23,6 +26,6 @@ export function useFocusNode(): (id: string) => void {
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       void fitView({ nodes: [{ id }], padding: 0.4, maxZoom: 1.2, duration: reduced ? 0 : 300 });
     },
-    [fitView]
+    [fitView],
   );
 }

@@ -29,7 +29,11 @@ describe('parseWorkflowJson', () => {
     ['too large', ' '.repeat(5 * 1024 * 1024 + 1), 'too-large'],
     ['an array', '[]', 'not-object'],
     ['null', 'null', 'not-object'],
-    ['a newer version', JSON.stringify({ schemaVersion: LATEST_SCHEMA_VERSION + 1 }), 'newer-version'],
+    [
+      'a newer version',
+      JSON.stringify({ schemaVersion: LATEST_SCHEMA_VERSION + 1 }),
+      'newer-version',
+    ],
   ])('%s', (_label, text, kind) => {
     expect(kindOf(text)).toBe(kind);
   });
@@ -39,8 +43,9 @@ describe('parseWorkflowJson', () => {
     delete noName.name;
     const r = parseWorkflowJson(JSON.stringify(noName));
     expect(r.ok).toBe(false);
-    if (!r.ok && r.error.kind === 'invalid') expect(r.error.issues.some((i) => i.path === 'name')).toBe(true);
-    else throw new Error('expected invalid');
+    if (!r.ok && r.error.kind === 'invalid') {
+      expect(r.error.issues.some((i) => i.path === 'name')).toBe(true);
+    } else throw new Error('expected invalid');
   });
 });
 

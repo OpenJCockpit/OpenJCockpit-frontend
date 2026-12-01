@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { workflowJsonSchema } from '@openjcockpit/workflow-designer-core';
-import { prepareDiagramExport, prepareExport, type DiagramFormat, type ExportOutcome } from '../../persistence';
-import { workflowStore } from '../../store';
+import {
+  downloadText,
+  prepareDiagramExport,
+  prepareExport,
+  type DiagramFormat,
+  type ExportOutcome,
+} from '../../persistence';
+import { useWorkflowStoreApi } from '../../store';
 import ExportDialog from './ExportDialog';
-import type { Persistence } from '../shared/persistenceContext';
 import { useUiStore } from '../uiStore';
 
 type Sink = 'download' | 'copy';
@@ -25,9 +30,14 @@ const COPY_LABEL: Record<Format, string> = {
 };
 
 interface Props {
-  persistence: Persistence;
   warningCount: number;
+  /** Saves text as a file. Injectable so tests need no DOM download. */
+  download?: (text: string, filename: string) => void;
+  /** Copies text to the clipboard. Injectable for the same reason. */
+  copyText?: (text: string) => Promise<void>;
 }
+
+const copyToClipboard = (text: string) => navigator.clipboard.writeText(text);
 
 /**
  * Replaces the toolbar's flat Export/Copy JSON buttons with one popover offering all four export
@@ -36,7 +46,12 @@ interface Props {
  * issues (see exporters-spec.md's "Findings"); only an `unrepresentable` open workflow blocks the
  * Workflow/Mermaid/DOT rows, and the JSON Schema row is never blocked at all.
  */
-export default function ExportMenu({ persistence, warningCount }: Props) {
+export default function ExportMenu({
+  warningCount,
+  download = downloadText,
+  copyText = copyToClipboard,
+}: Props) {
+  const workflowStore = useWorkflowStoreApi();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const [blocked, setBlocked] = useState<{ outcome: Blocked; format: Format; sink: Sink }>();
@@ -66,12 +81,12 @@ export default function ExportMenu({ persistence, warningCount }: Props) {
 
   const finish = async (sink: Sink, format: Format, text: string, filename: string) => {
     if (sink === 'download') {
-      persistence.download(text, filename);
+      download(text, filename);
       setOpen(false);
       return;
     }
     try {
-      await persistence.copyText(text);
+      await copyText(text);
       setCopyStatus({ ok: true, text: `Copied ${COPY_LABEL[format]}` });
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
@@ -100,12 +115,23 @@ export default function ExportMenu({ persistence, warningCount }: Props) {
   };
 
   const doJsonSchema = (sink: Sink) => {
-    void finish(sink, 'jsonSchema', JSON.stringify(workflowJsonSchema(), null, 2) + '\n', 'workflow.schema.json');
+    void finish(
+      sink,
+      'jsonSchema',
+      JSON.stringify(workflowJsonSchema(), null, 2) + '\n',
+      'workflow.schema.json',
+    );
   };
 
   return (
     <div className="export-menu" ref={rootRef}>
-      <button type="button" aria-label="Export" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)}>
+      <button
+        type="button"
+        aria-label="Export"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((v) => !v)}
+      >
         Export ▾
       </button>
       {copyStatus &&
@@ -125,10 +151,22 @@ export default function ExportMenu({ persistence, warningCount }: Props) {
           onDownload={() => doWorkflow('download')}
           onCopy={() => doWorkflow('copy')}
         />
-        <Row label={ROW_LABEL.mermaid} onDownload={() => doDiagram('mermaid', 'download')} onCopy={() => doDiagram('mermaid', 'copy')} />
-        <Row label={ROW_LABEL.dot} onDownload={() => doDiagram('dot', 'download')} onCopy={() => doDiagram('dot', 'copy')} />
+        <Row
+          label={ROW_LABEL.mermaid}
+          onDownload={() => doDiagram('mermaid', 'download')}
+          onCopy={() => doDiagram('mermaid', 'copy')}
+        />
+        <Row
+          label={ROW_LABEL.dot}
+          onDownload={() => doDiagram('dot', 'download')}
+          onCopy={() => doDiagram('dot', 'copy')}
+        />
         <hr className="export-menu__divider" />
-        <Row label={ROW_LABEL.jsonSchema} onDownload={() => doJsonSchema('download')} onCopy={() => doJsonSchema('copy')} />
+        <Row
+          label={ROW_LABEL.jsonSchema}
+          onDownload={() => doJsonSchema('download')}
+          onCopy={() => doJsonSchema('copy')}
+        />
       </div>
       {warningCount > 0 && (
         <span id="export-warnings" className="visually-hidden">
@@ -155,11 +193,26 @@ export default function ExportMenu({ persistence, warningCount }: Props) {
   );
 }
 
-function Row({ label, describedBy, onDownload, onCopy }: { label: string; describedBy?: string; onDownload(): void; onCopy(): void }) {
+function Row({
+  label,
+  describedBy,
+  onDownload,
+  onCopy,
+}: {
+  label: string;
+  describedBy?: string;
+  onDownload(): void;
+  onCopy(): void;
+}) {
   return (
     <div className="export-menu__row" role="menuitem">
       <span className="export-menu__row-label">{label}</span>
-      <button type="button" aria-label={`Download ${label}`} aria-describedby={describedBy} onClick={onDownload}>
+      <button
+        type="button"
+        aria-label={`Download ${label}`}
+        aria-describedby={describedBy}
+        onClick={onDownload}
+      >
         Download
       </button>
       <button type="button" aria-label={`Copy ${label}`} onClick={onCopy}>

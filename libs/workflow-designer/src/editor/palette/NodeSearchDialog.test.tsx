@@ -1,14 +1,14 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactFlowProvider } from '@xyflow/react';
 
-import { workflowStore } from '../../store';
 import { loadFixture } from '../inspector/inspectorTestUtils';
 import NodeSearchDialog from './NodeSearchDialog';
 import { setMacOverride } from '../shared/shortcuts';
 import ShortcutsDialog from '../dialogs/ShortcutsDialog';
 import { useUiStore } from '../uiStore';
 import { useShortcuts } from '../hooks/useShortcuts';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 const fitView = vi.fn();
 vi.mock('@xyflow/react', async (importOriginal) => {
@@ -27,12 +27,16 @@ function Harness() {
   );
 }
 const mount = () =>
-  render(
+  renderWithStore(
     <ReactFlowProvider>
       <Harness />
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
-const selected = () => workflowStore.getState().nodes.filter((n) => n.selected).map((n) => n.id);
+const selected = () =>
+  workflowStore
+    .getState()
+    .nodes.filter((n) => n.selected)
+    .map((n) => n.id);
 const options = () => screen.queryAllByRole('option').map((o) => o.textContent);
 
 beforeEach(() => {
@@ -86,11 +90,11 @@ describe('NodeSearchDialog', () => {
     expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{ArrowDown}');
     expect(screen.getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true');
-    expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[1].id);
+    expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[1]!.id);
     await userEvent.keyboard('{End}');
     expect(screen.getAllByRole('option').slice(-1)[0]).toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{Home}{Enter}');
-    const first = workflowStore.getState().nodes[0].id;
+    const first = workflowStore.getState().nodes[0]!.id;
     expect(selected()).toEqual([first]);
     expect(fitView).toHaveBeenCalledWith(expect.objectContaining({ nodes: [{ id: first }] }));
     expect(screen.queryByRole('dialog')).toBeNull();

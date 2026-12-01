@@ -1,6 +1,12 @@
 import type { Edge } from '@xyflow/react';
 
-import { isAnnotationNode, isGroupNode, isWorkflowNode, nodeLabelOf, type AppNode } from '@openjcockpit/workflow-designer-core';
+import {
+  isAnnotationNode,
+  isGroupNode,
+  isWorkflowNode,
+  nodeLabelOf,
+  type AppNode,
+} from '@openjcockpit/workflow-designer-core';
 import { registry } from '../../registry';
 import { getNodeType, resolvePort, type Port } from '@openjcockpit/workflow-designer-core';
 
@@ -30,7 +36,11 @@ export function ariaLabelForNode(n: AppNode): string {
 }
 
 /** A node's ports for the given direction, or `undefined` for an unknown type or a config that doesn't currently parse. */
-function portOf(node: AppNode, handle: string | null | undefined, direction: 'in' | 'out'): Port | undefined {
+function portOf(
+  node: AppNode,
+  handle: string | null | undefined,
+  direction: 'in' | 'out',
+): Port | undefined {
   if (!isWorkflowNode(node)) return undefined;
   const def = getNodeType(node.type ?? '');
   if (!def) return undefined;

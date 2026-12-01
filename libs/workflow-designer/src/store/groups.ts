@@ -143,10 +143,12 @@ export function fitGroup(nodes: AppNode[], groupId: string, rect: Rect): AppNode
   const dx = group.position.x - rect.x;
   const dy = group.position.y - rect.y;
   return nodes.map((n) => {
-    if (n.id === groupId)
-      {return { ...n, position: { x: rect.x, y: rect.y }, width: rect.w, height: rect.h };}
-    if (n.parentId === groupId)
-      {return { ...n, position: { x: n.position.x + dx, y: n.position.y + dy } };}
+    if (n.id === groupId) {
+      return { ...n, position: { x: rect.x, y: rect.y }, width: rect.w, height: rect.h };
+    }
+    if (n.parentId === groupId) {
+      return { ...n, position: { x: n.position.x + dx, y: n.position.y + dy } };
+    }
     return n;
   });
 }

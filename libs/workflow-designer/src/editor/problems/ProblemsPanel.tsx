@@ -1,10 +1,5 @@
-import {
-  useMemo,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
-import { shallow } from "zustand/shallow";
+import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { shallow } from 'zustand/shallow';
 
 import {
   selectEdges,
@@ -12,12 +7,12 @@ import {
   selectIssues,
   selectNodes,
   useWorkflowStore,
-} from "../../store";
-import { focusTargetOf, issueTarget, sortIssues } from "./problems";
-import { useUiStore } from "../uiStore";
-import { useFocusIssue } from "./useFocusIssue";
+} from '../../store';
+import { focusTargetOf, issueTarget, sortIssues } from './problems';
+import { useUiStore } from '../uiStore';
+import { useFocusIssue } from './useFocusIssue';
 
-const LIST_ID = "problems-list";
+const LIST_ID = 'problems-list';
 const MIN_HEIGHT = 80;
 const DEFAULT_HEIGHT = 200;
 const KEY_STEP = 16;
@@ -25,7 +20,7 @@ const KEY_STEP = 16;
 const clampHeight = (h: number) =>
   Math.round(Math.min(Math.max(h, MIN_HEIGHT), window.innerHeight * 0.7));
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export default function ProblemsPanel() {
   const open = useUiStore((s) => s.problemsOpen);
@@ -38,7 +33,7 @@ export default function ProblemsPanel() {
   const [show, setShow] = useState({ error: true, warning: true });
   const [height, setHeight] = useState(DEFAULT_HEIGHT);
   const [dragging, setDragging] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
 
   const onResizeStart = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -48,18 +43,14 @@ export default function ProblemsPanel() {
   // The panel is anchored to the bottom, so dragging up (smaller clientY) grows it.
   const onResizeMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
-    const bottom =
-      e.currentTarget.parentElement!.getBoundingClientRect().bottom;
-    const headerHeight =
-      e.currentTarget.nextElementSibling!.getBoundingClientRect().height;
+    const bottom = e.currentTarget.parentElement!.getBoundingClientRect().bottom;
+    const headerHeight = e.currentTarget.nextElementSibling!.getBoundingClientRect().height;
     setHeight(clampHeight(bottom - e.clientY - headerHeight));
   };
   const onResizeKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
-    setHeight((h) =>
-      clampHeight(h + (e.key === "ArrowUp" ? KEY_STEP : -KEY_STEP)),
-    );
+    setHeight((h) => clampHeight(h + (e.key === 'ArrowUp' ? KEY_STEP : -KEY_STEP)));
   };
 
   const sorted = useMemo(() => sortIssues(issues), [issues]);
@@ -67,9 +58,9 @@ export default function ProblemsPanel() {
   const visible = sorted.filter(
     (i) =>
       show[i.level] &&
-      (needle === "" ||
-        [i.message, i.path, i.code, issueTarget(i, nodes, edges).label].some(
-          (text) => text?.toLowerCase().includes(needle),
+      (needle === '' ||
+        [i.message, i.path, i.code, issueTarget(i, nodes, edges).label].some((text) =>
+          text?.toLowerCase().includes(needle),
         )),
   );
 
@@ -82,28 +73,23 @@ export default function ProblemsPanel() {
 
   // Up/Down/Home/End move focus between rows; Escape closes the panel.
   const onListKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape") {
+    if (e.key === 'Escape') {
       setOpen(false);
       return;
     }
-    if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
-    const buttons = Array.from(
-      e.currentTarget.querySelectorAll<HTMLButtonElement>("li button"),
-    );
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('li button'));
     if (buttons.length === 0) return;
     const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (current === -1 && e.target !== e.currentTarget) return;
     e.preventDefault();
     const next =
-      e.key === "Home"
+      e.key === 'Home'
         ? 0
-        : e.key === "End"
+        : e.key === 'End'
           ? buttons.length - 1
-          : Math.min(
-              Math.max(current + (e.key === "ArrowDown" ? 1 : -1), 0),
-              buttons.length - 1,
-            );
-    buttons[next].focus();
+          : Math.min(Math.max(current + (e.key === 'ArrowDown' ? 1 : -1), 0), buttons.length - 1);
+    buttons[next]!.focus();
   };
 
   return (
@@ -136,13 +122,13 @@ export default function ProblemsPanel() {
           {!open && (counts.errors > 0 || counts.warnings > 0) && (
             <>
               <span className="visually-hidden">
-                ,{" "}
+                ,{' '}
                 {[
-                  counts.errors > 0 && plural(counts.errors, "error"),
-                  counts.warnings > 0 && plural(counts.warnings, "warning"),
+                  counts.errors > 0 && plural(counts.errors, 'error'),
+                  counts.warnings > 0 && plural(counts.warnings, 'warning'),
                 ]
                   .filter(Boolean)
-                  .join(", ")}
+                  .join(', ')}
               </span>
               {counts.errors > 0 && (
                 <span aria-hidden className="problems__badge problems__badge--error">
@@ -159,7 +145,7 @@ export default function ProblemsPanel() {
         </button>
         {open && (
           <div role="status" className="problems__counts">
-            {(["error", "warning"] as const).map((level) => (
+            {(['error', 'warning'] as const).map((level) => (
               <button
                 key={level}
                 type="button"
@@ -167,9 +153,7 @@ export default function ProblemsPanel() {
                 aria-pressed={show[level]}
                 onClick={() => setShow({ ...show, [level]: !show[level] })}
               >
-                {level === "error"
-                  ? `Errors ${counts.errors}`
-                  : `Warnings ${counts.warnings}`}
+                {level === 'error' ? `Errors ${counts.errors}` : `Warnings ${counts.warnings}`}
               </button>
             ))}
             <input
@@ -180,9 +164,9 @@ export default function ProblemsPanel() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Escape" && query) {
+                if (e.key === 'Escape' && query) {
                   e.stopPropagation();
-                  setQuery("");
+                  setQuery('');
                 }
               }}
             />
@@ -208,7 +192,7 @@ export default function ProblemsPanel() {
               const target = issueTarget(issue, nodes, edges);
               return (
                 <li
-                  key={`${issue.code}:${issue.nodeId ?? ""}:${issue.edgeId ?? ""}:${issue.path ?? ""}:${index}`}
+                  key={`${issue.code}:${issue.nodeId ?? ''}:${issue.edgeId ?? ''}:${issue.path ?? ''}:${index}`}
                 >
                   <button
                     type="button"
@@ -221,9 +205,9 @@ export default function ProblemsPanel() {
                   >
                     <span
                       className="problems__icon"
-                      aria-label={issue.level === "error" ? "Error" : "Warning"}
+                      aria-label={issue.level === 'error' ? 'Error' : 'Warning'}
                     >
-                      {issue.level === "error" ? "✕" : "!"}
+                      {issue.level === 'error' ? '✕' : '!'}
                     </span>
                     <span className="problems__text">
                       <span className="problems__target">{target.label}</span>

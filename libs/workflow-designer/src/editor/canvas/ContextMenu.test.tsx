@@ -1,19 +1,23 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactFlowProvider } from '@xyflow/react';
 
-import { workflowStore } from '../../store';
 import { memoryClipboard } from './clipboard';
 import ContextMenu from './ContextMenu';
 import { loadFixture } from '../inspector/inspectorTestUtils';
 import { setMacOverride } from '../shared/shortcuts';
 import { useUiStore, type ContextMenuState } from '../uiStore';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 const state = () => workflowStore.getState();
 const ids = () => state().nodes.map((n) => n.id);
-const selected = () => state().nodes.filter((n) => n.selected).map((n) => n.id);
+const selected = () =>
+  state()
+    .nodes.filter((n) => n.selected)
+    .map((n) => n.id);
 
-const open = (target: ContextMenuState['target'], at = { x: 100, y: 80 }) => act(() => useUiStore.getState().openContextMenu({ ...at, target }));
+const open = (target: ContextMenuState['target'], at = { x: 100, y: 80 }) =>
+  act(() => useUiStore.getState().openContextMenu({ ...at, target }));
 const items = () => screen.queryAllByRole('menuitem').map((i) => i.textContent);
 
 beforeEach(() => {
@@ -23,10 +27,10 @@ beforeEach(() => {
     loadFixture();
     useUiStore.setState({ contextMenu: undefined });
   });
-  render(
+  renderWithStore(
     <ReactFlowProvider>
       <ContextMenu />
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
 });
 afterEach(() => setMacOverride(undefined));
@@ -103,7 +107,10 @@ describe('ContextMenu', () => {
 
   it('copies the id and confirms with a notice', async () => {
     const write = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: write },
+      configurable: true,
+    });
     act(() => state().selectNodes(['llm1']));
     open({ kind: 'node', id: 'llm1' });
     fireEvent.click(screen.getByRole('menuitem', { name: 'Copy id' }));
@@ -140,7 +147,7 @@ describe('ContextMenu', () => {
 
   it('edits and clears an edge label, and deletes the edge', async () => {
     const user = userEvent.setup();
-    const edgeId = state().edges[0].id;
+    const edgeId = state().edges[0]!.id;
     open({ kind: 'edge', id: edgeId });
     expect(items().map((i) => i?.replace(/Backspace.*$/, ''))).toEqual(['Edit label…', 'Delete']);
     await user.click(screen.getByRole('menuitem', { name: 'Edit label…' }));
@@ -166,7 +173,13 @@ describe('ContextMenu', () => {
     expect(items()).toContain('Connect to…▸');
 
     // An out-port with no other node in the graph at all: nothing to connect to, so the entry disappears.
-    act(() => state().removeNodes(state().nodes.filter((n) => n.id !== 'llm1').map((n) => n.id)));
+    act(() =>
+      state().removeNodes(
+        state()
+          .nodes.filter((n) => n.id !== 'llm1')
+          .map((n) => n.id),
+      ),
+    );
     open({ kind: 'node', id: 'llm1' });
     expect(items()).not.toContain('Connect…▸');
     expect(items()).not.toContain('Connect to…▸');
@@ -174,7 +187,12 @@ describe('ContextMenu', () => {
 
   // jev1 has three out ports (default 'out' plus the two urgency branches), each its own group in the
   // submenu; several groups can offer the same target ("Draft escalation"), so scope to one group's list.
-  const portGroup = (heading: string) => within(screen.getByText(heading, { selector: '.ctx-menu__heading' }).parentElement!.querySelector('ul')!);
+  const portGroup = (heading: string) =>
+    within(
+      screen
+        .getByText(heading, { selector: '.ctx-menu__heading' })
+        .parentElement!.querySelector('ul')!,
+    );
 
   it('connects from a port group through to a target, and shows a refused pairing disabled with its reason', async () => {
     const user = userEvent.setup();
@@ -182,11 +200,18 @@ describe('ContextMenu', () => {
     open({ kind: 'node', id: 'jev1' });
     await user.click(screen.getByRole('menuitem', { name: /Connect…/ }));
     expect(screen.getByText('out', { selector: '.ctx-menu__heading' })).toBeInTheDocument();
-    expect(screen.getByText('urgency: High', { selector: '.ctx-menu__heading' })).toBeInTheDocument();
+    expect(
+      screen.getByText('urgency: High', { selector: '.ctx-menu__heading' }),
+    ).toBeInTheDocument();
     // Under the default "out" port, "Draft escalation" (llm1) is a single-in-port leaf: click connects directly.
     await user.click(portGroup('out').getByRole('menuitem', { name: 'Draft escalation' }));
     expect(state().edges).toHaveLength(before + 1);
-    expect(state().edges[state().edges.length - 1]).toMatchObject({ source: 'jev1', sourceHandle: 'out', target: 'llm1', targetHandle: 'in' });
+    expect(state().edges[state().edges.length - 1]).toMatchObject({
+      source: 'jev1',
+      sourceHandle: 'out',
+      target: 'llm1',
+      targetHandle: 'in',
+    });
     expect(screen.queryByRole('menu')).toBeNull();
 
     // urgency.high -> llm1.in already exists (from the fixture), so it's offered disabled with why.
@@ -222,13 +247,28 @@ describe('ContextMenu', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Classify' })); // jev1 has 3 out ports -> its own submenu
     await user.click(screen.getByRole('menuitem', { name: 'urgency: Low' }));
     expect(state().edges).toHaveLength(before + 1);
-    expect(state().edges[state().edges.length - 1]).toMatchObject({ source: 'jev1', sourceHandle: 'urgency.low', target: 'out_high', targetHandle: 'in' });
+    expect(state().edges[state().edges.length - 1]).toMatchObject({
+      source: 'jev1',
+      sourceHandle: 'urgency.low',
+      target: 'out_high',
+      targetHandle: 'in',
+    });
   });
 
   it('canvas menu lists canvas actions and disables Paste with an empty clipboard', () => {
     open({ kind: 'pane' });
-    expect(items().map((i) => i?.replace(/(Ctrl|Shift|F$).*$/, ''))).toEqual(['Add node here▸', 'Add note here', 'Paste', 'Auto layout', 'Fit view', 'Select all']);
-    expect(screen.getByRole('menuitem', { name: /Paste/ })).toHaveAttribute('aria-disabled', 'true');
+    expect(items().map((i) => i?.replace(/(Ctrl|Shift|F$).*$/, ''))).toEqual([
+      'Add node here▸',
+      'Add note here',
+      'Paste',
+      'Auto layout',
+      'Fit view',
+      'Select all',
+    ]);
+    expect(screen.getByRole('menuitem', { name: /Paste/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('adds a node at the pointer from the submenu, grouped like the palette', async () => {

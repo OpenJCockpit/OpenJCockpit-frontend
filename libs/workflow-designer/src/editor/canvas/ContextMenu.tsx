@@ -1,10 +1,25 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import { useReactFlow, type Connection, type Edge } from '@xyflow/react';
 
 import { isGroupNode, isWorkflowNode, type AppNode } from '@openjcockpit/workflow-designer-core';
 import { connectionCandidates, portsOf, registry, type ConnectCandidateNode } from '../../registry';
 import type { Port } from '@openjcockpit/workflow-designer-core';
-import { selectEdges, selectNodes, selectSelectedCount, useWorkflowStore, workflowStore, type RenameResult } from '../../store';
+import {
+  selectEdges,
+  selectNodes,
+  selectSelectedCount,
+  useWorkflowStore,
+  type RenameResult,
+  useWorkflowStoreApi,
+} from '../../store';
 import { memoryClipboard } from './clipboard';
 import { snapPosition } from './grid';
 import { groupByCategory, toEntries } from '../palette/paletteGroups';
@@ -36,10 +51,19 @@ interface Item {
 }
 
 /** A leaf (or, with more than one candidate port, a node item with its own port submenu) for one candidate node in a "Connect…" / "Connect to…" menu. */
-function connectNodeItem(candidate: ConnectCandidateNode, onPick: (portId: string) => void, run: (fn: () => void) => () => void): Item {
+function connectNodeItem(
+  candidate: ConnectCandidateNode,
+  onPick: (portId: string) => void,
+  run: (fn: () => void) => () => void,
+): Item {
   if (candidate.ports.length === 1) {
-    const port = candidate.ports[0];
-    return { label: candidate.label, title: port.message, disabled: !port.ok, onSelect: port.ok ? run(() => onPick(port.id)) : undefined };
+    const port = candidate.ports[0]!;
+    return {
+      label: candidate.label,
+      title: port.message,
+      disabled: !port.ok,
+      onSelect: port.ok ? run(() => onPick(port.id)) : undefined,
+    };
   }
   return {
     label: candidate.label,
@@ -70,28 +94,53 @@ function buildConnectItem(
   nodes: AppNode[],
   edges: Edge[],
   run: (fn: () => void) => () => void,
-  afterConnect: () => void
+  afterConnect: () => void,
+  onConnect: (connection: Connection) => void,
 ): Item | undefined {
   const groups = ports
-    .map((port) => ({ port, candidates: connectionCandidates(fromNodeId, port.id, fromDirection, nodes, edges) }))
+    .map((port) => ({
+      port,
+      candidates: connectionCandidates(fromNodeId, port.id, fromDirection, nodes, edges),
+    }))
     .filter((g) => g.candidates.length > 0);
   if (groups.length === 0) return undefined;
 
   const connect = (fromPortId: string, otherNodeId: string, otherPortId: string) => {
     const connection: Connection =
       fromDirection === 'out'
-        ? { source: fromNodeId, sourceHandle: fromPortId, target: otherNodeId, targetHandle: otherPortId }
-        : { source: otherNodeId, sourceHandle: otherPortId, target: fromNodeId, targetHandle: fromPortId };
-    workflowStore.getState().onConnect(connection);
+        ? {
+            source: fromNodeId,
+            sourceHandle: fromPortId,
+            target: otherNodeId,
+            targetHandle: otherPortId,
+          }
+        : {
+            source: otherNodeId,
+            sourceHandle: otherPortId,
+            target: fromNodeId,
+            targetHandle: fromPortId,
+          };
+    onConnect(connection);
     afterConnect();
   };
   const itemsFor = (fromPortId: string, candidates: ConnectCandidateNode[]) =>
-    candidates.map((c) => connectNodeItem(c, (otherPortId) => connect(fromPortId, c.nodeId, otherPortId), run));
+    candidates.map((c) =>
+      connectNodeItem(c, (otherPortId) => connect(fromPortId, c.nodeId, otherPortId), run),
+    );
 
   if (groups.length === 1) {
-    return { label, submenu: [{ heading: label, items: itemsFor(groups[0].port.id, groups[0].candidates) }] };
+    return {
+      label,
+      submenu: [{ heading: label, items: itemsFor(groups[0]!.port.id, groups[0]!.candidates) }],
+    };
   }
-  return { label, submenu: groups.map(({ port, candidates }) => ({ heading: port.label ?? port.id, items: itemsFor(port.id, candidates) })) };
+  return {
+    label,
+    submenu: groups.map(({ port, candidates }) => ({
+      heading: port.label ?? port.id,
+      items: itemsFor(port.id, candidates),
+    })),
+  };
 }
 
 /** The menu opened by right-click. Renders nothing while `uiStore.contextMenu` is unset. */
@@ -101,6 +150,7 @@ export default function ContextMenu() {
 }
 
 function OpenMenu({ menu }: { menu: ContextMenuState }) {
+  const workflowStore = useWorkflowStoreApi();
   const close = useUiStore((s) => s.closeContextMenu);
   const actions = useEditorActions();
   const { screenToFlowPosition } = useReactFlow();
@@ -113,9 +163,17 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
 
   const { kind, id } = menu.target;
   // The node this menu is about: the clicked one, or the only selected one.
-  const nodeId = useWorkflowStore((s) => id ?? (s.nodes.filter((n) => n.selected).length === 1 ? s.nodes.find((n) => n.selected)?.id : undefined));
+  const nodeId = useWorkflowStore(
+    (s) =>
+      id ??
+      (s.nodes.filter((n) => n.selected).length === 1
+        ? s.nodes.find((n) => n.selected)?.id
+        : undefined),
+  );
   const many = kind === 'node' && selectedCount > 1;
-  const groupable = useWorkflowStore((s) => s.nodes.filter((n) => n.selected && !isGroupNode(n)).length);
+  const groupable = useWorkflowStore(
+    (s) => s.nodes.filter((n) => n.selected && !isGroupNode(n)).length,
+  );
   const groupSelected = useWorkflowStore((s) => s.nodes.some((n) => n.selected && isGroupNode(n)));
 
   // Keep the menu on screen.
@@ -131,7 +189,9 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
   // Focus moves in on open and returns on close.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    rootRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"]), input')?.focus();
+    rootRef.current
+      ?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"]), input')
+      ?.focus();
     return () => {
       if (opener && document.contains(opener)) opener.focus?.();
     };
@@ -164,18 +224,36 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
       close();
       fn();
     },
-    [close]
+    [close],
   );
 
   const items: Item[] = useMemo(() => {
     const noun = many ? ` ${selectedCount} nodes` : '';
     if (kind === 'node') {
       return [
-        { label: `Duplicate${noun}`, keys: keysOf('Duplicate selection'), onSelect: run(actions.duplicate) },
-        { label: `Copy${noun}`, keys: keysOf('Copy selection'), onSelect: run(() => actions.copy()) },
+        {
+          label: `Duplicate${noun}`,
+          keys: keysOf('Duplicate selection'),
+          onSelect: run(actions.duplicate),
+        },
+        {
+          label: `Copy${noun}`,
+          keys: keysOf('Copy selection'),
+          onSelect: run(() => actions.copy()),
+        },
         { label: `Cut${noun}`, keys: keysOf('Cut selection'), onSelect: run(() => actions.cut()) },
-        ...(groupable >= 2 ? [{ label: 'Group selection', keys: keysOf('Group selection'), onSelect: run(actions.groupSelection) }] : []),
-        ...(groupSelected ? [{ label: 'Ungroup', keys: keysOf('Ungroup'), onSelect: run(actions.ungroupSelection) }] : []),
+        ...(groupable >= 2
+          ? [
+              {
+                label: 'Group selection',
+                keys: keysOf('Group selection'),
+                onSelect: run(actions.groupSelection),
+              },
+            ]
+          : []),
+        ...(groupSelected
+          ? [{ label: 'Ungroup', keys: keysOf('Ungroup'), onSelect: run(actions.ungroupSelection) }]
+          : []),
         ...(many || !nodeId
           ? []
           : (() => {
@@ -186,9 +264,33 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
               const inPorts = ports.filter((p) => p.direction === 'in');
               const afterConnect = () => focusNodeElement(nodeId);
               const connect =
-                outPorts.length > 0 ? buildConnectItem('Connect…', nodeId, 'out', outPorts, nodes, edges, run, afterConnect) : undefined;
+                outPorts.length > 0
+                  ? buildConnectItem(
+                      'Connect…',
+                      nodeId,
+                      'out',
+                      outPorts,
+                      nodes,
+                      edges,
+                      run,
+                      afterConnect,
+                      workflowStore.getState().onConnect,
+                    )
+                  : undefined;
               const connectTo =
-                inPorts.length > 0 ? buildConnectItem('Connect to…', nodeId, 'in', inPorts, nodes, edges, run, afterConnect) : undefined;
+                inPorts.length > 0
+                  ? buildConnectItem(
+                      'Connect to…',
+                      nodeId,
+                      'in',
+                      inPorts,
+                      nodes,
+                      edges,
+                      run,
+                      afterConnect,
+                      workflowStore.getState().onConnect,
+                    )
+                  : undefined;
               return [connect, connectTo].filter((item): item is Item => item !== undefined);
             })()),
         ...(many || !nodeId
@@ -203,18 +305,26 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
                   if (!write) return ui.showNotice('Could not copy');
                   write.then(
                     () => ui.showNotice('Copied'),
-                    () => ui.showNotice('Could not copy')
+                    () => ui.showNotice('Could not copy'),
                   );
                 }),
               },
             ]),
-        { label: `Delete${noun}`, keys: keysOf('Delete selection'), onSelect: run(actions.deleteSelection) },
+        {
+          label: `Delete${noun}`,
+          keys: keysOf('Delete selection'),
+          onSelect: run(actions.deleteSelection),
+        },
       ];
     }
     if (kind === 'edge') {
       return [
         { label: 'Edit label…', onSelect: () => setEditing('label') },
-        { label: 'Delete', keys: keysOf('Delete selection'), onSelect: run(actions.deleteSelection) },
+        {
+          label: 'Delete',
+          keys: keysOf('Delete selection'),
+          onSelect: run(actions.deleteSelection),
+        },
       ];
     }
     const at = () => screenToFlowPosition({ x: menu.x, y: menu.y });
@@ -237,44 +347,94 @@ function OpenMenu({ menu }: { menu: ContextMenuState }) {
         })),
       },
       { label: 'Add note here', onSelect: run(() => actions.addNote(at())) },
-      { label: 'Paste', keys: keysOf('Paste'), disabled: memoryClipboard.get() === undefined, onSelect: run(() => actions.paste(at())) },
+      {
+        label: 'Paste',
+        keys: keysOf('Paste'),
+        disabled: memoryClipboard.get() === undefined,
+        onSelect: run(() => actions.paste(at())),
+      },
       { label: 'Auto layout', keys: keysOf('Auto layout'), onSelect: run(actions.autoLayout) },
       { label: 'Fit view', keys: keysOf('Fit view'), onSelect: run(actions.fitView) },
       { label: 'Select all', keys: keysOf('Select all nodes'), onSelect: run(actions.selectAll) },
     ];
-  }, [kind, many, selectedCount, groupable, groupSelected, nodeId, nodes, edges, actions, run, screenToFlowPosition, menu.x, menu.y]);
+  }, [
+    kind,
+    many,
+    selectedCount,
+    groupable,
+    groupSelected,
+    nodeId,
+    nodes,
+    edges,
+    actions,
+    run,
+    screenToFlowPosition,
+    menu.x,
+    menu.y,
+  ]);
 
   const style = { left: pos.left, top: pos.top };
   if (editing) {
     return (
       <div ref={rootRef} className="ctx-menu" style={style}>
-        <EditPopover mode={editing} target={editing === 'id' ? (nodeId ?? '') : (id ?? '')} onDone={close} />
+        <EditPopover
+          mode={editing}
+          target={editing === 'id' ? (nodeId ?? '') : (id ?? '')}
+          onDone={close}
+        />
       </div>
     );
   }
   return (
     <div ref={rootRef} className="ctx-menu" style={style} onContextMenu={(e) => e.preventDefault()}>
-      <MenuList items={items} label={kind === 'node' ? 'Node actions' : kind === 'edge' ? 'Edge actions' : 'Canvas actions'} onEscape={close} />
+      <MenuList
+        items={items}
+        label={
+          kind === 'node' ? 'Node actions' : kind === 'edge' ? 'Edge actions' : 'Canvas actions'
+        }
+        onEscape={close}
+      />
     </div>
   );
 }
 
 /** Focus stays on one item at a time (roving), and arrows move it. */
-function MenuList({ items, label, onEscape, onLeave }: { items: Item[]; label: string; onEscape(): void; onLeave?(): void }) {
+function MenuList({
+  items,
+  label,
+  onEscape,
+  onLeave,
+}: {
+  items: Item[];
+  label: string;
+  onEscape(): void;
+  onLeave?(): void;
+}) {
   const ref = useRef<HTMLUListElement>(null);
   const [sub, setSub] = useState<{ index: number; focus: boolean }>();
 
-  const enabled = () => [...(ref.current?.querySelectorAll<HTMLElement>(':scope > li > [role="menuitem"]:not([aria-disabled="true"])') ?? [])];
+  const enabled = () => [
+    ...(ref.current?.querySelectorAll<HTMLElement>(
+      ':scope > li > [role="menuitem"]:not([aria-disabled="true"])',
+    ) ?? []),
+  ];
   const move = (to: 'next' | 'prev' | 'first' | 'last') => {
     const list = enabled();
     if (list.length === 0) return;
     const at = list.indexOf(document.activeElement as HTMLElement);
-    const next = to === 'first' ? 0 : to === 'last' ? list.length - 1 : (at + (to === 'next' ? 1 : list.length - 1)) % list.length;
-    list[next].focus();
+    const next =
+      to === 'first'
+        ? 0
+        : to === 'last'
+          ? list.length - 1
+          : (at + (to === 'next' ? 1 : list.length - 1)) % list.length;
+    list[next]!.focus();
   };
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
-    const index = items.findIndex((_, i) => ref.current?.querySelectorAll(':scope > li')[i]?.contains(document.activeElement));
+    const index = items.findIndex((_, i) =>
+      ref.current?.querySelectorAll(':scope > li')[i]?.contains(document.activeElement),
+    );
     const keys: Record<string, () => void> = {
       ArrowDown: () => move('next'),
       ArrowUp: () => move('prev'),
@@ -322,7 +482,13 @@ function MenuList({ items, label, onEscape, onLeave }: { items: Item[]; label: s
             {item.submenu ? <span aria-hidden="true">▸</span> : item.keys && <kbd>{item.keys}</kbd>}
           </button>
           {item.submenu && sub?.index === i && (
-            <SubMenu groups={item.submenu} focus={sub.focus} onLeave={() => setSub(undefined)} onEscape={onEscape} label={item.label} />
+            <SubMenu
+              groups={item.submenu}
+              focus={sub.focus}
+              onLeave={() => setSub(undefined)}
+              onEscape={onEscape}
+              label={item.label}
+            />
           )}
         </li>
       ))}
@@ -354,7 +520,12 @@ function SubMenu({
           <div className="ctx-menu__heading" role="presentation">
             {g.heading}
           </div>
-          <MenuList items={g.items} label={`${label}: ${g.heading}`} onEscape={onEscape} onLeave={onLeave} />
+          <MenuList
+            items={g.items}
+            label={`${label}: ${g.heading}`}
+            onEscape={onEscape}
+            onLeave={onLeave}
+          />
         </div>
       ))}
     </div>
@@ -362,8 +533,23 @@ function SubMenu({
 }
 
 /** Inline editor for a node id or an edge label, in place of the menu. */
-function EditPopover({ mode, target, onDone }: { mode: 'id' | 'label'; target: string; onDone(): void }) {
-  const initial = useWorkflowStore((s) => (mode === 'id' ? target : typeof s.edges.find((e) => e.id === target)?.label === 'string' ? (s.edges.find((e) => e.id === target)?.label as string) : ''));
+function EditPopover({
+  mode,
+  target,
+  onDone,
+}: {
+  mode: 'id' | 'label';
+  target: string;
+  onDone(): void;
+}) {
+  const workflowStore = useWorkflowStoreApi();
+  const initial = useWorkflowStore((s) =>
+    mode === 'id'
+      ? target
+      : typeof s.edges.find((e) => e.id === target)?.label === 'string'
+        ? (s.edges.find((e) => e.id === target)?.label as string)
+        : '',
+  );
   const [text, setText] = useState(initial);
   const [error, setError] = useState<string>();
 

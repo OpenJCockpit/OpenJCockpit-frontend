@@ -1,25 +1,30 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent } from '@testing-library/react';
 import { ReactFlowProvider } from '@xyflow/react';
 import type { ReactNode } from 'react';
 
-import { workflowStore } from '../../store';
 import { memoryClipboard, serializeFragment } from '../canvas/clipboard';
 import { loadFixture } from '../inspector/inspectorTestUtils';
-import { fixtureDefinition, renderWithPersistence } from '../persistence/persistenceTestUtils';
 import { setMacOverride } from '../shared/shortcuts';
 import ShortcutsDialog from '../dialogs/ShortcutsDialog';
 import { useUiStore } from '../uiStore';
 import { useShortcuts } from './useShortcuts';
+import { fixtureDefinition, renderWithStore, workflowStore } from '../editorTestUtils';
 
 const fitView = vi.fn();
 const screenToFlowPosition = vi.fn((p: { x: number; y: number }) => p);
 vi.mock('@xyflow/react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@xyflow/react')>();
-  return { ...actual, useReactFlow: () => ({ ...actual.useReactFlow(), fitView, screenToFlowPosition }) };
+  return {
+    ...actual,
+    useReactFlow: () => ({ ...actual.useReactFlow(), fitView, screenToFlowPosition }),
+  };
 });
 
 const state = () => workflowStore.getState();
-const selectedIds = () => state().nodes.filter((n) => n.selected).map((n) => n.id);
+const selectedIds = () =>
+  state()
+    .nodes.filter((n) => n.selected)
+    .map((n) => n.id);
 
 let extra: ReactNode = null;
 function Harness() {
@@ -27,10 +32,10 @@ function Harness() {
   return <>{extra}</>;
 }
 const mount = () =>
-  render(
+  renderWithStore(
     <ReactFlowProvider>
       <Harness />
-    </ReactFlowProvider>
+    </ReactFlowProvider>,
   );
 
 const key = (k: string, init: KeyboardEventInit = {}, target: Element | Document = document) => {
@@ -93,12 +98,12 @@ describe('keyboard shortcuts', () => {
     expect(fitView).toHaveBeenCalledWith({ padding: 0.2, duration: 200 });
     key('?', { shiftKey: true });
     expect(view.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
-    expect(view.getByText('Ctrl+S')).toBeInTheDocument();
+    expect(view.getByText('Ctrl+Z')).toBeInTheDocument();
     fireEvent.keyDown(view.getByRole('dialog'), { key: 'Escape' });
     expect(view.queryByRole('dialog')).toBeNull();
   });
 
-  it('ignores keys typed into text fields, except Mod+S', () => {
+  it('ignores keys typed into text fields', () => {
     const input = document.body.appendChild(document.createElement('input'));
     const textarea = document.body.appendChild(document.createElement('textarea'));
     mount();
@@ -121,27 +126,6 @@ describe('keyboard shortcuts', () => {
     key('f');
     expect(selectedIds()).toEqual([]);
     expect(fitView).not.toHaveBeenCalled();
-  });
-
-  it('Mod+S saves now and prevents the browser dialog, even in a text field', () => {
-    const { autosave } = renderWithPersistence(
-      <ReactFlowProvider>
-        <Harness />
-      </ReactFlowProvider>,
-      fixtureDefinition()
-    );
-    autosave.stop();
-    const flush = vi.spyOn(autosave, 'flush');
-    const input = document.body.appendChild(document.createElement('input'));
-    const e = key('s', { ctrlKey: true }, input);
-    expect(e.defaultPrevented).toBe(true);
-    expect(flush).toHaveBeenCalledWith({ force: true });
-    input.remove();
-  });
-
-  it('Mod+S without persistence still prevents default', () => {
-    mount();
-    expect(key('s', { ctrlKey: true }).defaultPrevented).toBe(true);
   });
 });
 
@@ -198,15 +182,19 @@ describe('clipboard events', () => {
     act(() => void fireEvent[name](document, { clipboardData: data }));
     return data;
   };
-  const paste = (text = '') => act(() => void fireEvent.paste(document, { clipboardData: clipboard(text) }));
+  const paste = (text = '') =>
+    act(() => void fireEvent.paste(document, { clipboardData: clipboard(text) }));
 
   it('copy writes an enveloped fragment of the selection', () => {
     mount();
     act(() => state().selectNodes(['llm1']));
     const data = copyEvent('copy');
-    const [type, text] = data.setData.mock.calls[0];
+    const [type, text] = data.setData.mock.calls[0]!;
     expect(type).toBe('text/plain');
-    expect(JSON.parse(text)).toMatchObject({ kind: 'workflow-graph-designer/fragment', version: 1 });
+    expect(JSON.parse(text)).toMatchObject({
+      kind: 'workflow-graph-designer/fragment',
+      version: 1,
+    });
   });
 
   it('copy with nothing selected is left to the browser', () => {
@@ -219,7 +207,7 @@ describe('clipboard events', () => {
     mount();
     act(() => state().selectAllNodes());
     const data = copyEvent('copy');
-    const text = data.setData.mock.calls[0][1] as string;
+    const text = data.setData.mock.calls[0]![1]! as string;
     const before = state().nodes.length;
     paste(text);
     expect(state().nodes).toHaveLength(before * 2);
@@ -236,7 +224,7 @@ describe('clipboard events', () => {
     const data = copyEvent('cut');
     expect(data.setData).toHaveBeenCalled();
     expect(state().nodes.some((n) => n.id === 'llm1')).toBe(false);
-    paste(data.setData.mock.calls[0][1] as string);
+    paste(data.setData.mock.calls[0]![1]! as string);
     expect(state().nodes.some((n) => n.id === 'llm1')).toBe(true);
   });
 
@@ -253,15 +241,29 @@ describe('clipboard events', () => {
     mount();
     const before = state().nodes;
     paste('hello');
-    paste(JSON.stringify({ kind: 'workflow-graph-designer/fragment', version: 2, nodes: [], edges: [] }));
-    paste(JSON.stringify({ kind: 'workflow-graph-designer/fragment', version: 1, nodes: [{ id: 1 }], edges: [] }));
+    paste(
+      JSON.stringify({
+        kind: 'workflow-graph-designer/fragment',
+        version: 2,
+        nodes: [],
+        edges: [],
+      }),
+    );
+    paste(
+      JSON.stringify({
+        kind: 'workflow-graph-designer/fragment',
+        version: 1,
+        nodes: [{ id: 1 }],
+        edges: [],
+      }),
+    );
     expect(state().nodes).toBe(before);
   });
 
   it('pastes into an empty workflow', () => {
     mount();
     act(() => state().selectNodes(['llm1']));
-    const text = copyEvent('copy').setData.mock.calls[0][1] as string;
+    const text = copyEvent('copy').setData.mock.calls[0]![1]! as string;
     act(() => state().reset());
     paste(text);
     expect(state().nodes.map((n) => n.id)).toEqual(['llm1']);
@@ -270,11 +272,13 @@ describe('clipboard events', () => {
   it('staggers repeated pastes of the same content', () => {
     mount();
     act(() => state().selectNodes(['llm1']));
-    const text = copyEvent('copy').setData.mock.calls[0][1] as string;
+    const text = copyEvent('copy').setData.mock.calls[0]![1]! as string;
     paste(text);
     paste(text);
-    const [a, b] = state().nodes.filter((n) => n.selected || n.id.startsWith('llm')).slice(-2);
-    expect(b.position.y - a.position.y).toBe(32);
+    const [a, b] = state()
+      .nodes.filter((n) => n.selected || n.id.startsWith('llm'))
+      .slice(-2);
+    expect(b!.position.y - a!.position.y).toBe(32);
   });
 
   it('leaves text fields alone', () => {
@@ -285,7 +289,12 @@ describe('clipboard events', () => {
     act(() => void fireEvent.copy(input, { clipboardData: data }));
     expect(data.setData).not.toHaveBeenCalled();
     const before = state().nodes;
-    act(() => void fireEvent.paste(input, { clipboardData: clipboard(serializeFragment({ nodes: [], edges: [] })) }));
+    act(
+      () =>
+        void fireEvent.paste(input, {
+          clipboardData: clipboard(serializeFragment({ nodes: [], edges: [] })),
+        }),
+    );
     expect(state().nodes).toBe(before);
     input.remove();
   });

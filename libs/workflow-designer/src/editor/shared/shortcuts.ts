@@ -6,7 +6,6 @@ export interface ShortcutDef {
 
 /** The single source for the cheat sheet. `useShortcuts` implements these. */
 export const SHORTCUTS: ShortcutDef[] = [
-  { keys: 'Mod+S', description: 'Save now' },
   { keys: 'Mod+Z', description: 'Undo' },
   { keys: 'Mod+Shift+Z', description: 'Redo' },
   { keys: 'Mod+K', description: 'Search nodes' },

@@ -1,9 +1,9 @@
-import { act, render } from '@testing-library/react';
+import { act } from '@testing-library/react';
 
-import { workflowStore } from '../../store';
 import { loadFixture } from '../inspector/inspectorTestUtils';
 import { useEditorActions } from './useEditorActions';
 import { useUiStore } from '../uiStore';
+import { renderWithStore, workflowStore } from '../editorTestUtils';
 
 const fitView = vi.fn();
 const screenToFlowPosition = vi.fn((p: { x: number; y: number }) => p);
@@ -12,7 +12,9 @@ vi.mock('@xyflow/react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@xyflow/react')>();
   return { ...actual, useReactFlow: () => ({ fitView, screenToFlowPosition }) };
 });
-vi.mock('../shared/useAutoLayout', () => ({ useAutoLayout: () => ({ runAutoLayout, isLaying: false }) }));
+vi.mock('../shared/useAutoLayout', () => ({
+  useAutoLayout: () => ({ runAutoLayout, isLaying: false }),
+}));
 
 let actions: ReturnType<typeof useEditorActions>;
 function Harness() {
@@ -27,8 +29,13 @@ beforeEach(() => {
     useUiStore.getState().clearNotice();
   });
   document.body.innerHTML = '<div class="react-flow"></div>';
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ width: 1000, height: 800, left: 0, top: 0 } as DOMRect);
-  render(<Harness />);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    width: 1000,
+    height: 800,
+    left: 0,
+    top: 0,
+  } as DOMRect);
+  renderWithStore(<Harness />);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -66,7 +73,7 @@ describe('useEditorActions notices', () => {
       workflowStore.setState((s) => ({
         nodes: s.nodes.map((n) => (n.id === 'llm1' ? { ...n, selected: true } : n)),
         edges: s.edges.map((e) => (e.id === 'e3' ? { ...e, selected: true } : e)),
-      }))
+      })),
     );
     act(() => actions.deleteSelection());
     expect(notice()).toBe('Deleted 1 node, 1 edge');
@@ -85,7 +92,9 @@ describe('useEditorActions notices', () => {
   });
 
   it('announces auto-layout only for the user-invoked call, not when the graph is empty', async () => {
-    act(() => workflowStore.getState().removeNodes(workflowStore.getState().nodes.map((n) => n.id)));
+    act(() =>
+      workflowStore.getState().removeNodes(workflowStore.getState().nodes.map((n) => n.id)),
+    );
     act(() => actions.autoLayout());
     expect(runAutoLayout).not.toHaveBeenCalled();
     expect(notice()).toBeUndefined();

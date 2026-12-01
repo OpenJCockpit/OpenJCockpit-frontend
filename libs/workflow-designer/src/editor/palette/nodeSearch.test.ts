@@ -25,7 +25,10 @@ describe('searchNodes', () => {
 
   it('is case-insensitive and matches camel-case word starts', () => {
     expect(ids('TRIAGE', [doc('x', { label: 'Triage' })])).toEqual(['x']);
-    const hits = searchNodes('bot', [doc('a', { label: 'xtriagebot' }), doc('b', { label: 'triageBot' })]);
+    const hits = searchNodes('bot', [
+      doc('a', { label: 'xtriagebot' }),
+      doc('b', { label: 'triageBot' }),
+    ]);
     expect(hits.map((h) => h.id)).toEqual(['b', 'a']);
   });
 
@@ -39,7 +42,10 @@ describe('searchNodes', () => {
   });
 
   it('searches the summary and templated text at the lowest weight', () => {
-    const hits = searchNodes('refund', [doc('a', { summary: 'refund policy' }), doc('b', { text: 'Hello\nrefund me' })]);
+    const hits = searchNodes('refund', [
+      doc('a', { summary: 'refund policy' }),
+      doc('b', { text: 'Hello\nrefund me' }),
+    ]);
     expect(hits.map((h) => [h.id, h.field])).toEqual([
       ['a', 'text'],
       ['b', 'text'],
@@ -55,7 +61,10 @@ describe('searchNodes', () => {
     const [hit] = searchNodes('ag', [doc('x', { label: 'Triage' })]);
     expect(hit).toMatchObject({ id: 'x', field: 'label', ranges: [[3, 5]] });
     const [sub] = searchNodes('tge', [doc('x', { label: 'Triage' })]);
-    expect(sub.ranges).toEqual([[0, 1], [4, 6]]);
+    expect(sub!.ranges).toEqual([
+      [0, 1],
+      [4, 6],
+    ]);
   });
 
   it('filters with is:error, is:warning and type:', () => {
@@ -77,12 +86,22 @@ describe('searchNodes', () => {
   });
 
   it('lists errors first, then document order, for an empty query', () => {
-    const docs = [doc('a'), doc('b', { level: 'error' }), doc('c', { level: 'warning' }), doc('d', { level: 'error' })];
+    const docs = [
+      doc('a'),
+      doc('b', { level: 'error' }),
+      doc('c', { level: 'warning' }),
+      doc('d', { level: 'error' }),
+    ];
     expect(ids('', docs)).toEqual(['b', 'd', 'a', 'c']);
   });
 
   it('keeps document order for equal scores', () => {
-    expect(ids('n', [doc('n2'), doc('n1'), doc('n3')].map((d) => ({ ...d, label: 'node' })))).toEqual(['n2', 'n1', 'n3']);
+    expect(
+      ids(
+        'n',
+        [doc('n2'), doc('n1'), doc('n3')].map((d) => ({ ...d, label: 'node' })),
+      ),
+    ).toEqual(['n2', 'n1', 'n3']);
   });
 
   it('caps the result list', () => {

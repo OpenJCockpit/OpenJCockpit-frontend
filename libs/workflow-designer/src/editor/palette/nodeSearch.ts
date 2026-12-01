@@ -50,7 +50,12 @@ export function buildSearchDocs(nodes: AppNode[], issues: ValidationIssue[]): Se
     let text = '';
     if (entry) {
       const parsed = entry.def.configSchema.safeParse(n.data.config);
-      if (parsed.success) text = entry.def.templatedFields(parsed.data).map((f) => f.value).join('\n');
+      if (parsed.success) {
+        text = entry.def
+          .templatedFields(parsed.data)
+          .map((f) => f.value)
+          .join('\n');
+      }
     }
     return {
       id: n.id,
@@ -94,7 +99,10 @@ function matchTerm(term: string, text: string): Match | undefined {
   if (hay === term) return { score: 100, ranges: [[0, term.length]] };
   if (hay.startsWith(term)) return { score: 80, ranges: [[0, term.length]] };
   for (let i = hay.indexOf(term); i !== -1; i = hay.indexOf(term, i + 1)) {
-    const boundary = !isWordChar(hay[i - 1]) || (text[i] !== text[i].toLowerCase() && text[i - 1] === text[i - 1].toLowerCase());
+    const boundary =
+      !isWordChar(hay.charAt(i - 1)) ||
+      (text.charAt(i) !== text.charAt(i).toLowerCase() &&
+        text.charAt(i - 1) === text.charAt(i - 1).toLowerCase());
     if (boundary) return { score: 60, ranges: [[i, i + term.length]] };
   }
   const at = hay.indexOf(term);
@@ -129,7 +137,8 @@ function scoreDoc(terms: string[], doc: SearchDoc): SearchHit | undefined {
   let total = 0;
   let best: SearchHit | undefined;
   for (const term of terms) {
-    let top: { score: number; field: SearchHit['field']; ranges: Array<[number, number]> } | undefined;
+    let top:
+      { score: number; field: SearchHit['field']; ranges: Array<[number, number]> } | undefined;
     for (const [field, value] of fields) {
       const m = matchTerm(term, value);
       if (!m) continue;
@@ -153,13 +162,17 @@ export function searchNodes(query: string, docs: SearchDoc[]): SearchHit[] {
   const pool = docs.filter(
     (d) =>
       (q.level === undefined || d.level === q.level) &&
-      (q.type === undefined || d.type.toLowerCase().includes(q.type) || d.typeLabel.toLowerCase().includes(q.type))
+      (q.type === undefined ||
+        d.type.toLowerCase().includes(q.type) ||
+        d.typeLabel.toLowerCase().includes(q.type)),
   );
 
   if (q.terms.length === 0) {
     const errors = pool.filter((d) => d.level === 'error');
     const rest = pool.filter((d) => d.level !== 'error');
-    return [...errors, ...rest].slice(0, MAX_RESULTS).map((d) => ({ id: d.id, score: 0, ranges: [], field: 'id' }));
+    return [...errors, ...rest]
+      .slice(0, MAX_RESULTS)
+      .map((d) => ({ id: d.id, score: 0, ranges: [], field: 'id' }));
   }
 
   const hits: Array<{ hit: SearchHit; index: number }> = [];

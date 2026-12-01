@@ -1,9 +1,18 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { useReactFlow, type XYPosition } from '@xyflow/react';
 
-import { isAnnotationNode, isGroupNode, isWorkflowNode } from '@openjcockpit/workflow-designer-core';
+import {
+  isAnnotationNode,
+  isGroupNode,
+  isWorkflowNode,
+} from '@openjcockpit/workflow-designer-core';
 import { registry } from '../../registry';
-import { selectSelectedFragment, workflowStore, type GraphFragment } from '../../store';
+import {
+  selectSelectedFragment,
+  type GraphFragment,
+  type WorkflowStoreApi,
+  useWorkflowStoreApi,
+} from '../../store';
 import { fragmentOrigin, memoryClipboard, serializeFragment } from '../canvas/clipboard';
 import { GRID_SIZE, snapPosition } from '../canvas/grid';
 import { useAutoLayout } from '../shared/useAutoLayout';
@@ -16,7 +25,7 @@ const PASTE_STAGGER = 32;
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
 /** What a freshly added node reads as in "Added …": its type's label, or "note"/"group" for an annotation. */
-function typeLabelOf(id: string): string {
+function typeLabelOf(workflowStore: WorkflowStoreApi, id: string): string {
   const n = workflowStore.getState().nodes.find((node) => node.id === id);
   if (!n) return 'node';
   if (isAnnotationNode(n)) return n.data.annotation.kind === 'group' ? 'group' : 'note';
@@ -24,18 +33,24 @@ function typeLabelOf(id: string): string {
 }
 
 /** Announces nodes just added: the single node's type when there's one, a count otherwise. */
-function announceAdded(ids: string[]) {
+function announceAdded(workflowStore: WorkflowStoreApi, ids: string[]) {
   if (ids.length === 0) return;
-  useUiStore.getState().showNotice(ids.length === 1 ? `Added ${typeLabelOf(ids[0])}` : `Added ${plural(ids.length, 'node')}`);
+  useUiStore
+    .getState()
+    .showNotice(
+      ids.length === 1
+        ? `Added ${typeLabelOf(workflowStore, ids[0]!)}`
+        : `Added ${plural(ids.length, 'node')}`,
+    );
 }
 
 /** Duplicates the selection, leaving DOM focus on the first new node. Exposed for the inspector button. */
-export function duplicateSelection(): string[] {
+export function duplicateSelection(workflowStore: WorkflowStoreApi): string[] {
   const fragment = selectSelectedFragment(workflowStore.getState());
   if (fragment.nodes.length === 0) return [];
   const ids = workflowStore.getState().insertFragment(fragment, DUPLICATE_OFFSET);
   if (ids[0]) focusNodeElement(ids[0]);
-  announceAdded(ids);
+  announceAdded(workflowStore, ids);
   return ids;
 }
 
@@ -62,6 +77,7 @@ export interface EditorActions {
 
 /** The editor's selection and canvas actions, shared by keyboard shortcuts and the context menu. Mount inside ReactFlowProvider. */
 export function useEditorActions(): EditorActions {
+  const workflowStore = useWorkflowStoreApi();
   const { fitView, screenToFlowPosition } = useReactFlow();
   const { runAutoLayout } = useAutoLayout();
   const pasted = useRef({ key: '', count: 0 });
@@ -86,20 +102,27 @@ export function useEditorActions(): EditorActions {
       let target = at;
       if (!target) {
         const rect = document.querySelector('.react-flow')?.getBoundingClientRect();
-        target = rect ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }) : { x: 0, y: 0 };
+        target = rect
+          ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+          : { x: 0, y: 0 };
       }
       const origin = fragmentOrigin(fragment);
-      const snapped = snapPosition({ x: target.x + stagger, y: target.y + stagger }, useUiStore.getState().snapToGrid);
-      const ids = workflowStore.getState().insertFragment(fragment, { x: snapped.x - origin.x, y: snapped.y - origin.y });
+      const snapped = snapPosition(
+        { x: target.x + stagger, y: target.y + stagger },
+        useUiStore.getState().snapToGrid,
+      );
+      const ids = workflowStore
+        .getState()
+        .insertFragment(fragment, { x: snapped.x - origin.x, y: snapped.y - origin.y });
       if (ids[0]) focusNodeElement(ids[0]);
-      announceAdded(ids);
+      announceAdded(workflowStore, ids);
     },
-    [screenToFlowPosition]
+    [screenToFlowPosition],
   );
 
   return useMemo(
     () => ({
-      duplicate: () => void duplicateSelection(),
+      duplicate: () => void duplicateSelection(workflowStore),
       copy: (data) => copy(data),
       cut: (data) => copy(data, true),
       paste: (at) => {
@@ -114,9 +137,10 @@ export function useEditorActions(): EditorActions {
         // Same tick, so undo restores both at once.
         if (nodeIds.length > 0) removeNodes(nodeIds);
         if (edgeIds.length > 0) removeEdges(edgeIds);
-        const parts = [nodeIds.length > 0 && plural(nodeIds.length, 'node'), edgeIds.length > 0 && plural(edgeIds.length, 'edge')].filter(
-          (p): p is string => !!p
-        );
+        const parts = [
+          nodeIds.length > 0 && plural(nodeIds.length, 'node'),
+          edgeIds.length > 0 && plural(edgeIds.length, 'edge'),
+        ].filter((p): p is string => !!p);
         if (parts.length > 0) useUiStore.getState().showNotice(`Deleted ${parts.join(', ')}`);
       },
       selectAll: () => workflowStore.getState().selectAllNodes(),
@@ -134,11 +158,15 @@ export function useEditorActions(): EditorActions {
         let target = at;
         if (!target) {
           const rect = document.querySelector('.react-flow')?.getBoundingClientRect();
-          target = rect ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }) : { x: 0, y: 0 };
+          target = rect
+            ? screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+            : { x: 0, y: 0 };
         }
-        const id = workflowStore.getState().addNote(snapPosition(target, useUiStore.getState().snapToGrid));
+        const id = workflowStore
+          .getState()
+          .addNote(snapPosition(target, useUiStore.getState().snapToGrid));
         focusNodeElement(id);
-        announceAdded([id]);
+        announceAdded(workflowStore, [id]);
       },
       groupSelection: () => {
         const { nodes, groupNodes } = workflowStore.getState();
@@ -149,6 +177,6 @@ export function useEditorActions(): EditorActions {
         for (const n of nodes) if (n.selected && isGroupNode(n)) ungroup(n.id);
       },
     }),
-    [copy, pasteFragment, fitView, runAutoLayout, screenToFlowPosition]
+    [copy, pasteFragment, fitView, runAutoLayout, screenToFlowPosition],
   );
 }

@@ -19,10 +19,12 @@ export default function Dialog({ title, onClose, children, className, initialFoc
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    const first = (initialFocus ? ref.current?.querySelector<HTMLElement>(initialFocus) : null) ?? ref.current?.querySelector<HTMLElement>(FOCUSABLE);
+    const first =
+      (initialFocus ? ref.current?.querySelector<HTMLElement>(initialFocus) : null) ??
+      ref.current?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus();
     return () => opener?.focus?.();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on open only
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on open only
   }, []);
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -32,10 +34,12 @@ export default function Dialog({ title, onClose, children, className, initialFoc
       return;
     }
     if (e.key !== 'Tab') return;
-    const items = [...(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter((el) => !el.hasAttribute('disabled'));
+    const items = [...(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter(
+      (el) => !el.hasAttribute('disabled'),
+    );
     if (items.length === 0) return;
-    const first = items[0];
-    const last = items[items.length - 1];
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
     const active = document.activeElement;
     if (e.shiftKey && (active === first || !ref.current?.contains(active))) {
       e.preventDefault();
@@ -53,7 +57,14 @@ export default function Dialog({ title, onClose, children, className, initialFoc
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div ref={ref} className={className ? `dialog ${className}` : 'dialog'} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
+      <div
+        ref={ref}
+        className={className ? `dialog ${className}` : 'dialog'}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onKeyDown={onKeyDown}
+      >
         <div className="dialog__header">
           <h2 id={titleId}>{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose}>
