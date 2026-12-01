@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { Trans, useTranslation } from '@openjcockpit/i18n';
+
 import { selectVariableUsage, useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import Dialog, { DialogActions } from '../shared/Dialog';
 import { useFocusIssue } from '../problems/useFocusIssue';
@@ -8,6 +10,7 @@ import VariableRow from './VariableRow';
 import styles from './Variables.module.scss';
 
 export default function VariablesDialog() {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const open = useUiStore((s) => s.variablesOpen);
   const setOpen = useUiStore((s) => s.setVariablesOpen);
@@ -26,11 +29,15 @@ export default function VariablesDialog() {
   };
 
   return (
-    <Dialog title="Variables" onClose={() => setOpen(false)}>
+    <Dialog title={t('variables.title')} onClose={() => setOpen(false)}>
       {variables.length === 0 ? (
         <p className={styles.empty}>
-          No variables declared. Read one in any templated field with{' '}
-          <code>{'{{$vars.name}}'}</code>.
+          <Trans
+            ns="workflowDesigner"
+            i18nKey="variables.empty"
+            components={{ code: <code /> }}
+            values={{ example: '{{$vars.name}}' }}
+          />
         </p>
       ) : (
         <ul className={styles.list}>
@@ -48,7 +55,7 @@ export default function VariablesDialog() {
       )}
       <DialogActions>
         <button type="button" onClick={() => setAdded(workflowStore.getState().addVariable())}>
-          Add variable
+          {t('variables.add')}
         </button>
       </DialogActions>
     </Dialog>

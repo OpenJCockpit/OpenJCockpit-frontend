@@ -1,0 +1,549 @@
+{
+  "workflowDesigner": {
+    "level": {
+      "error": "Error",
+      "warning": "Warning"
+    },
+    "dialog": {
+      "close": "Close",
+      "cancel": "Cancel"
+    },
+    "toolbar": {
+      "withShortcut": "{{label}} ({{keys}})",
+      "undo": "Undo",
+      "redo": "Redo",
+      "autoLayout": "Auto layout",
+      "addNote": "Add note",
+      "group": "Group selection",
+      "ungroup": "Ungroup",
+      "jump": "Jump to node",
+      "workflowName": "Workflow name",
+      "shortcuts": "Keyboard shortcuts",
+      "import": "Import…",
+      "importFile": "Import workflow file"
+    },
+    "editor": {
+      "toggleSnap": "Toggle snap to grid",
+      "snapOn": "Snap to grid (on)",
+      "snapOff": "Snap to grid (off)",
+      "toggleMinimap": "Toggle minimap",
+      "minimapOn": "Minimap (on)",
+      "minimapOff": "Minimap (off)",
+      "moveMinimap": "Move minimap",
+      "moveMinimapNow": "Move minimap (now {{position}})",
+      "position": {
+        "bottom-right": "bottom right",
+        "bottom-left": "bottom left"
+      },
+      "dropHint": "Drop a workflow .json to import"
+    },
+    "contextMenu": {
+      "nodeId": "Node id",
+      "edgeLabel": "Edge label",
+      "duplicate": "Duplicate",
+      "duplicateMany": "Duplicate {{count}} nodes",
+      "copy": "Copy",
+      "copyMany": "Copy {{count}} nodes",
+      "cut": "Cut",
+      "cutMany": "Cut {{count}} nodes",
+      "delete": "Delete",
+      "deleteMany": "Delete {{count}} nodes",
+      "deleteEdge": "Delete",
+      "group": "Group selection",
+      "ungroup": "Ungroup",
+      "connect": "Connect…",
+      "connectTo": "Connect to…",
+      "renameId": "Rename id…",
+      "copyId": "Copy id",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "editLabel": "Edit label…",
+      "addNode": "Add node here",
+      "added": "Added {{label}}",
+      "addNote": "Add note here",
+      "paste": "Paste",
+      "autoLayout": "Auto layout",
+      "fitView": "Fit view",
+      "selectAll": "Select all",
+      "actions": {
+        "node": "Node actions",
+        "edge": "Edge actions",
+        "pane": "Canvas actions"
+      },
+      "errors": {
+        "invalidId": "Use lowercase letters, digits and underscores, starting with a letter.",
+        "duplicateId": "Another node already uses this id.",
+        "notFound": "The node no longer exists."
+      }
+    },
+    "nodeHeader": {
+      "idRule": "Use lowercase letters, digits and underscores, starting with a letter.",
+      "idDuplicate": "That id is used by another node.",
+      "idHint": "Used in references as {{reference}}.",
+      "id": "Id",
+      "label": "Label",
+      "join": "Join",
+      "joinAny": "Any incoming edge",
+      "joinAll": "All incoming edges",
+      "joinHint": "When several edges arrive, run after the first (any) or wait for all active ones."
+    },
+    "settings": {
+      "title": "Workflow settings",
+      "description": "Description",
+      "maxIterations": "Max iterations",
+      "variables": "Variables ({{count}})…"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "keys": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "search": "Search nodes",
+        "selectAll": "Select all nodes",
+        "clear": "Clear selection",
+        "duplicate": "Duplicate selection",
+        "copy": "Copy selection",
+        "cut": "Cut selection",
+        "group": "Group selection",
+        "ungroup": "Ungroup",
+        "paste": "Paste",
+        "delete": "Delete selection",
+        "fit": "Fit view",
+        "layout": "Auto layout",
+        "help": "Show this list"
+      }
+    },
+    "inspector": {
+      "title": "Node inspector",
+      "selection_zero": "Select a node to edit it.",
+      "selection_one": "Select a node to edit it.",
+      "selection_other": "{{count}} nodes selected. Select one to edit it.",
+      "duplicate": "Duplicate",
+      "ungroup": "Ungroup",
+      "problems": "Problems"
+    },
+    "jsonConfig": {
+      "reset": "Reset to defaults",
+      "unknownType": "Unknown node type \"{{type}}\". Its config is kept as-is.",
+      "config": "Config (JSON)",
+      "mismatch": "This config doesn't match the {{type}} schema."
+    },
+    "variables": {
+      "title": "Variables",
+      "empty": "No variables declared. Read one in any templated field with <code>{{example}}</code>.",
+      "add": "Add variable",
+      "name": "Variable name",
+      "type": "Type",
+      "default": "Default",
+      "clearDefault": "Clear default",
+      "noDefault": "no default",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}",
+      "duplicate": "More than one variable is named \"{{name}}\".",
+      "deleteWarning_one": "Used by {{count}} field. References will show as errors.",
+      "deleteWarning_other": "Used by {{count}} fields. References will show as errors.",
+      "deleteAnyway": "Delete anyway",
+      "cancel": "Cancel",
+      "notUsed": "Not used",
+      "usedBy_one": "Used by {{count}} field",
+      "usedBy_other": "Used by {{count}} fields",
+      "defaultCleared": "Default cleared.",
+      "notNumber": "Not a number.",
+      "invalidJson": "Invalid JSON.",
+      "errors": {
+        "invalidName": "Use lowercase letters, digits and underscores, starting with a letter.",
+        "duplicateName": "Another variable already uses this name.",
+        "notFound": "Variable not found."
+      }
+    },
+    "search": {
+      "title": "Search nodes",
+      "find": "Find node",
+      "placeholder": "Search by id, label, type or text. Try is:error",
+      "empty": "No nodes match",
+      "nodes": "Nodes",
+      "hasErrors": "Has errors",
+      "hasWarnings": "Has warnings"
+    },
+    "palette": {
+      "title": "Node palette",
+      "searchPlaceholder": "Search nodes…",
+      "search": "Search nodes",
+      "empty": "No matching nodes"
+    },
+    "exportDialog": {
+      "cannotTitle": "Can't export",
+      "errorsTitle": "Export with errors?",
+      "errorsBody_one": "{{count}} error. A workflow with errors is likely to be rejected by the system that runs it.",
+      "errorsBody_other": "{{count}} errors. A workflow with errors is likely to be rejected by the system that runs it.",
+      "showProblems": "Show problems",
+      "exportAnyway": "Export anyway"
+    },
+    "importDialog": {
+      "importedTitle": "Imported",
+      "layoutFailed": "This file has no layout and it couldn't be arranged. Nodes are stacked at the origin.",
+      "errorTitle": "Can't import this file",
+      "more": "and {{count}} more",
+      "errors": {
+        "not-object": "Workflow must be a JSON object.",
+        "newer-version": "Workflow schema version {{version}} is newer than the latest supported version ({{latest}}).",
+        "invalid": "Workflow does not match the schema.",
+        "json": "Not valid JSON: {{detail}}",
+        "too-large": "File is larger than 5 MiB."
+      }
+    },
+    "importFlow": {
+      "replaceTitle": "Replace the open workflow?",
+      "replaceBody": "This workflow has unsaved changes. Importing the file replaces them.",
+      "replace": "Replace"
+    },
+    "export": {
+      "title": "Export",
+      "menuButton": "Export ▾",
+      "copied": "Copied {{format}}",
+      "copyFailed": "Couldn't copy: {{reason}}. Use Download instead.",
+      "warnings_one": "{{count}} warning",
+      "warnings_other": "{{count}} warnings",
+      "rowLabel": {
+        "workflow": "Workflow (.json)",
+        "mermaid": "Mermaid diagram (.mmd)",
+        "dot": "Graphviz DOT (.dot)",
+        "jsonSchema": "JSON Schema (.json)"
+      },
+      "copyLabel": {
+        "workflow": "JSON",
+        "mermaid": "Mermaid",
+        "dot": "DOT",
+        "jsonSchema": "JSON Schema"
+      },
+      "downloadLabel": "Download {{label}}",
+      "copyLabelFor": "Copy {{label}}",
+      "download": "Download",
+      "copy": "Copy"
+    },
+    "floatingCard": {
+      "expand": "Expand {{label}}",
+      "collapse": "Collapse {{label}}"
+    },
+    "problems": {
+      "title": "Problems",
+      "resize": "Resize problems panel",
+      "errorCount_one": "{{count}} error",
+      "errorCount_other": "{{count}} errors",
+      "warningCount_one": "{{count}} warning",
+      "warningCount_other": "{{count}} warnings",
+      "chipErrors": "Errors {{count}}",
+      "chipWarnings": "Warnings {{count}}",
+      "filter": "Filter problems",
+      "filterPlaceholder": "Filter…",
+      "none": "No problems.",
+      "noMatch": "No problems match the filter.",
+      "workflow": "Workflow"
+    },
+    "badge": {
+      "more": "and {{count}} more",
+      "showInProblems": "Show in Problems"
+    },
+    "group": {
+      "title": "Group title",
+      "untitled": "Untitled group"
+    },
+    "note": {
+      "text": "Note text",
+      "placeholder": "Double-click to write a note"
+    },
+    "unknown": {
+      "note": "Unknown node type",
+      "config": "config"
+    },
+    "agentForm": {
+      "choose": "Choose an agent…",
+      "skills": "Skills",
+      "agent": "Agent",
+      "maxSteps": "Max steps"
+    },
+    "annotationForm": {
+      "colour": "Colour",
+      "text": "Text",
+      "noteHint": "Notes are documentation only. They are saved with the workflow but never run.",
+      "title": "Title",
+      "groupHint": "Groups are visual only. Dragging one moves its members."
+    },
+    "outputForm": {
+      "mode": "Mode",
+      "text": "Text",
+      "fields": "Fields",
+      "others": "Other values (not text)",
+      "removeKey": "Remove {{key}}",
+      "remove": "Remove"
+    },
+    "retrievalForm": {
+      "choose": "Choose a source…"
+    },
+    "toolForm": {
+      "choose": "Choose a tool…",
+      "tool": "Tool",
+      "arguments": "Arguments"
+    },
+    "transformForm": {
+      "codeHint": "Raw code, not templated — upstream data is bound however the consuming runtime does it.",
+      "code": "Code"
+    },
+    "list": {
+      "remove": "Remove",
+      "moveUp": "Move up {{noun}} {{index}}",
+      "moveDown": "Move down {{noun}} {{index}}",
+      "removeItem": "Remove {{noun}} {{index}}"
+    },
+    "forms": {
+      "unknownRef": "{{id}} (unknown)",
+      "prompt": "Prompt",
+      "name": "Name",
+      "type": "Type",
+      "key": "Key",
+      "value": "Value"
+    },
+    "approvalForm": {
+      "reject": "Reject",
+      "proceed": "Proceed",
+      "assignedTo": "Assigned to",
+      "timeout": "Timeout (ms)",
+      "onTimeout": "On timeout"
+    },
+    "inputForm": {
+      "fields": "Fields",
+      "field": "Field",
+      "required": "Required"
+    },
+    "conditionForm": {
+      "branches": "Branches",
+      "branch": "Branch",
+      "hint": "Evaluated top to bottom, first match wins.",
+      "else": "Else (no condition)",
+      "when": "When"
+    },
+    "nodeTypes": {
+      "input": "Input",
+      "llm": "LLM",
+      "agent": "Agent",
+      "jev": "JEV",
+      "tool": "Tool",
+      "http": "HTTP",
+      "retrieval": "Retrieval",
+      "transform": "Transform",
+      "condition": "Condition",
+      "approval": "Approval",
+      "map": "Map",
+      "output": "Output"
+    },
+    "categories": {
+      "io": "Input / Output",
+      "llm": "LLM",
+      "jev": "JEV",
+      "logic": "Logic",
+      "data": "Data",
+      "tools": "Tools",
+      "annotations": "Annotations"
+    },
+    "annotations": {
+      "note": "Note",
+      "group": "Group"
+    },
+    "variants": {
+      "llm": {
+        "prompt": "Prompt"
+      },
+      "agent": {
+        "agent": "Agent"
+      },
+      "jev": {
+        "choice": "Choice",
+        "score": "Score",
+        "noul": "Noul"
+      }
+    },
+    "ports": {
+      "approval": {
+        "approved": "approved",
+        "rejected": "rejected"
+      },
+      "map": {
+        "next": "next",
+        "item": "item",
+        "done": "done"
+      }
+    },
+    "counts": {
+      "tool_one": "{{count}} tool",
+      "tool_other": "{{count}} tools",
+      "question_one": "{{count}} question",
+      "question_other": "{{count}} questions",
+      "branch_one": "{{count}} branch",
+      "branch_other": "{{count}} branches",
+      "field_one": "{{count}} field",
+      "field_other": "{{count}} fields",
+      "node_one": "{{count}} node",
+      "node_other": "{{count}} nodes",
+      "edge_one": "{{count}} edge",
+      "edge_other": "{{count}} edges"
+    },
+    "words": {
+      "node": "node",
+      "group": "group",
+      "note": "note"
+    },
+    "notices": {
+      "added": "Added {{what}}",
+      "deleted": "Deleted {{what}}",
+      "layoutApplied": "Auto-layout applied",
+      "layoutFailed": "Couldn't arrange the graph.",
+      "undid": "Undid change to {{what}}",
+      "redid": "Redid change to {{what}}"
+    },
+    "aria": {
+      "group": "Group: {{title}}",
+      "note": "Note: {{words}}",
+      "node": "Node",
+      "edge": "Edge from {{from}} to {{to}}",
+      "branch": "{{name}} branch",
+      "labeled": "labeled \"{{label}}\""
+    },
+    "connection": {
+      "self": "A node can't connect to itself.",
+      "duplicate": "These two ports are already connected.",
+      "no-source-port": "\"{{node}}\" has no output port \"{{port}}\".",
+      "no-target-port": "\"{{node}}\" has no input port \"{{port}}\".",
+      "missing-node": "The node no longer exists.",
+      "missing-node_annotation": "Notes and groups can't be connected.",
+      "type-mismatch": "\"{{source}}\" outputs {{sourceType}}, but \"{{target}}\" expects {{targetType}}."
+    },
+    "issues": {
+      "node": {
+        "id-duplicate": "Duplicate node id \"{{id}}\".",
+        "type-unknown": "Unknown node type \"{{type}}\". It is kept as-is.",
+        "agent-ref-missing": "Choose an agent.",
+        "agent-max-steps": "maxSteps must be a positive integer.",
+        "agent-tool-duplicate": "Duplicate tool \"{{id}}\".",
+        "approval-prompt-empty": "prompt must not be empty.",
+        "approval-timeout-ms": "timeoutMs must be a positive integer.",
+        "approval-timeout-behavior-unused": "timeoutBehavior has no effect without timeoutMs.",
+        "condition-branch-id": "Branch id \"{{id}}\" must be a slug.",
+        "condition-branch-duplicate": "Duplicate branch id \"{{id}}\".",
+        "condition-else-count": "At most one else branch is allowed.",
+        "condition-else-last": "The else branch must be last.",
+        "input-field-id": "Field name \"{{name}}\" must be a slug.",
+        "input-field-duplicate": "Duplicate field name \"{{name}}\".",
+        "http-url-empty": "url must not be empty.",
+        "http-body-ignored": "body is ignored for {{method}} requests.",
+        "http-auth-ref-empty": "{{field}} must not be empty.",
+        "http-timeout": "timeoutMs must be a positive integer.",
+        "http-header-literal-secret": "Header \"{{key}}\" holds a literal value, not a reference. This may be a hard-coded credential.",
+        "llm-temperature": "temperature must be between 0 and 2.",
+        "llm-max-tokens": "maxTokens must be a positive integer.",
+        "jev-state": "state must not be empty.",
+        "jev-question-id": "Question id \"{{id}}\" must be a slug.",
+        "jev-options": "Choice question \"{{id}}\" needs at least 2 options.",
+        "jev-option-duplicate": "Duplicate option id \"{{id}}\" in \"{{question}}\".",
+        "jev-question-duplicate": "Duplicate question id \"{{id}}\".",
+        "retrieval-top-k": "topK must be a positive integer.",
+        "retrieval-min-score": "minScore must be between 0 and 1.",
+        "retrieval-unknown-source": "Unknown retrieval source \"{{source}}\".",
+        "transform-field-id": "Field name \"{{name}}\" must be a slug.",
+        "transform-field-duplicate": "Duplicate field name \"{{name}}\".",
+        "transform-code-empty": "code must not be empty.",
+        "transform-code-template-literal": "code is not templated; \"{{\" here is never interpolated.",
+        "map-items-empty": "items must not be empty."
+      },
+      "edge": {
+        "id-duplicate": "Duplicate edge id \"{{id}}\".",
+        "node-missing_source": "Edge source node \"{{node}}\" does not exist.",
+        "node-missing_target": "Edge target node \"{{node}}\" does not exist.",
+        "node-missing": "Edge node \"{{node}}\" does not exist.",
+        "port-missing": "Node \"{{node}}\" has no port \"{{port}}\".",
+        "port-direction_out-target": "Port \"{{port}}\" on \"{{node}}\" is an output port and can't be an edge target.",
+        "port-direction_in-source": "Port \"{{port}}\" on \"{{node}}\" is an input port and can't be an edge source.",
+        "port-direction": "Port \"{{port}}\" on \"{{node}}\" can't be used in this direction.",
+        "self-loop": "Edge connects \"{{node}}\" to itself.",
+        "duplicate": "Duplicate edge."
+      },
+      "annotation": {
+        "id-duplicate": "Duplicate id \"{{id}}\": a node, note or group already uses it.",
+        "member-missing": "Group \"{{title}}\" lists \"{{member}}\", which does not exist. It is dropped on the next save."
+      },
+      "graph": {
+        "no-input": "The workflow has no input node.",
+        "no-output": "The workflow has no output node.",
+        "cycle-no-limit": "The graph has a cycle but settings.maxIterations is not set.",
+        "unreachable": "Node \"{{node}}\" is not reachable from any input node.",
+        "dead-end": "Node \"{{node}}\" has no outgoing edges.",
+        "dead-branch": "Branch \"{{branch}}\" of \"{{node}}\" has no outgoing edge: that outcome silently ends the workflow.",
+        "cycle-no-exit": "\"{{node}}\" is part of a cycle ({{members}}) with no edge leaving it: this loop can never finish on its own, even with settings.maxIterations set."
+      },
+      "variable": {
+        "duplicate": "Duplicate variable \"{{name}}\".",
+        "default-type": "Default of variable \"{{name}}\" is not a {{type}}.",
+        "unused": "Variable \"{{name}}\" is declared but never referenced."
+      },
+      "ref": {
+        "syntax_unterminated": "{{ref}}: Unterminated \"{{\".",
+        "syntax_empty": "{{ref}}: Empty reference.",
+        "syntax_invalid": "{{ref}}: Invalid reference \"{{body}}\": expected root.segment.segment.",
+        "syntax": "{{ref}}: Invalid reference.",
+        "unknown-variable": "{{ref}}: variable is not declared.",
+        "unknown-root": "{{ref}}: node \"{{root}}\" does not exist.",
+        "not-upstream": "{{ref}}: \"{{root}}\" is not upstream of \"{{node}}\".",
+        "backward": "{{ref}}: resolves to the previous iteration of \"{{root}}\" when it hasn't run yet in this pass.",
+        "unknown-path": "{{ref}}: \"{{root}}\" has no output \"{{path}}\".",
+        "type-mismatch": "{{operand}}: \"{{operator}}\" is a numeric comparison, but this reference is declared {{type}}."
+      },
+      "map-unclosed": "Map node \"{{node}}\" has no edge into its \"next\" port: the loop has no way to advance."
+    },
+    "hiddenForms": {
+      "method": "Method",
+      "url": "URL",
+      "headers": "Headers",
+      "body": "Body",
+      "auth": "Auth",
+      "tokenRef": "Token ref",
+      "secretHint": "A secret name, resolved by the consumer's secret store. Never a literal value.",
+      "usernameRef": "Username ref",
+      "passwordRef": "Password ref",
+      "timeoutMs": "Timeout (ms)",
+      "provider": "Provider",
+      "model": "Model",
+      "systemPrompt": "System prompt",
+      "temperature": "Temperature",
+      "maxTokens": "Max tokens",
+      "outputSchema": "Output schema",
+      "llmSchemaHint": "A JSON Schema. When set, downstream nodes may reference any field of the result.",
+      "state": "State",
+      "questions": "Questions",
+      "question": "Question",
+      "instructions": "Instructions",
+      "options": "Options",
+      "option": "Option",
+      "description": "Description",
+      "scale": "Scale",
+      "scaleHint": "Provisional: the score criteria shape is not verified yet.",
+      "point": "Point",
+      "source": "Source",
+      "query": "Query",
+      "topK": "Top K",
+      "minScore": "Min score",
+      "filters": "Filters",
+      "mode": "Mode",
+      "parseAsJson": "Parse as JSON",
+      "code": "Code",
+      "transformSchemaHint": "Optional JSON Schema documenting the return shape, for readers only.",
+      "items": "Items",
+      "itemsHint": "Must resolve to a JSON array.",
+      "concurrency": "Concurrency",
+      "none": "None",
+      "bearerToken": "Bearer token",
+      "basic": "Basic",
+      "sequential": "Sequential",
+      "parallel": "Parallel",
+      "addsHandles": "Adds output handles: {{handles}}"
+    }
+  }
+}

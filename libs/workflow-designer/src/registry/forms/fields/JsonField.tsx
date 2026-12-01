@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { FieldShell, type FieldProps } from './FieldShell';
 import styles from '../forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export interface JsonFieldProps extends FieldProps {
   value: unknown;
@@ -23,6 +24,7 @@ export function JsonField({
   required,
   ...shell
 }: JsonFieldProps) {
+  const { t } = useTranslation('workflowDesigner');
   const [draft, setDraft] = useState(format(value));
   const [error, setError] = useState<string>();
   const focused = useRef(false);
@@ -42,7 +44,7 @@ export function JsonField({
     try {
       parsed = JSON.parse(text);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Invalid JSON.');
+      setError(err instanceof Error ? err.message : t('variables.invalidJson'));
       return;
     }
     const problem = validate?.(parsed);

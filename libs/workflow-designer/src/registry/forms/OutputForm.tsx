@@ -4,10 +4,12 @@ import { defineForm } from './defineForm';
 import { KeyValueField, TemplatedInput } from './fields';
 import type { ConfigFormProps } from '../types';
 import styles from './forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type OutputConfig = { value: string | Record<string, unknown> };
 
 function OutputFormImpl({ config, issues, onChange }: ConfigFormProps<OutputConfig>) {
+  const { t } = useTranslation('workflowDesigner');
   const uid = useId();
   const { value } = config;
   const isText = typeof value === 'string';
@@ -15,7 +17,7 @@ function OutputFormImpl({ config, issues, onChange }: ConfigFormProps<OutputConf
   return (
     <>
       <fieldset className={styles.radioGroup}>
-        <legend>Mode</legend>
+        <legend>{t('outputForm.mode')}</legend>
         <label>
           <input
             type="radio"
@@ -23,7 +25,7 @@ function OutputFormImpl({ config, issues, onChange }: ConfigFormProps<OutputConf
             checked={isText}
             onChange={() => !isText && onChange({ value: '' })}
           />{' '}
-          Text
+          {t('outputForm.text')}
         </label>
         <label>
           <input
@@ -32,13 +34,13 @@ function OutputFormImpl({ config, issues, onChange }: ConfigFormProps<OutputConf
             checked={!isText}
             onChange={() => isText && onChange({ value: {} })}
           />{' '}
-          Fields
+          {t('outputForm.fields')}
         </label>
       </fieldset>
       {typeof value === 'string' ? (
         <TemplatedInput
           multiline
-          label="Value"
+          label={t('forms.value')}
           path="value"
           issues={issues}
           value={value}
@@ -60,6 +62,7 @@ function FieldsMode({
   issues: ConfigFormProps['issues'];
   onChange(value: Record<string, unknown>): void;
 }) {
+  const { t } = useTranslation('workflowDesigner');
   const strings: Record<string, string> = {};
   const others: [string, unknown][] = [];
   for (const [k, v] of Object.entries(value)) {
@@ -69,7 +72,7 @@ function FieldsMode({
   return (
     <>
       <KeyValueField
-        label="Fields"
+        label={t('outputForm.fields')}
         path="value"
         issues={issues}
         value={strings}
@@ -77,7 +80,7 @@ function FieldsMode({
       />
       {others.length > 0 && (
         <div className={styles.listField}>
-          <div className={styles.listTitle}>Other values (not text)</div>
+          <div className={styles.listTitle}>{t('outputForm.others')}</div>
           {others.map(([k, v]) => (
             <div key={k} className={styles.readonlyRow}>
               <code>
@@ -85,12 +88,12 @@ function FieldsMode({
               </code>
               <button
                 type="button"
-                aria-label={`Remove ${k}`}
+                aria-label={t('outputForm.removeKey', { key: k })}
                 onClick={() =>
                   onChange(Object.fromEntries(Object.entries(value).filter(([key]) => key !== k)))
                 }
               >
-                Remove
+                {t('outputForm.remove')}
               </button>
             </div>
           ))}

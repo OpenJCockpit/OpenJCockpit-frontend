@@ -1,31 +1,32 @@
 import { defineForm } from './defineForm';
 import { SelectField, TemplatedInput } from './fields';
 import type { ConfigFormProps } from '../types';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type MapConfig = { items: string; concurrency: 'sequential' | 'parallel' };
 
-const CONCURRENCY = [
-  { value: 'sequential', label: 'Sequential' },
-  { value: 'parallel', label: 'Parallel' },
-];
-
 function MapFormImpl({ config, issues, onChange }: ConfigFormProps<MapConfig>) {
+  const { t } = useTranslation('workflowDesigner');
+  const concurrency = [
+    { value: 'sequential', label: t('hiddenForms.sequential') },
+    { value: 'parallel', label: t('hiddenForms.parallel') },
+  ];
   return (
     <>
       <TemplatedInput
-        label="Items"
+        label={t('hiddenForms.items')}
         path="items"
         issues={issues}
-        hint="Must resolve to a JSON array."
+        hint={t('hiddenForms.itemsHint')}
         value={config.items}
         onChange={(items) => onChange({ items })}
       />
       <SelectField
-        label="Concurrency"
+        label={t('hiddenForms.concurrency')}
         path="concurrency"
         issues={issues}
         value={config.concurrency}
-        options={CONCURRENCY}
+        options={concurrency}
         onChange={(concurrency) =>
           onChange({ concurrency: concurrency as MapConfig['concurrency'] })
         }

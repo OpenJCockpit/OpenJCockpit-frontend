@@ -30,6 +30,8 @@ export interface NodeIssue {
   /** Short code; the validator reports it as `node.<code>`, or `node.rule` when omitted. */
   code?: string;
   message: string;
+  /** Values interpolated into `message`, for translating it from `code`. */
+  params?: Record<string, string | number>;
   path?: string;
   level?: 'error' | 'warning'; // default 'error'
 }

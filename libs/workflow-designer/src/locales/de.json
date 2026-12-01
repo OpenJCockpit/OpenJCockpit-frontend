@@ -1,0 +1,549 @@
+{
+  "workflowDesigner": {
+    "level": {
+      "error": "Fehler",
+      "warning": "Warnung"
+    },
+    "dialog": {
+      "close": "Schließen",
+      "cancel": "Abbrechen"
+    },
+    "toolbar": {
+      "withShortcut": "{{label}} ({{keys}})",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "autoLayout": "Automatisches Layout",
+      "addNote": "Notiz hinzufügen",
+      "group": "Auswahl gruppieren",
+      "ungroup": "Gruppierung aufheben",
+      "jump": "Zu Knoten springen",
+      "workflowName": "Workflow-Name",
+      "shortcuts": "Tastenkürzel",
+      "import": "Importieren…",
+      "importFile": "Workflow-Datei importieren"
+    },
+    "editor": {
+      "toggleSnap": "Am Raster ausrichten umschalten",
+      "snapOn": "Am Raster ausrichten (an)",
+      "snapOff": "Am Raster ausrichten (aus)",
+      "toggleMinimap": "Minimap umschalten",
+      "minimapOn": "Minimap (an)",
+      "minimapOff": "Minimap (aus)",
+      "moveMinimap": "Minimap verschieben",
+      "moveMinimapNow": "Minimap verschieben (jetzt {{position}})",
+      "position": {
+        "bottom-right": "unten rechts",
+        "bottom-left": "unten links"
+      },
+      "dropHint": "Workflow-.json zum Importieren hierher ziehen"
+    },
+    "contextMenu": {
+      "nodeId": "Knoten-ID",
+      "edgeLabel": "Kantenbeschriftung",
+      "duplicate": "Duplizieren",
+      "duplicateMany": "{{count}} Knoten duplizieren",
+      "copy": "Kopieren",
+      "copyMany": "{{count}} Knoten kopieren",
+      "cut": "Ausschneiden",
+      "cutMany": "{{count}} Knoten ausschneiden",
+      "delete": "Löschen",
+      "deleteMany": "{{count}} Knoten löschen",
+      "deleteEdge": "Löschen",
+      "group": "Auswahl gruppieren",
+      "ungroup": "Gruppierung aufheben",
+      "connect": "Verbinden…",
+      "connectTo": "Verbinden mit…",
+      "renameId": "ID umbenennen…",
+      "copyId": "ID kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "editLabel": "Beschriftung bearbeiten…",
+      "addNode": "Knoten hier hinzufügen",
+      "added": "{{label}} hinzugefügt",
+      "addNote": "Notiz hier hinzufügen",
+      "paste": "Einfügen",
+      "autoLayout": "Automatisches Layout",
+      "fitView": "Ansicht einpassen",
+      "selectAll": "Alle auswählen",
+      "actions": {
+        "node": "Knotenaktionen",
+        "edge": "Kantenaktionen",
+        "pane": "Canvas-Aktionen"
+      },
+      "errors": {
+        "invalidId": "Kleinbuchstaben, Ziffern und Unterstriche verwenden, beginnend mit einem Buchstaben.",
+        "duplicateId": "Ein anderer Knoten verwendet diese ID bereits.",
+        "notFound": "Der Knoten existiert nicht mehr."
+      }
+    },
+    "nodeHeader": {
+      "idRule": "Kleinbuchstaben, Ziffern und Unterstriche verwenden, beginnend mit einem Buchstaben.",
+      "idDuplicate": "Diese ID wird von einem anderen Knoten verwendet.",
+      "idHint": "In Verweisen verwendet als {{reference}}.",
+      "id": "ID",
+      "label": "Beschriftung",
+      "join": "Zusammenführen",
+      "joinAny": "Beliebige eingehende Kante",
+      "joinAll": "Alle eingehenden Kanten",
+      "joinHint": "Wenn mehrere Kanten eintreffen: nach der ersten starten (beliebige) oder auf alle aktiven warten."
+    },
+    "settings": {
+      "title": "Workflow-Einstellungen",
+      "description": "Beschreibung",
+      "maxIterations": "Maximale Iterationen",
+      "variables": "Variablen ({{count}})…"
+    },
+    "shortcuts": {
+      "title": "Tastenkürzel",
+      "keys": {
+        "undo": "Rückgängig",
+        "redo": "Wiederholen",
+        "search": "Knoten suchen",
+        "selectAll": "Alle Knoten auswählen",
+        "clear": "Auswahl aufheben",
+        "duplicate": "Auswahl duplizieren",
+        "copy": "Auswahl kopieren",
+        "cut": "Auswahl ausschneiden",
+        "group": "Auswahl gruppieren",
+        "ungroup": "Gruppierung aufheben",
+        "paste": "Einfügen",
+        "delete": "Auswahl löschen",
+        "fit": "Ansicht einpassen",
+        "layout": "Automatisches Layout",
+        "help": "Diese Liste anzeigen"
+      }
+    },
+    "inspector": {
+      "title": "Knoten-Inspektor",
+      "selection_zero": "Knoten auswählen, um ihn zu bearbeiten.",
+      "selection_one": "Knoten auswählen, um ihn zu bearbeiten.",
+      "selection_other": "{{count}} Knoten ausgewählt. Wähle einen zum Bearbeiten.",
+      "duplicate": "Duplizieren",
+      "ungroup": "Gruppierung aufheben",
+      "problems": "Probleme"
+    },
+    "jsonConfig": {
+      "reset": "Auf Standardwerte zurücksetzen",
+      "unknownType": "Unbekannter Knotentyp \"{{type}}\". Die Konfiguration bleibt unverändert.",
+      "config": "Konfiguration (JSON)",
+      "mismatch": "Diese Konfiguration entspricht nicht dem {{type}}-Schema."
+    },
+    "variables": {
+      "title": "Variablen",
+      "empty": "Keine Variablen deklariert. Lies eine in jedem Vorlagenfeld mit <code>{{example}}</code>.",
+      "add": "Variable hinzufügen",
+      "name": "Variablenname",
+      "type": "Typ",
+      "default": "Standardwert",
+      "clearDefault": "Standardwert löschen",
+      "noDefault": "kein Standardwert",
+      "delete": "Löschen",
+      "deleteNamed": "{{name}} löschen",
+      "duplicate": "Mehr als eine Variable heißt \"{{name}}\".",
+      "deleteWarning_one": "Von {{count}} Feld verwendet. Verweise werden zu Fehlern.",
+      "deleteWarning_other": "Von {{count}} Feldern verwendet. Verweise werden zu Fehlern.",
+      "deleteAnyway": "Trotzdem löschen",
+      "cancel": "Abbrechen",
+      "notUsed": "Nicht verwendet",
+      "usedBy_one": "Von {{count}} Feld verwendet",
+      "usedBy_other": "Von {{count}} Feldern verwendet",
+      "defaultCleared": "Standardwert gelöscht.",
+      "notNumber": "Keine Zahl.",
+      "invalidJson": "Ungültiges JSON.",
+      "errors": {
+        "invalidName": "Kleinbuchstaben, Ziffern und Unterstriche verwenden, beginnend mit einem Buchstaben.",
+        "duplicateName": "Eine andere Variable verwendet diesen Namen bereits.",
+        "notFound": "Variable nicht gefunden."
+      }
+    },
+    "search": {
+      "title": "Knoten suchen",
+      "find": "Knoten finden",
+      "placeholder": "Suche nach ID, Beschriftung, Typ oder Text. Versuche is:error",
+      "empty": "Keine passenden Knoten",
+      "nodes": "Knoten",
+      "hasErrors": "Hat Fehler",
+      "hasWarnings": "Hat Warnungen"
+    },
+    "palette": {
+      "title": "Knotenpalette",
+      "searchPlaceholder": "Knoten suchen…",
+      "search": "Knoten suchen",
+      "empty": "Keine passenden Knoten"
+    },
+    "exportDialog": {
+      "cannotTitle": "Export nicht möglich",
+      "errorsTitle": "Mit Fehlern exportieren?",
+      "errorsBody_one": "{{count}} Fehler. Ein Workflow mit Fehlern wird vom ausführenden System wahrscheinlich abgelehnt.",
+      "errorsBody_other": "{{count}} Fehler. Ein Workflow mit Fehlern wird vom ausführenden System wahrscheinlich abgelehnt.",
+      "showProblems": "Probleme anzeigen",
+      "exportAnyway": "Trotzdem exportieren"
+    },
+    "importDialog": {
+      "importedTitle": "Importiert",
+      "layoutFailed": "Diese Datei hat kein Layout und konnte nicht angeordnet werden. Die Knoten liegen am Ursprung übereinander.",
+      "errorTitle": "Diese Datei kann nicht importiert werden",
+      "more": "und {{count}} weitere",
+      "errors": {
+        "not-object": "Ein Workflow muss ein JSON-Objekt sein.",
+        "newer-version": "Die Workflow-Schemaversion {{version}} ist neuer als die neueste unterstützte Version ({{latest}}).",
+        "invalid": "Der Workflow entspricht nicht dem Schema.",
+        "json": "Kein gültiges JSON: {{detail}}",
+        "too-large": "Die Datei ist größer als 5 MiB."
+      }
+    },
+    "importFlow": {
+      "replaceTitle": "Geöffneten Workflow ersetzen?",
+      "replaceBody": "Dieser Workflow hat ungespeicherte Änderungen. Das Importieren der Datei ersetzt sie.",
+      "replace": "Ersetzen"
+    },
+    "export": {
+      "title": "Exportieren",
+      "menuButton": "Exportieren ▾",
+      "copied": "{{format}} kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen: {{reason}}. Verwende stattdessen Herunterladen.",
+      "warnings_one": "{{count}} Warnung",
+      "warnings_other": "{{count}} Warnungen",
+      "rowLabel": {
+        "workflow": "Workflow (.json)",
+        "mermaid": "Mermaid-Diagramm (.mmd)",
+        "dot": "Graphviz DOT (.dot)",
+        "jsonSchema": "JSON Schema (.json)"
+      },
+      "copyLabel": {
+        "workflow": "JSON",
+        "mermaid": "Mermaid",
+        "dot": "DOT",
+        "jsonSchema": "JSON Schema"
+      },
+      "downloadLabel": "{{label}} herunterladen",
+      "copyLabelFor": "{{label}} kopieren",
+      "download": "Herunterladen",
+      "copy": "Kopieren"
+    },
+    "floatingCard": {
+      "expand": "{{label}} ausklappen",
+      "collapse": "{{label}} einklappen"
+    },
+    "problems": {
+      "title": "Probleme",
+      "resize": "Größe des Problembereichs ändern",
+      "errorCount_one": "{{count}} Fehler",
+      "errorCount_other": "{{count}} Fehler",
+      "warningCount_one": "{{count}} Warnung",
+      "warningCount_other": "{{count}} Warnungen",
+      "chipErrors": "Fehler {{count}}",
+      "chipWarnings": "Warnungen {{count}}",
+      "filter": "Probleme filtern",
+      "filterPlaceholder": "Filtern…",
+      "none": "Keine Probleme.",
+      "noMatch": "Keine Probleme entsprechen dem Filter.",
+      "workflow": "Workflow"
+    },
+    "badge": {
+      "more": "und {{count}} weitere",
+      "showInProblems": "In Probleme anzeigen"
+    },
+    "group": {
+      "title": "Gruppentitel",
+      "untitled": "Unbenannte Gruppe"
+    },
+    "note": {
+      "text": "Notiztext",
+      "placeholder": "Doppelklicken, um eine Notiz zu schreiben"
+    },
+    "unknown": {
+      "note": "Unbekannter Knotentyp",
+      "config": "Konfiguration"
+    },
+    "agentForm": {
+      "choose": "Agent auswählen…",
+      "skills": "Skills",
+      "agent": "Agent",
+      "maxSteps": "Maximale Schritte"
+    },
+    "annotationForm": {
+      "colour": "Farbe",
+      "text": "Text",
+      "noteHint": "Notizen dienen nur der Dokumentation. Sie werden mit dem Workflow gespeichert, aber nie ausgeführt.",
+      "title": "Titel",
+      "groupHint": "Gruppen sind nur visuell. Das Ziehen einer Gruppe verschiebt ihre Mitglieder."
+    },
+    "outputForm": {
+      "mode": "Modus",
+      "text": "Text",
+      "fields": "Felder",
+      "others": "Andere Werte (kein Text)",
+      "removeKey": "{{key}} entfernen",
+      "remove": "Entfernen"
+    },
+    "retrievalForm": {
+      "choose": "Quelle auswählen…"
+    },
+    "toolForm": {
+      "choose": "Tool auswählen…",
+      "tool": "Tool",
+      "arguments": "Argumente"
+    },
+    "transformForm": {
+      "codeHint": "Roher Code, ohne Vorlagen — Upstream-Daten werden so gebunden, wie es die ausführende Runtime vorsieht.",
+      "code": "Code"
+    },
+    "list": {
+      "remove": "Entfernen",
+      "moveUp": "{{noun}} {{index}} nach oben",
+      "moveDown": "{{noun}} {{index}} nach unten",
+      "removeItem": "{{noun}} {{index}} entfernen"
+    },
+    "forms": {
+      "unknownRef": "{{id}} (unbekannt)",
+      "prompt": "Prompt",
+      "name": "Name",
+      "type": "Typ",
+      "key": "Schlüssel",
+      "value": "Wert"
+    },
+    "approvalForm": {
+      "reject": "Ablehnen",
+      "proceed": "Fortfahren",
+      "assignedTo": "Zugewiesen an",
+      "timeout": "Zeitlimit (ms)",
+      "onTimeout": "Bei Zeitüberschreitung"
+    },
+    "inputForm": {
+      "fields": "Felder",
+      "field": "Feld",
+      "required": "Erforderlich"
+    },
+    "conditionForm": {
+      "branches": "Zweige",
+      "branch": "Zweig",
+      "hint": "Von oben nach unten ausgewertet; der erste Treffer gewinnt.",
+      "else": "Sonst (keine Bedingung)",
+      "when": "Wenn"
+    },
+    "nodeTypes": {
+      "input": "Eingabe",
+      "llm": "LLM",
+      "agent": "Agent",
+      "jev": "JEV",
+      "tool": "Tool",
+      "http": "HTTP",
+      "retrieval": "Retrieval",
+      "transform": "Transformation",
+      "condition": "Bedingung",
+      "approval": "Freigabe",
+      "map": "Map",
+      "output": "Ausgabe"
+    },
+    "categories": {
+      "io": "Eingabe / Ausgabe",
+      "llm": "LLM",
+      "jev": "JEV",
+      "logic": "Logik",
+      "data": "Daten",
+      "tools": "Tools",
+      "annotations": "Anmerkungen"
+    },
+    "annotations": {
+      "note": "Notiz",
+      "group": "Gruppe"
+    },
+    "variants": {
+      "llm": {
+        "prompt": "Prompt"
+      },
+      "agent": {
+        "agent": "Agent"
+      },
+      "jev": {
+        "choice": "Auswahl",
+        "score": "Bewertung",
+        "noul": "Noul"
+      }
+    },
+    "ports": {
+      "approval": {
+        "approved": "freigegeben",
+        "rejected": "abgelehnt"
+      },
+      "map": {
+        "next": "weiter",
+        "item": "Element",
+        "done": "fertig"
+      }
+    },
+    "counts": {
+      "tool_one": "{{count}} Tool",
+      "tool_other": "{{count}} Tools",
+      "question_one": "{{count}} Frage",
+      "question_other": "{{count}} Fragen",
+      "branch_one": "{{count}} Zweig",
+      "branch_other": "{{count}} Zweige",
+      "field_one": "{{count}} Feld",
+      "field_other": "{{count}} Felder",
+      "node_one": "{{count}} Knoten",
+      "node_other": "{{count}} Knoten",
+      "edge_one": "{{count}} Kante",
+      "edge_other": "{{count}} Kanten"
+    },
+    "words": {
+      "node": "Knoten",
+      "group": "Gruppe",
+      "note": "Notiz"
+    },
+    "notices": {
+      "added": "{{what}} hinzugefügt",
+      "deleted": "{{what}} gelöscht",
+      "layoutApplied": "Automatisches Layout angewendet",
+      "layoutFailed": "Der Graph konnte nicht angeordnet werden.",
+      "undid": "Änderung an {{what}} rückgängig gemacht",
+      "redid": "Änderung an {{what}} wiederholt"
+    },
+    "aria": {
+      "group": "Gruppe: {{title}}",
+      "note": "Notiz: {{words}}",
+      "node": "Knoten",
+      "edge": "Kante von {{from}} zu {{to}}",
+      "branch": "Zweig {{name}}",
+      "labeled": "beschriftet \"{{label}}\""
+    },
+    "connection": {
+      "self": "Ein Knoten kann sich nicht mit sich selbst verbinden.",
+      "duplicate": "Diese beiden Ports sind bereits verbunden.",
+      "no-source-port": "\"{{node}}\" hat keinen Ausgabeport \"{{port}}\".",
+      "no-target-port": "\"{{node}}\" hat keinen Eingabeport \"{{port}}\".",
+      "missing-node": "Der Knoten existiert nicht mehr.",
+      "missing-node_annotation": "Notizen und Gruppen können nicht verbunden werden.",
+      "type-mismatch": "\"{{source}}\" gibt {{sourceType}} aus, aber \"{{target}}\" erwartet {{targetType}}."
+    },
+    "issues": {
+      "node": {
+        "id-duplicate": "Doppelte Knoten-ID \"{{id}}\".",
+        "type-unknown": "Unbekannter Knotentyp \"{{type}}\". Er bleibt unverändert.",
+        "agent-ref-missing": "Wähle einen Agent.",
+        "agent-max-steps": "maxSteps muss eine positive ganze Zahl sein.",
+        "agent-tool-duplicate": "Doppeltes Tool \"{{id}}\".",
+        "approval-prompt-empty": "prompt darf nicht leer sein.",
+        "approval-timeout-ms": "timeoutMs muss eine positive ganze Zahl sein.",
+        "approval-timeout-behavior-unused": "timeoutBehavior hat ohne timeoutMs keine Wirkung.",
+        "condition-branch-id": "Zweig-ID \"{{id}}\" muss ein Slug sein.",
+        "condition-branch-duplicate": "Doppelte Zweig-ID \"{{id}}\".",
+        "condition-else-count": "Es ist höchstens ein Else-Zweig erlaubt.",
+        "condition-else-last": "Der Else-Zweig muss der letzte sein.",
+        "input-field-id": "Feldname \"{{name}}\" muss ein Slug sein.",
+        "input-field-duplicate": "Doppelter Feldname \"{{name}}\".",
+        "http-url-empty": "url darf nicht leer sein.",
+        "http-body-ignored": "body wird bei {{method}}-Anfragen ignoriert.",
+        "http-auth-ref-empty": "{{field}} darf nicht leer sein.",
+        "http-timeout": "timeoutMs muss eine positive ganze Zahl sein.",
+        "http-header-literal-secret": "Header \"{{key}}\" enthält einen Literalwert, keinen Verweis. Das könnte ein fest codiertes Zugangsdatum sein.",
+        "llm-temperature": "temperature muss zwischen 0 und 2 liegen.",
+        "llm-max-tokens": "maxTokens muss eine positive ganze Zahl sein.",
+        "jev-state": "state darf nicht leer sein.",
+        "jev-question-id": "Frage-ID \"{{id}}\" muss ein Slug sein.",
+        "jev-options": "Auswahlfrage \"{{id}}\" braucht mindestens 2 Optionen.",
+        "jev-option-duplicate": "Doppelte Options-ID \"{{id}}\" in \"{{question}}\".",
+        "jev-question-duplicate": "Doppelte Frage-ID \"{{id}}\".",
+        "retrieval-top-k": "topK muss eine positive ganze Zahl sein.",
+        "retrieval-min-score": "minScore muss zwischen 0 und 1 liegen.",
+        "retrieval-unknown-source": "Unbekannte Retrieval-Quelle \"{{source}}\".",
+        "transform-field-id": "Feldname \"{{name}}\" muss ein Slug sein.",
+        "transform-field-duplicate": "Doppelter Feldname \"{{name}}\".",
+        "transform-code-empty": "code darf nicht leer sein.",
+        "transform-code-template-literal": "code wird nicht als Vorlage verarbeitet; \"{{\" wird hier nie ersetzt.",
+        "map-items-empty": "items darf nicht leer sein."
+      },
+      "edge": {
+        "id-duplicate": "Doppelte Kanten-ID \"{{id}}\".",
+        "node-missing_source": "Der Quellknoten \"{{node}}\" der Kante existiert nicht.",
+        "node-missing_target": "Der Zielknoten \"{{node}}\" der Kante existiert nicht.",
+        "node-missing": "Der Knoten \"{{node}}\" der Kante existiert nicht.",
+        "port-missing": "Knoten \"{{node}}\" hat keinen Port \"{{port}}\".",
+        "port-direction_out-target": "Port \"{{port}}\" an \"{{node}}\" ist ein Ausgabeport und kann kein Kantenziel sein.",
+        "port-direction_in-source": "Port \"{{port}}\" an \"{{node}}\" ist ein Eingabeport und kann keine Kantenquelle sein.",
+        "port-direction": "Port \"{{port}}\" an \"{{node}}\" kann nicht in dieser Richtung verwendet werden.",
+        "self-loop": "Kante verbindet \"{{node}}\" mit sich selbst.",
+        "duplicate": "Doppelte Kante."
+      },
+      "annotation": {
+        "id-duplicate": "Doppelte ID \"{{id}}\": ein Knoten, eine Notiz oder eine Gruppe verwendet sie bereits.",
+        "member-missing": "Gruppe \"{{title}}\" nennt \"{{member}}\", das nicht existiert. Es wird beim nächsten Speichern entfernt."
+      },
+      "graph": {
+        "no-input": "Der Workflow hat keinen Eingabeknoten.",
+        "no-output": "Der Workflow hat keinen Ausgabeknoten.",
+        "cycle-no-limit": "Der Graph enthält einen Zyklus, aber settings.maxIterations ist nicht gesetzt.",
+        "unreachable": "Knoten \"{{node}}\" ist von keinem Eingabeknoten erreichbar.",
+        "dead-end": "Knoten \"{{node}}\" hat keine ausgehenden Kanten.",
+        "dead-branch": "Zweig \"{{branch}}\" von \"{{node}}\" hat keine ausgehende Kante: dieses Ergebnis beendet den Workflow stillschweigend.",
+        "cycle-no-exit": "\"{{node}}\" ist Teil eines Zyklus ({{members}}) ohne ausgehende Kante: diese Schleife kann nie von selbst enden, auch nicht mit gesetztem settings.maxIterations."
+      },
+      "variable": {
+        "duplicate": "Doppelte Variable \"{{name}}\".",
+        "default-type": "Der Standardwert der Variable \"{{name}}\" ist kein {{type}}.",
+        "unused": "Variable \"{{name}}\" ist deklariert, wird aber nie verwendet."
+      },
+      "ref": {
+        "syntax_unterminated": "{{ref}}: Nicht abgeschlossenes \"{{\".",
+        "syntax_empty": "{{ref}}: Leerer Verweis.",
+        "syntax_invalid": "{{ref}}: Ungültiger Verweis \"{{body}}\": erwartet root.segment.segment.",
+        "syntax": "{{ref}}: Ungültiger Verweis.",
+        "unknown-variable": "{{ref}}: Variable ist nicht deklariert.",
+        "unknown-root": "{{ref}}: Knoten \"{{root}}\" existiert nicht.",
+        "not-upstream": "{{ref}}: \"{{root}}\" liegt nicht vor \"{{node}}\".",
+        "backward": "{{ref}}: verweist auf die vorherige Iteration von \"{{root}}\", obwohl es in diesem Durchlauf noch nicht gelaufen ist.",
+        "unknown-path": "{{ref}}: \"{{root}}\" hat keine Ausgabe \"{{path}}\".",
+        "type-mismatch": "{{operand}}: \"{{operator}}\" ist ein numerischer Vergleich, aber dieser Verweis ist als {{type}} deklariert."
+      },
+      "map-unclosed": "Map-Knoten \"{{node}}\" hat keine Kante zu seinem Port \"next\": die Schleife kann nicht fortschreiten."
+    },
+    "hiddenForms": {
+      "method": "Methode",
+      "url": "URL",
+      "headers": "Header",
+      "body": "Body",
+      "auth": "Authentifizierung",
+      "tokenRef": "Token-Verweis",
+      "secretHint": "Ein Secret-Name, der vom Secret-Store des Verbrauchers aufgelöst wird. Niemals ein Literalwert.",
+      "usernameRef": "Benutzernamen-Verweis",
+      "passwordRef": "Passwort-Verweis",
+      "timeoutMs": "Zeitlimit (ms)",
+      "provider": "Anbieter",
+      "model": "Modell",
+      "systemPrompt": "System-Prompt",
+      "temperature": "Temperatur",
+      "maxTokens": "Maximale Tokens",
+      "outputSchema": "Ausgabeschema",
+      "llmSchemaHint": "Ein JSON-Schema. Wenn gesetzt, dürfen nachfolgende Knoten jedes Feld des Ergebnisses referenzieren.",
+      "state": "Zustand",
+      "questions": "Fragen",
+      "question": "Frage",
+      "instructions": "Anweisungen",
+      "options": "Optionen",
+      "option": "Option",
+      "description": "Beschreibung",
+      "scale": "Skala",
+      "scaleHint": "Vorläufig: die Form der Bewertungskriterien ist noch nicht verifiziert.",
+      "point": "Punkt",
+      "source": "Quelle",
+      "query": "Abfrage",
+      "topK": "Top K",
+      "minScore": "Mindestpunktzahl",
+      "filters": "Filter",
+      "mode": "Modus",
+      "parseAsJson": "Als JSON parsen",
+      "code": "Code",
+      "transformSchemaHint": "Optionales JSON-Schema zur Dokumentation der Rückgabeform, nur für Leser.",
+      "items": "Elemente",
+      "itemsHint": "Muss ein JSON-Array ergeben.",
+      "concurrency": "Parallelität",
+      "none": "Keine",
+      "bearerToken": "Bearer-Token",
+      "basic": "Basic",
+      "sequential": "Sequenziell",
+      "parallel": "Parallel",
+      "addsHandles": "Fügt Ausgabeanschlüsse hinzu: {{handles}}"
+    }
+  }
+}

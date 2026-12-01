@@ -1,6 +1,7 @@
 import { defineForm } from './defineForm';
 import { KeyValueField, NumberField, SelectField, TemplatedInput, TextField } from './fields';
 import type { ConfigFormProps } from '../types';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type Auth =
   | { type: 'none' }
@@ -17,13 +18,13 @@ type HttpConfig = {
 };
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => ({ value: m, label: m }));
-const AUTH_TYPES = [
-  { value: 'none', label: 'None' },
-  { value: 'bearer', label: 'Bearer token' },
-  { value: 'basic', label: 'Basic' },
-];
-
 function HttpFormImpl({ config, issues, onChange }: ConfigFormProps<HttpConfig>) {
+  const { t } = useTranslation('workflowDesigner');
+  const authTypes = [
+    { value: 'none', label: t('hiddenForms.none') },
+    { value: 'bearer', label: t('hiddenForms.bearerToken') },
+    { value: 'basic', label: t('hiddenForms.basic') },
+  ];
   const auth = config.auth; // a local const so its narrowed type sticks inside the closures below
   const changeAuthType = (type: string) => {
     if (type === 'bearer') onChange({ auth: { type: 'bearer', tokenRef: '' } });
@@ -35,7 +36,7 @@ function HttpFormImpl({ config, issues, onChange }: ConfigFormProps<HttpConfig>)
   return (
     <>
       <SelectField
-        label="Method"
+        label={t('hiddenForms.method')}
         path="method"
         issues={issues}
         value={config.method}
@@ -43,14 +44,14 @@ function HttpFormImpl({ config, issues, onChange }: ConfigFormProps<HttpConfig>)
         onChange={(method) => onChange({ method: method as HttpConfig['method'] })}
       />
       <TemplatedInput
-        label="URL"
+        label={t('hiddenForms.url')}
         path="url"
         issues={issues}
         value={config.url}
         onChange={(url) => onChange({ url })}
       />
       <KeyValueField
-        label="Headers"
+        label={t('hiddenForms.headers')}
         path="headers"
         issues={issues}
         value={config.headers}
@@ -58,26 +59,26 @@ function HttpFormImpl({ config, issues, onChange }: ConfigFormProps<HttpConfig>)
       />
       <TemplatedInput
         multiline
-        label="Body"
+        label={t('hiddenForms.body')}
         path="body"
         issues={issues}
         value={config.body}
         onChange={(body) => onChange({ body })}
       />
       <SelectField
-        label="Auth"
+        label={t('hiddenForms.auth')}
         path="auth.type"
         issues={issues}
         value={auth.type}
-        options={AUTH_TYPES}
+        options={authTypes}
         onChange={changeAuthType}
       />
       {auth.type === 'bearer' && (
         <TextField
-          label="Token ref"
+          label={t('hiddenForms.tokenRef')}
           path="auth.tokenRef"
           issues={issues}
-          hint="A secret name, resolved by the consumer's secret store. Never a literal value."
+          hint={t('hiddenForms.secretHint')}
           value={auth.tokenRef}
           onChange={(tokenRef) => onChange({ auth: { type: 'bearer', tokenRef } })}
         />
@@ -85,7 +86,7 @@ function HttpFormImpl({ config, issues, onChange }: ConfigFormProps<HttpConfig>)
       {auth.type === 'basic' && (
         <>
           <TextField
-            label="Username ref"
+            label={t('hiddenForms.usernameRef')}
             path="auth.usernameRef"
             issues={issues}
             value={auth.usernameRef}
@@ -94,7 +95,7 @@ function HttpFormImpl({ config, issues, onChange }: ConfigFormProps<HttpConfig>)
             }
           />
           <TextField
-            label="Password ref"
+            label={t('hiddenForms.passwordRef')}
             path="auth.passwordRef"
             issues={issues}
             value={auth.passwordRef}
@@ -105,7 +106,7 @@ function HttpFormImpl({ config, issues, onChange }: ConfigFormProps<HttpConfig>)
         </>
       )}
       <NumberField
-        label="Timeout (ms)"
+        label={t('hiddenForms.timeoutMs')}
         path="timeoutMs"
         issues={issues}
         integer

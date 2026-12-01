@@ -62,13 +62,19 @@ export function findDanglingEdges(nodes: AppNode[], edges: Edge[]): DanglingEdge
 
 export type ConnectionRefusal =
   'self' | 'duplicate' | 'no-source-port' | 'no-target-port' | 'missing-node' | 'type-mismatch';
+type RefusalParams = Record<string, string>;
 export type ConnectionVerdict =
-  { ok: true } | { ok: false; reason: ConnectionRefusal; message: string };
+  { ok: true } | { ok: false; reason: ConnectionRefusal; message: string; params?: RefusalParams };
 
-const refuse = (reason: ConnectionRefusal, message: string): ConnectionVerdict => ({
+const refuse = (
+  reason: ConnectionRefusal,
+  message: string,
+  params?: RefusalParams,
+): ConnectionVerdict => ({
   ok: false,
   reason,
   message,
+  params,
 });
 const nameOf = (node: AppNode) => nodeLabelOf(node) ?? node.id;
 
@@ -85,7 +91,7 @@ export function explainConnection(
   const targetNode = nodes.find((n) => n.id === target);
   if (!sourceNode || !targetNode) return refuse('missing-node', 'The node no longer exists.');
   if (!isWorkflowNode(sourceNode) || !isWorkflowNode(targetNode)) {
-    return refuse('missing-node', "Notes and groups can't be connected.");
+    return refuse('missing-node', "Notes and groups can't be connected.", { kind: 'annotation' });
   }
 
   const sourceHandle = resolvePort({ port: connection.sourceHandle ?? undefined }, 'out');
@@ -97,11 +103,19 @@ export function explainConnection(
     return refuse(
       'no-source-port',
       `"${nameOf(sourceNode)}" has no output port "${sourceHandle}".`,
+      { node: nameOf(sourceNode), port: sourceHandle },
     );
   }
   const targetPorts = portsOf(targetNode);
   if (targetPorts && !targetPorts.some((p) => p.id === targetHandle && p.direction === 'in')) {
-    return refuse('no-target-port', `"${nameOf(targetNode)}" has no input port "${targetHandle}".`);
+    return refuse(
+      'no-target-port',
+      `"${nameOf(targetNode)}" has no input port "${targetHandle}".`,
+      {
+        node: nameOf(targetNode),
+        port: targetHandle,
+      },
+    );
   }
 
   const sourceType = sourcePorts?.find((p) => p.id === sourceHandle)?.dataType;
@@ -110,6 +124,12 @@ export function explainConnection(
     return refuse(
       'type-mismatch',
       `"${nameOf(sourceNode)}" outputs ${sourceType}, but "${nameOf(targetNode)}" expects ${targetType}.`,
+      {
+        source: nameOf(sourceNode),
+        sourceType,
+        target: nameOf(targetNode),
+        targetType,
+      },
     );
   }
 
@@ -135,6 +155,8 @@ export interface ConnectCandidatePort {
   ok: boolean;
   /** The refusal, when `!ok` and it's still worth listing the port disabled (e.g. a duplicate). */
   message?: string;
+  /** `message`'s verdict reason, so a UI can translate it. */
+  reason?: ConnectionRefusal;
 }
 
 export interface ConnectCandidateNode {
@@ -179,6 +201,7 @@ export function connectionCandidates(
           label: port.label ?? port.id,
           ok: false,
           message: verdict.message,
+          reason: verdict.reason,
         });
       }
       // Every other refusal (self, type mismatch, missing ports...) is structural, not specific to

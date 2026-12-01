@@ -1,0 +1,549 @@
+{
+  "workflowDesigner": {
+    "level": {
+      "error": "Error",
+      "warning": "Advertencia"
+    },
+    "dialog": {
+      "close": "Cerrar",
+      "cancel": "Cancelar"
+    },
+    "toolbar": {
+      "withShortcut": "{{label}} ({{keys}})",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "autoLayout": "Diseño automático",
+      "addNote": "Añadir nota",
+      "group": "Agrupar selección",
+      "ungroup": "Desagrupar",
+      "jump": "Ir al nodo",
+      "workflowName": "Nombre del flujo de trabajo",
+      "shortcuts": "Atajos de teclado",
+      "import": "Importar…",
+      "importFile": "Importar archivo de flujo de trabajo"
+    },
+    "editor": {
+      "toggleSnap": "Alternar ajuste a la cuadrícula",
+      "snapOn": "Ajustar a la cuadrícula (activado)",
+      "snapOff": "Ajustar a la cuadrícula (desactivado)",
+      "toggleMinimap": "Alternar minimapa",
+      "minimapOn": "Minimapa (activado)",
+      "minimapOff": "Minimapa (desactivado)",
+      "moveMinimap": "Mover minimapa",
+      "moveMinimapNow": "Mover minimapa (ahora {{position}})",
+      "position": {
+        "bottom-right": "abajo a la derecha",
+        "bottom-left": "abajo a la izquierda"
+      },
+      "dropHint": "Suelta un .json de flujo de trabajo para importarlo"
+    },
+    "contextMenu": {
+      "nodeId": "ID del nodo",
+      "edgeLabel": "Etiqueta de la arista",
+      "duplicate": "Duplicar",
+      "duplicateMany": "Duplicar {{count}} nodos",
+      "copy": "Copiar",
+      "copyMany": "Copiar {{count}} nodos",
+      "cut": "Cortar",
+      "cutMany": "Cortar {{count}} nodos",
+      "delete": "Eliminar",
+      "deleteMany": "Eliminar {{count}} nodos",
+      "deleteEdge": "Eliminar",
+      "group": "Agrupar selección",
+      "ungroup": "Desagrupar",
+      "connect": "Conectar…",
+      "connectTo": "Conectar con…",
+      "renameId": "Renombrar id…",
+      "copyId": "Copiar id",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "editLabel": "Editar etiqueta…",
+      "addNode": "Añadir nodo aquí",
+      "added": "{{label}} añadido",
+      "addNote": "Añadir nota aquí",
+      "paste": "Pegar",
+      "autoLayout": "Diseño automático",
+      "fitView": "Ajustar vista",
+      "selectAll": "Seleccionar todo",
+      "actions": {
+        "node": "Acciones del nodo",
+        "edge": "Acciones de la arista",
+        "pane": "Acciones del lienzo"
+      },
+      "errors": {
+        "invalidId": "Usa minúsculas, dígitos y guiones bajos, empezando por una letra.",
+        "duplicateId": "Otro nodo ya usa este id.",
+        "notFound": "El nodo ya no existe."
+      }
+    },
+    "nodeHeader": {
+      "idRule": "Usa minúsculas, dígitos y guiones bajos, empezando por una letra.",
+      "idDuplicate": "Otro nodo ya usa ese id.",
+      "idHint": "Se usa en las referencias como {{reference}}.",
+      "id": "Id",
+      "label": "Etiqueta",
+      "join": "Unión",
+      "joinAny": "Cualquier arista entrante",
+      "joinAll": "Todas las aristas entrantes",
+      "joinHint": "Cuando llegan varias aristas, se ejecuta tras la primera (cualquiera) o espera a todas las activas."
+    },
+    "settings": {
+      "title": "Ajustes del flujo de trabajo",
+      "description": "Descripción",
+      "maxIterations": "Iteraciones máximas",
+      "variables": "Variables ({{count}})…"
+    },
+    "shortcuts": {
+      "title": "Atajos de teclado",
+      "keys": {
+        "undo": "Deshacer",
+        "redo": "Rehacer",
+        "search": "Buscar nodos",
+        "selectAll": "Seleccionar todos los nodos",
+        "clear": "Borrar selección",
+        "duplicate": "Duplicar selección",
+        "copy": "Copiar selección",
+        "cut": "Cortar selección",
+        "group": "Agrupar selección",
+        "ungroup": "Desagrupar",
+        "paste": "Pegar",
+        "delete": "Eliminar selección",
+        "fit": "Ajustar vista",
+        "layout": "Diseño automático",
+        "help": "Mostrar esta lista"
+      }
+    },
+    "inspector": {
+      "title": "Inspector de nodos",
+      "selection_zero": "Selecciona un nodo para editarlo.",
+      "selection_one": "Selecciona un nodo para editarlo.",
+      "selection_other": "{{count}} nodos seleccionados. Selecciona uno para editarlo.",
+      "duplicate": "Duplicar",
+      "ungroup": "Desagrupar",
+      "problems": "Problemas"
+    },
+    "jsonConfig": {
+      "reset": "Restablecer valores predeterminados",
+      "unknownType": "Tipo de nodo desconocido \"{{type}}\". Su configuración se conserva tal cual.",
+      "config": "Configuración (JSON)",
+      "mismatch": "Esta configuración no coincide con el esquema de {{type}}."
+    },
+    "variables": {
+      "title": "Variables",
+      "empty": "No hay variables declaradas. Lee una en cualquier campo con plantilla con <code>{{example}}</code>.",
+      "add": "Añadir variable",
+      "name": "Nombre de la variable",
+      "type": "Tipo",
+      "default": "Valor predeterminado",
+      "clearDefault": "Borrar valor predeterminado",
+      "noDefault": "sin valor predeterminado",
+      "delete": "Eliminar",
+      "deleteNamed": "Eliminar {{name}}",
+      "duplicate": "Más de una variable se llama \"{{name}}\".",
+      "deleteWarning_one": "Usada por {{count}} campo. Las referencias se mostrarán como errores.",
+      "deleteWarning_other": "Usada por {{count}} campos. Las referencias se mostrarán como errores.",
+      "deleteAnyway": "Eliminar de todos modos",
+      "cancel": "Cancelar",
+      "notUsed": "Sin uso",
+      "usedBy_one": "Usada por {{count}} campo",
+      "usedBy_other": "Usada por {{count}} campos",
+      "defaultCleared": "Valor predeterminado borrado.",
+      "notNumber": "No es un número.",
+      "invalidJson": "JSON no válido.",
+      "errors": {
+        "invalidName": "Usa minúsculas, dígitos y guiones bajos, empezando por una letra.",
+        "duplicateName": "Otra variable ya usa este nombre.",
+        "notFound": "Variable no encontrada."
+      }
+    },
+    "search": {
+      "title": "Buscar nodos",
+      "find": "Buscar nodo",
+      "placeholder": "Busca por id, etiqueta, tipo o texto. Prueba is:error",
+      "empty": "Ningún nodo coincide",
+      "nodes": "Nodos",
+      "hasErrors": "Tiene errores",
+      "hasWarnings": "Tiene advertencias"
+    },
+    "palette": {
+      "title": "Paleta de nodos",
+      "searchPlaceholder": "Buscar nodos…",
+      "search": "Buscar nodos",
+      "empty": "Ningún nodo coincide"
+    },
+    "exportDialog": {
+      "cannotTitle": "No se puede exportar",
+      "errorsTitle": "¿Exportar con errores?",
+      "errorsBody_one": "{{count}} error. Es probable que el sistema que lo ejecuta rechace un flujo de trabajo con errores.",
+      "errorsBody_other": "{{count}} errores. Es probable que el sistema que lo ejecuta rechace un flujo de trabajo con errores.",
+      "showProblems": "Mostrar problemas",
+      "exportAnyway": "Exportar de todos modos"
+    },
+    "importDialog": {
+      "importedTitle": "Importado",
+      "layoutFailed": "Este archivo no tiene diseño y no se pudo organizar. Los nodos están apilados en el origen.",
+      "errorTitle": "No se puede importar este archivo",
+      "more": "y {{count}} más",
+      "errors": {
+        "not-object": "Un flujo de trabajo debe ser un objeto JSON.",
+        "newer-version": "La versión {{version}} del esquema del flujo de trabajo es más reciente que la última compatible ({{latest}}).",
+        "invalid": "El flujo de trabajo no coincide con el esquema.",
+        "json": "JSON no válido: {{detail}}",
+        "too-large": "El archivo supera los 5 MiB."
+      }
+    },
+    "importFlow": {
+      "replaceTitle": "¿Reemplazar el flujo de trabajo abierto?",
+      "replaceBody": "Este flujo de trabajo tiene cambios sin guardar. Importar el archivo los reemplaza.",
+      "replace": "Reemplazar"
+    },
+    "export": {
+      "title": "Exportar",
+      "menuButton": "Exportar ▾",
+      "copied": "{{format}} copiado",
+      "copyFailed": "No se pudo copiar: {{reason}}. Usa Descargar en su lugar.",
+      "warnings_one": "{{count}} advertencia",
+      "warnings_other": "{{count}} advertencias",
+      "rowLabel": {
+        "workflow": "Flujo de trabajo (.json)",
+        "mermaid": "Diagrama Mermaid (.mmd)",
+        "dot": "Graphviz DOT (.dot)",
+        "jsonSchema": "JSON Schema (.json)"
+      },
+      "copyLabel": {
+        "workflow": "JSON",
+        "mermaid": "Mermaid",
+        "dot": "DOT",
+        "jsonSchema": "JSON Schema"
+      },
+      "downloadLabel": "Descargar {{label}}",
+      "copyLabelFor": "Copiar {{label}}",
+      "download": "Descargar",
+      "copy": "Copiar"
+    },
+    "floatingCard": {
+      "expand": "Expandir {{label}}",
+      "collapse": "Contraer {{label}}"
+    },
+    "problems": {
+      "title": "Problemas",
+      "resize": "Cambiar tamaño del panel de problemas",
+      "errorCount_one": "{{count}} error",
+      "errorCount_other": "{{count}} errores",
+      "warningCount_one": "{{count}} advertencia",
+      "warningCount_other": "{{count}} advertencias",
+      "chipErrors": "Errores {{count}}",
+      "chipWarnings": "Advertencias {{count}}",
+      "filter": "Filtrar problemas",
+      "filterPlaceholder": "Filtrar…",
+      "none": "Sin problemas.",
+      "noMatch": "Ningún problema coincide con el filtro.",
+      "workflow": "Flujo de trabajo"
+    },
+    "badge": {
+      "more": "y {{count}} más",
+      "showInProblems": "Mostrar en Problemas"
+    },
+    "group": {
+      "title": "Título del grupo",
+      "untitled": "Grupo sin título"
+    },
+    "note": {
+      "text": "Texto de la nota",
+      "placeholder": "Doble clic para escribir una nota"
+    },
+    "unknown": {
+      "note": "Tipo de nodo desconocido",
+      "config": "configuración"
+    },
+    "agentForm": {
+      "choose": "Elige un agente…",
+      "skills": "Skills",
+      "agent": "Agente",
+      "maxSteps": "Pasos máximos"
+    },
+    "annotationForm": {
+      "colour": "Color",
+      "text": "Texto",
+      "noteHint": "Las notas son solo documentación. Se guardan con el flujo de trabajo pero nunca se ejecutan.",
+      "title": "Título",
+      "groupHint": "Los grupos son solo visuales. Arrastrar uno mueve a sus miembros."
+    },
+    "outputForm": {
+      "mode": "Modo",
+      "text": "Texto",
+      "fields": "Campos",
+      "others": "Otros valores (no texto)",
+      "removeKey": "Quitar {{key}}",
+      "remove": "Quitar"
+    },
+    "retrievalForm": {
+      "choose": "Elige una fuente…"
+    },
+    "toolForm": {
+      "choose": "Elige una herramienta…",
+      "tool": "Herramienta",
+      "arguments": "Argumentos"
+    },
+    "transformForm": {
+      "codeHint": "Código sin procesar, sin plantillas: los datos de entrada se enlazan como lo haga el runtime que lo consume.",
+      "code": "Código"
+    },
+    "list": {
+      "remove": "Quitar",
+      "moveUp": "Subir {{noun}} {{index}}",
+      "moveDown": "Bajar {{noun}} {{index}}",
+      "removeItem": "Quitar {{noun}} {{index}}"
+    },
+    "forms": {
+      "unknownRef": "{{id}} (desconocido)",
+      "prompt": "Prompt",
+      "name": "Nombre",
+      "type": "Tipo",
+      "key": "Clave",
+      "value": "Valor"
+    },
+    "approvalForm": {
+      "reject": "Rechazar",
+      "proceed": "Continuar",
+      "assignedTo": "Asignado a",
+      "timeout": "Tiempo de espera (ms)",
+      "onTimeout": "Al agotar el tiempo"
+    },
+    "inputForm": {
+      "fields": "Campos",
+      "field": "Campo",
+      "required": "Obligatorio"
+    },
+    "conditionForm": {
+      "branches": "Ramas",
+      "branch": "Rama",
+      "hint": "Se evalúa de arriba abajo; gana la primera coincidencia.",
+      "else": "Si no (sin condición)",
+      "when": "Cuando"
+    },
+    "nodeTypes": {
+      "input": "Entrada",
+      "llm": "LLM",
+      "agent": "Agente",
+      "jev": "JEV",
+      "tool": "Herramienta",
+      "http": "HTTP",
+      "retrieval": "Recuperación",
+      "transform": "Transformación",
+      "condition": "Condición",
+      "approval": "Aprobación",
+      "map": "Map",
+      "output": "Salida"
+    },
+    "categories": {
+      "io": "Entrada / salida",
+      "llm": "LLM",
+      "jev": "JEV",
+      "logic": "Lógica",
+      "data": "Datos",
+      "tools": "Herramientas",
+      "annotations": "Anotaciones"
+    },
+    "annotations": {
+      "note": "Nota",
+      "group": "Grupo"
+    },
+    "variants": {
+      "llm": {
+        "prompt": "Prompt"
+      },
+      "agent": {
+        "agent": "Agente"
+      },
+      "jev": {
+        "choice": "Elección",
+        "score": "Puntuación",
+        "noul": "Noul"
+      }
+    },
+    "ports": {
+      "approval": {
+        "approved": "aprobado",
+        "rejected": "rechazado"
+      },
+      "map": {
+        "next": "siguiente",
+        "item": "elemento",
+        "done": "terminado"
+      }
+    },
+    "counts": {
+      "tool_one": "{{count}} herramienta",
+      "tool_other": "{{count}} herramientas",
+      "question_one": "{{count}} pregunta",
+      "question_other": "{{count}} preguntas",
+      "branch_one": "{{count}} rama",
+      "branch_other": "{{count}} ramas",
+      "field_one": "{{count}} campo",
+      "field_other": "{{count}} campos",
+      "node_one": "{{count}} nodo",
+      "node_other": "{{count}} nodos",
+      "edge_one": "{{count}} arista",
+      "edge_other": "{{count}} aristas"
+    },
+    "words": {
+      "node": "nodo",
+      "group": "grupo",
+      "note": "nota"
+    },
+    "notices": {
+      "added": "{{what}} añadido",
+      "deleted": "{{what}} eliminado",
+      "layoutApplied": "Diseño automático aplicado",
+      "layoutFailed": "No se pudo organizar el grafo.",
+      "undid": "Cambio en {{what}} deshecho",
+      "redid": "Cambio en {{what}} rehecho"
+    },
+    "aria": {
+      "group": "Grupo: {{title}}",
+      "note": "Nota: {{words}}",
+      "node": "Nodo",
+      "edge": "Arista de {{from}} a {{to}}",
+      "branch": "rama {{name}}",
+      "labeled": "con etiqueta \"{{label}}\""
+    },
+    "connection": {
+      "self": "Un nodo no puede conectarse consigo mismo.",
+      "duplicate": "Estos dos puertos ya están conectados.",
+      "no-source-port": "\"{{node}}\" no tiene el puerto de salida \"{{port}}\".",
+      "no-target-port": "\"{{node}}\" no tiene el puerto de entrada \"{{port}}\".",
+      "missing-node": "El nodo ya no existe.",
+      "missing-node_annotation": "Las notas y los grupos no se pueden conectar.",
+      "type-mismatch": "\"{{source}}\" produce {{sourceType}}, pero \"{{target}}\" espera {{targetType}}."
+    },
+    "issues": {
+      "node": {
+        "id-duplicate": "Id de nodo duplicado \"{{id}}\".",
+        "type-unknown": "Tipo de nodo desconocido \"{{type}}\". Se conserva tal cual.",
+        "agent-ref-missing": "Elige un agente.",
+        "agent-max-steps": "maxSteps debe ser un entero positivo.",
+        "agent-tool-duplicate": "Herramienta duplicada \"{{id}}\".",
+        "approval-prompt-empty": "prompt no debe estar vacío.",
+        "approval-timeout-ms": "timeoutMs debe ser un entero positivo.",
+        "approval-timeout-behavior-unused": "timeoutBehavior no tiene efecto sin timeoutMs.",
+        "condition-branch-id": "El id de rama \"{{id}}\" debe ser un slug.",
+        "condition-branch-duplicate": "Id de rama duplicado \"{{id}}\".",
+        "condition-else-count": "Solo se permite una rama else como máximo.",
+        "condition-else-last": "La rama else debe ser la última.",
+        "input-field-id": "El nombre de campo \"{{name}}\" debe ser un slug.",
+        "input-field-duplicate": "Nombre de campo duplicado \"{{name}}\".",
+        "http-url-empty": "url no debe estar vacío.",
+        "http-body-ignored": "body se ignora en las solicitudes {{method}}.",
+        "http-auth-ref-empty": "{{field}} no debe estar vacío.",
+        "http-timeout": "timeoutMs debe ser un entero positivo.",
+        "http-header-literal-secret": "El encabezado \"{{key}}\" contiene un valor literal, no una referencia. Podría ser una credencial incrustada.",
+        "llm-temperature": "temperature debe estar entre 0 y 2.",
+        "llm-max-tokens": "maxTokens debe ser un entero positivo.",
+        "jev-state": "state no debe estar vacío.",
+        "jev-question-id": "El id de pregunta \"{{id}}\" debe ser un slug.",
+        "jev-options": "La pregunta de elección \"{{id}}\" necesita al menos 2 opciones.",
+        "jev-option-duplicate": "Id de opción duplicado \"{{id}}\" en \"{{question}}\".",
+        "jev-question-duplicate": "Id de pregunta duplicado \"{{id}}\".",
+        "retrieval-top-k": "topK debe ser un entero positivo.",
+        "retrieval-min-score": "minScore debe estar entre 0 y 1.",
+        "retrieval-unknown-source": "Fuente de recuperación desconocida \"{{source}}\".",
+        "transform-field-id": "El nombre de campo \"{{name}}\" debe ser un slug.",
+        "transform-field-duplicate": "Nombre de campo duplicado \"{{name}}\".",
+        "transform-code-empty": "code no debe estar vacío.",
+        "transform-code-template-literal": "code no usa plantillas; \"{{\" aquí nunca se interpola.",
+        "map-items-empty": "items no debe estar vacío."
+      },
+      "edge": {
+        "id-duplicate": "Id de arista duplicado \"{{id}}\".",
+        "node-missing_source": "El nodo de origen \"{{node}}\" de la arista no existe.",
+        "node-missing_target": "El nodo de destino \"{{node}}\" de la arista no existe.",
+        "node-missing": "El nodo \"{{node}}\" de la arista no existe.",
+        "port-missing": "El nodo \"{{node}}\" no tiene el puerto \"{{port}}\".",
+        "port-direction_out-target": "El puerto \"{{port}}\" de \"{{node}}\" es de salida y no puede ser destino de una arista.",
+        "port-direction_in-source": "El puerto \"{{port}}\" de \"{{node}}\" es de entrada y no puede ser origen de una arista.",
+        "port-direction": "El puerto \"{{port}}\" de \"{{node}}\" no se puede usar en esta dirección.",
+        "self-loop": "La arista conecta \"{{node}}\" consigo mismo.",
+        "duplicate": "Arista duplicada."
+      },
+      "annotation": {
+        "id-duplicate": "Id duplicado \"{{id}}\": ya lo usa un nodo, nota o grupo.",
+        "member-missing": "El grupo \"{{title}}\" menciona \"{{member}}\", que no existe. Se elimina al guardar de nuevo."
+      },
+      "graph": {
+        "no-input": "El flujo de trabajo no tiene nodo de entrada.",
+        "no-output": "El flujo de trabajo no tiene nodo de salida.",
+        "cycle-no-limit": "El grafo tiene un ciclo pero settings.maxIterations no está definido.",
+        "unreachable": "El nodo \"{{node}}\" no es alcanzable desde ningún nodo de entrada.",
+        "dead-end": "El nodo \"{{node}}\" no tiene aristas salientes.",
+        "dead-branch": "La rama \"{{branch}}\" de \"{{node}}\" no tiene arista saliente: ese resultado termina el flujo de trabajo en silencio.",
+        "cycle-no-exit": "\"{{node}}\" forma parte de un ciclo ({{members}}) sin ninguna arista de salida: este bucle nunca puede terminar por sí solo, ni siquiera con settings.maxIterations."
+      },
+      "variable": {
+        "duplicate": "Variable duplicada \"{{name}}\".",
+        "default-type": "El valor predeterminado de la variable \"{{name}}\" no es de tipo {{type}}.",
+        "unused": "La variable \"{{name}}\" está declarada pero nunca se referencia."
+      },
+      "ref": {
+        "syntax_unterminated": "{{ref}}: \"{{\" sin cerrar.",
+        "syntax_empty": "{{ref}}: Referencia vacía.",
+        "syntax_invalid": "{{ref}}: Referencia no válida \"{{body}}\": se esperaba root.segmento.segmento.",
+        "syntax": "{{ref}}: Referencia no válida.",
+        "unknown-variable": "{{ref}}: la variable no está declarada.",
+        "unknown-root": "{{ref}}: el nodo \"{{root}}\" no existe.",
+        "not-upstream": "{{ref}}: \"{{root}}\" no está antes de \"{{node}}\".",
+        "backward": "{{ref}}: se resuelve a la iteración anterior de \"{{root}}\" cuando aún no se ha ejecutado en esta pasada.",
+        "unknown-path": "{{ref}}: \"{{root}}\" no tiene la salida \"{{path}}\".",
+        "type-mismatch": "{{operand}}: \"{{operator}}\" es una comparación numérica, pero esta referencia se declaró como {{type}}."
+      },
+      "map-unclosed": "El nodo Map \"{{node}}\" no tiene ninguna arista hacia su puerto \"next\": el bucle no puede avanzar."
+    },
+    "hiddenForms": {
+      "method": "Método",
+      "url": "URL",
+      "headers": "Encabezados",
+      "body": "Cuerpo",
+      "auth": "Autenticación",
+      "tokenRef": "Referencia del token",
+      "secretHint": "Un nombre de secreto, resuelto por el almacén de secretos del consumidor. Nunca un valor literal.",
+      "usernameRef": "Referencia del usuario",
+      "passwordRef": "Referencia de la contraseña",
+      "timeoutMs": "Tiempo de espera (ms)",
+      "provider": "Proveedor",
+      "model": "Modelo",
+      "systemPrompt": "Prompt del sistema",
+      "temperature": "Temperatura",
+      "maxTokens": "Tokens máximos",
+      "outputSchema": "Esquema de salida",
+      "llmSchemaHint": "Un JSON Schema. Si se define, los nodos posteriores pueden referenciar cualquier campo del resultado.",
+      "state": "Estado",
+      "questions": "Preguntas",
+      "question": "Pregunta",
+      "instructions": "Instrucciones",
+      "options": "Opciones",
+      "option": "Opción",
+      "description": "Descripción",
+      "scale": "Escala",
+      "scaleHint": "Provisional: la forma de los criterios de puntuación aún no está verificada.",
+      "point": "Punto",
+      "source": "Fuente",
+      "query": "Consulta",
+      "topK": "Top K",
+      "minScore": "Puntuación mínima",
+      "filters": "Filtros",
+      "mode": "Modo",
+      "parseAsJson": "Analizar como JSON",
+      "code": "Código",
+      "transformSchemaHint": "JSON Schema opcional que documenta la forma del resultado, solo para lectores.",
+      "items": "Elementos",
+      "itemsHint": "Debe resolverse a un array JSON.",
+      "concurrency": "Concurrencia",
+      "none": "Ninguna",
+      "bearerToken": "Token Bearer",
+      "basic": "Básica",
+      "sequential": "Secuencial",
+      "parallel": "Paralelo",
+      "addsHandles": "Añade conectores de salida: {{handles}}"
+    }
+  }
+}

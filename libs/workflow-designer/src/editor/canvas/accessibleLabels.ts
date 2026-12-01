@@ -9,6 +9,7 @@ import {
 } from '@openjcockpit/workflow-designer-core';
 import { registry } from '../../registry';
 import { getNodeType, resolvePort, type Port } from '@openjcockpit/workflow-designer-core';
+import { nodeTypeLabel, portLabel, tr } from '../../labels';
 
 const WORDS_IN_NOTE_LABEL = 6;
 
@@ -22,14 +23,18 @@ function firstWords(text: string, count: number): string {
 export function ariaLabelForNode(n: AppNode): string {
   if (isGroupNode(n)) {
     const title = n.data.annotation.title;
-    return `Group: ${title || 'Untitled group'}`;
+    return tr('aria.group', `Group: ${title || 'Untitled group'}`, {
+      title: title || tr('group.untitled', 'Untitled group'),
+    });
   }
   if (isAnnotationNode(n) && n.data.annotation.kind === 'note') {
     const words = firstWords(n.data.annotation.text, WORDS_IN_NOTE_LABEL);
-    return words ? `Note: ${words}` : 'Note';
+    return words ? tr('aria.note', `Note: ${words}`, { words }) : tr('annotations.note', 'Note');
   }
   const entry = registry.get(n.type ?? '');
-  const typeLabel = entry?.def.label ?? n.type ?? 'Node';
+  const typeLabel = entry
+    ? nodeTypeLabel(entry.def.type, entry.def.label)
+    : (n.type ?? tr('aria.node', 'Node'));
   const name = n.data.label ?? n.id;
   const summary = entry?.summary(n.data.config) ?? '';
   return summary ? `${typeLabel}: ${name}, ${summary}` : `${typeLabel}: ${name}`;
@@ -58,10 +63,20 @@ export function ariaLabelForEdge(edge: Edge, nodes: AppNode[]): string {
   const targetName = (targetNode && nodeLabelOf(targetNode)) ?? edge.target;
   const sourcePort = sourceNode && portOf(sourceNode, edge.sourceHandle, 'out');
   const targetPort = targetNode && portOf(targetNode, edge.targetHandle, 'in');
-  const sourcePortName = sourcePort?.label ?? sourcePort?.id;
-  const targetPortName = targetPort?.label ?? targetPort?.id;
-  let label = `Edge from ${sourceName}${sourcePortName ? ` (${sourcePortName})` : ''} to ${targetName}${targetPortName ? ` (${targetPortName})` : ''}`;
-  if (sourcePort?.branch && sourcePortName) label += `, ${sourcePortName} branch`;
-  if (typeof edge.label === 'string' && edge.label !== '') label += `, labeled "${edge.label}"`;
+  const sourcePortName =
+    sourcePort &&
+    portLabel(sourceNode.type ?? '', sourcePort.id, sourcePort.label ?? sourcePort.id);
+  const targetPortName =
+    targetPort &&
+    portLabel(targetNode.type ?? '', targetPort.id, targetPort.label ?? targetPort.id);
+  const from = sourcePortName ? `${sourceName} (${sourcePortName})` : sourceName;
+  const to = targetPortName ? `${targetName} (${targetPortName})` : targetName;
+  let label = tr('aria.edge', `Edge from ${from} to ${to}`, { from, to });
+  if (sourcePort?.branch && sourcePortName) {
+    label += `, ${tr('aria.branch', `${sourcePortName} branch`, { name: sourcePortName })}`;
+  }
+  if (typeof edge.label === 'string' && edge.label !== '') {
+    label += `, ${tr('aria.labeled', `labeled "${edge.label}"`, { label: edge.label })}`;
+  }
   return label;
 }

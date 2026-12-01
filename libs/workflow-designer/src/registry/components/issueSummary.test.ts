@@ -1,5 +1,6 @@
 import type { ValidationIssue } from '@openjcockpit/workflow-designer-core';
-import { summarizeIssues } from './issueSummary';
+import { getI18n } from 'react-i18next';
+import { issueSummaryLabel, summarizeIssues } from './issueSummary';
 
 const e = (message: string): ValidationIssue => ({ level: 'error', code: 'x', message });
 const w = (message: string): ValidationIssue => ({ level: 'warning', code: 'x', message });
@@ -15,7 +16,6 @@ describe('summarizeIssues', () => {
       warnings: 2,
       level: 'error',
       count: 2,
-      label: '2 errors, 2 warnings',
     });
   });
 
@@ -23,13 +23,14 @@ describe('summarizeIssues', () => {
     expect(summarizeIssues([w('a'), w('b'), w('c')])).toMatchObject({
       level: 'warning',
       count: 3,
-      label: '3 warnings',
     });
   });
 
   it('uses singular labels', () => {
-    expect(summarizeIssues([e('a')])?.label).toBe('1 error');
-    expect(summarizeIssues([e('a'), w('b')])?.label).toBe('1 error, 1 warning');
+    const t = getI18n().getFixedT('en', 'workflowDesigner');
+    expect(issueSummaryLabel(summarizeIssues([e('a')])!, t)).toBe('1 error');
+    expect(issueSummaryLabel(summarizeIssues([e('a'), w('b')])!, t)).toBe('1 error, 1 warning');
+    expect(issueSummaryLabel(summarizeIssues([w('a'), w('b'), w('c')])!, t)).toBe('3 warnings');
   });
 
   it('lists errors first, at most five', () => {

@@ -1,0 +1,549 @@
+{
+  "workflowDesigner": {
+    "level": {
+      "error": "Fout",
+      "warning": "Waarschuwing"
+    },
+    "dialog": {
+      "close": "Sluiten",
+      "cancel": "Annuleren"
+    },
+    "toolbar": {
+      "withShortcut": "{{label}} ({{keys}})",
+      "undo": "Ongedaan maken",
+      "redo": "Opnieuw",
+      "autoLayout": "Automatische indeling",
+      "addNote": "Notitie toevoegen",
+      "group": "Selectie groeperen",
+      "ungroup": "Groep opheffen",
+      "jump": "Naar node springen",
+      "workflowName": "Naam van workflow",
+      "shortcuts": "Sneltoetsen",
+      "import": "Importeren…",
+      "importFile": "Workflowbestand importeren"
+    },
+    "editor": {
+      "toggleSnap": "Uitlijnen op raster aan/uit",
+      "snapOn": "Uitlijnen op raster (aan)",
+      "snapOff": "Uitlijnen op raster (uit)",
+      "toggleMinimap": "Minikaart aan/uit",
+      "minimapOn": "Minikaart (aan)",
+      "minimapOff": "Minikaart (uit)",
+      "moveMinimap": "Minikaart verplaatsen",
+      "moveMinimapNow": "Minikaart verplaatsen (nu {{position}})",
+      "position": {
+        "bottom-right": "rechtsonder",
+        "bottom-left": "linksonder"
+      },
+      "dropHint": "Sleep een workflow .json om te importeren"
+    },
+    "contextMenu": {
+      "nodeId": "Node-id",
+      "edgeLabel": "Verbindingslabel",
+      "duplicate": "Dupliceren",
+      "duplicateMany": "{{count}} nodes dupliceren",
+      "copy": "Kopiëren",
+      "copyMany": "{{count}} nodes kopiëren",
+      "cut": "Knippen",
+      "cutMany": "{{count}} nodes knippen",
+      "delete": "Verwijderen",
+      "deleteMany": "{{count}} nodes verwijderen",
+      "deleteEdge": "Verwijderen",
+      "group": "Selectie groeperen",
+      "ungroup": "Groep opheffen",
+      "connect": "Verbinden…",
+      "connectTo": "Verbinden met…",
+      "renameId": "Id hernoemen…",
+      "copyId": "Id kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren mislukt",
+      "editLabel": "Label bewerken…",
+      "addNode": "Node hier toevoegen",
+      "added": "{{label}} toegevoegd",
+      "addNote": "Notitie hier toevoegen",
+      "paste": "Plakken",
+      "autoLayout": "Automatische indeling",
+      "fitView": "Weergave aanpassen",
+      "selectAll": "Alles selecteren",
+      "actions": {
+        "node": "Node-acties",
+        "edge": "Verbindingsacties",
+        "pane": "Canvasacties"
+      },
+      "errors": {
+        "invalidId": "Gebruik kleine letters, cijfers en underscores, beginnend met een letter.",
+        "duplicateId": "Een andere node gebruikt deze id al.",
+        "notFound": "De node bestaat niet meer."
+      }
+    },
+    "nodeHeader": {
+      "idRule": "Gebruik kleine letters, cijfers en underscores, beginnend met een letter.",
+      "idDuplicate": "Die id wordt door een andere node gebruikt.",
+      "idHint": "Gebruikt in verwijzingen als {{reference}}.",
+      "id": "Id",
+      "label": "Label",
+      "join": "Samenvoegen",
+      "joinAny": "Elke binnenkomende verbinding",
+      "joinAll": "Alle binnenkomende verbindingen",
+      "joinHint": "Als er meerdere verbindingen binnenkomen: start na de eerste (elke) of wacht op alle actieve."
+    },
+    "settings": {
+      "title": "Workflow-instellingen",
+      "description": "Beschrijving",
+      "maxIterations": "Maximaal aantal iteraties",
+      "variables": "Variabelen ({{count}})…"
+    },
+    "shortcuts": {
+      "title": "Sneltoetsen",
+      "keys": {
+        "undo": "Ongedaan maken",
+        "redo": "Opnieuw",
+        "search": "Nodes zoeken",
+        "selectAll": "Alle nodes selecteren",
+        "clear": "Selectie wissen",
+        "duplicate": "Selectie dupliceren",
+        "copy": "Selectie kopiëren",
+        "cut": "Selectie knippen",
+        "group": "Selectie groeperen",
+        "ungroup": "Groep opheffen",
+        "paste": "Plakken",
+        "delete": "Selectie verwijderen",
+        "fit": "Weergave aanpassen",
+        "layout": "Automatische indeling",
+        "help": "Deze lijst tonen"
+      }
+    },
+    "inspector": {
+      "title": "Node-inspecteur",
+      "selection_zero": "Selecteer een node om die te bewerken.",
+      "selection_one": "Selecteer een node om die te bewerken.",
+      "selection_other": "{{count}} nodes geselecteerd. Selecteer er één om te bewerken.",
+      "duplicate": "Dupliceren",
+      "ungroup": "Groep opheffen",
+      "problems": "Problemen"
+    },
+    "jsonConfig": {
+      "reset": "Standaardwaarden herstellen",
+      "unknownType": "Onbekend node-type \"{{type}}\". De configuratie blijft ongewijzigd.",
+      "config": "Configuratie (JSON)",
+      "mismatch": "Deze configuratie komt niet overeen met het {{type}}-schema."
+    },
+    "variables": {
+      "title": "Variabelen",
+      "empty": "Geen variabelen gedeclareerd. Lees er een in elk veld met sjabloon met <code>{{example}}</code>.",
+      "add": "Variabele toevoegen",
+      "name": "Naam van variabele",
+      "type": "Type",
+      "default": "Standaardwaarde",
+      "clearDefault": "Standaardwaarde wissen",
+      "noDefault": "geen standaardwaarde",
+      "delete": "Verwijderen",
+      "deleteNamed": "{{name}} verwijderen",
+      "duplicate": "Meer dan één variabele heet \"{{name}}\".",
+      "deleteWarning_one": "In gebruik door {{count}} veld. Verwijzingen worden fouten.",
+      "deleteWarning_other": "In gebruik door {{count}} velden. Verwijzingen worden fouten.",
+      "deleteAnyway": "Toch verwijderen",
+      "cancel": "Annuleren",
+      "notUsed": "Niet in gebruik",
+      "usedBy_one": "In gebruik door {{count}} veld",
+      "usedBy_other": "In gebruik door {{count}} velden",
+      "defaultCleared": "Standaardwaarde gewist.",
+      "notNumber": "Geen getal.",
+      "invalidJson": "Ongeldige JSON.",
+      "errors": {
+        "invalidName": "Gebruik kleine letters, cijfers en underscores, beginnend met een letter.",
+        "duplicateName": "Een andere variabele gebruikt deze naam al.",
+        "notFound": "Variabele niet gevonden."
+      }
+    },
+    "search": {
+      "title": "Nodes zoeken",
+      "find": "Node zoeken",
+      "placeholder": "Zoek op id, label, type of tekst. Probeer is:error",
+      "empty": "Geen nodes gevonden",
+      "nodes": "Nodes",
+      "hasErrors": "Heeft fouten",
+      "hasWarnings": "Heeft waarschuwingen"
+    },
+    "palette": {
+      "title": "Nodepalet",
+      "searchPlaceholder": "Nodes zoeken…",
+      "search": "Nodes zoeken",
+      "empty": "Geen passende nodes"
+    },
+    "exportDialog": {
+      "cannotTitle": "Exporteren niet mogelijk",
+      "errorsTitle": "Exporteren met fouten?",
+      "errorsBody_one": "{{count}} fout. Een workflow met fouten wordt waarschijnlijk geweigerd door het systeem dat hem uitvoert.",
+      "errorsBody_other": "{{count}} fouten. Een workflow met fouten wordt waarschijnlijk geweigerd door het systeem dat hem uitvoert.",
+      "showProblems": "Problemen tonen",
+      "exportAnyway": "Toch exporteren"
+    },
+    "importDialog": {
+      "importedTitle": "Geïmporteerd",
+      "layoutFailed": "Dit bestand heeft geen indeling en kon niet worden gerangschikt. Nodes liggen op elkaar bij de oorsprong.",
+      "errorTitle": "Dit bestand kan niet worden geïmporteerd",
+      "more": "en nog {{count}}",
+      "errors": {
+        "not-object": "Een workflow moet een JSON-object zijn.",
+        "newer-version": "Workflowschemaversie {{version}} is nieuwer dan de nieuwste ondersteunde versie ({{latest}}).",
+        "invalid": "Workflow komt niet overeen met het schema.",
+        "json": "Geen geldige JSON: {{detail}}",
+        "too-large": "Het bestand is groter dan 5 MiB."
+      }
+    },
+    "importFlow": {
+      "replaceTitle": "Open workflow vervangen?",
+      "replaceBody": "Deze workflow heeft niet-opgeslagen wijzigingen. Importeren van het bestand vervangt ze.",
+      "replace": "Vervangen"
+    },
+    "export": {
+      "title": "Exporteren",
+      "menuButton": "Exporteren ▾",
+      "copied": "{{format}} gekopieerd",
+      "copyFailed": "Kopiëren mislukt: {{reason}}. Gebruik in plaats daarvan Downloaden.",
+      "warnings_one": "{{count}} waarschuwing",
+      "warnings_other": "{{count}} waarschuwingen",
+      "rowLabel": {
+        "workflow": "Workflow (.json)",
+        "mermaid": "Mermaid-diagram (.mmd)",
+        "dot": "Graphviz DOT (.dot)",
+        "jsonSchema": "JSON Schema (.json)"
+      },
+      "copyLabel": {
+        "workflow": "JSON",
+        "mermaid": "Mermaid",
+        "dot": "DOT",
+        "jsonSchema": "JSON Schema"
+      },
+      "downloadLabel": "{{label}} downloaden",
+      "copyLabelFor": "{{label}} kopiëren",
+      "download": "Downloaden",
+      "copy": "Kopiëren"
+    },
+    "floatingCard": {
+      "expand": "{{label}} uitklappen",
+      "collapse": "{{label}} inklappen"
+    },
+    "problems": {
+      "title": "Problemen",
+      "resize": "Grootte van probleempaneel aanpassen",
+      "errorCount_one": "{{count}} fout",
+      "errorCount_other": "{{count}} fouten",
+      "warningCount_one": "{{count}} waarschuwing",
+      "warningCount_other": "{{count}} waarschuwingen",
+      "chipErrors": "Fouten {{count}}",
+      "chipWarnings": "Waarschuwingen {{count}}",
+      "filter": "Problemen filteren",
+      "filterPlaceholder": "Filteren…",
+      "none": "Geen problemen.",
+      "noMatch": "Geen problemen komen overeen met het filter.",
+      "workflow": "Workflow"
+    },
+    "badge": {
+      "more": "en nog {{count}}",
+      "showInProblems": "Tonen in Problemen"
+    },
+    "group": {
+      "title": "Titel van groep",
+      "untitled": "Naamloze groep"
+    },
+    "note": {
+      "text": "Notitietekst",
+      "placeholder": "Dubbelklik om een notitie te schrijven"
+    },
+    "unknown": {
+      "note": "Onbekend node-type",
+      "config": "configuratie"
+    },
+    "agentForm": {
+      "choose": "Kies een agent…",
+      "skills": "Skills",
+      "agent": "Agent",
+      "maxSteps": "Maximaal aantal stappen"
+    },
+    "annotationForm": {
+      "colour": "Kleur",
+      "text": "Tekst",
+      "noteHint": "Notities zijn alleen documentatie. Ze worden met de workflow opgeslagen maar nooit uitgevoerd.",
+      "title": "Titel",
+      "groupHint": "Groepen zijn alleen visueel. Een groep slepen verplaatst de leden."
+    },
+    "outputForm": {
+      "mode": "Modus",
+      "text": "Tekst",
+      "fields": "Velden",
+      "others": "Andere waarden (geen tekst)",
+      "removeKey": "{{key}} verwijderen",
+      "remove": "Verwijderen"
+    },
+    "retrievalForm": {
+      "choose": "Kies een bron…"
+    },
+    "toolForm": {
+      "choose": "Kies een tool…",
+      "tool": "Tool",
+      "arguments": "Argumenten"
+    },
+    "transformForm": {
+      "codeHint": "Ruwe code, zonder sjablonen — upstream-gegevens worden gekoppeld zoals de uitvoerende runtime dat doet.",
+      "code": "Code"
+    },
+    "list": {
+      "remove": "Verwijderen",
+      "moveUp": "{{noun}} {{index}} omhoog",
+      "moveDown": "{{noun}} {{index}} omlaag",
+      "removeItem": "{{noun}} {{index}} verwijderen"
+    },
+    "forms": {
+      "unknownRef": "{{id}} (onbekend)",
+      "prompt": "Prompt",
+      "name": "Naam",
+      "type": "Type",
+      "key": "Sleutel",
+      "value": "Waarde"
+    },
+    "approvalForm": {
+      "reject": "Afwijzen",
+      "proceed": "Doorgaan",
+      "assignedTo": "Toegewezen aan",
+      "timeout": "Time-out (ms)",
+      "onTimeout": "Bij time-out"
+    },
+    "inputForm": {
+      "fields": "Velden",
+      "field": "Veld",
+      "required": "Verplicht"
+    },
+    "conditionForm": {
+      "branches": "Takken",
+      "branch": "Tak",
+      "hint": "Van boven naar beneden geëvalueerd; de eerste treffer wint.",
+      "else": "Anders (geen voorwaarde)",
+      "when": "Wanneer"
+    },
+    "nodeTypes": {
+      "input": "Invoer",
+      "llm": "LLM",
+      "agent": "Agent",
+      "jev": "JEV",
+      "tool": "Tool",
+      "http": "HTTP",
+      "retrieval": "Retrieval",
+      "transform": "Transformatie",
+      "condition": "Voorwaarde",
+      "approval": "Goedkeuring",
+      "map": "Map",
+      "output": "Uitvoer"
+    },
+    "categories": {
+      "io": "Invoer / uitvoer",
+      "llm": "LLM",
+      "jev": "JEV",
+      "logic": "Logica",
+      "data": "Gegevens",
+      "tools": "Tools",
+      "annotations": "Annotaties"
+    },
+    "annotations": {
+      "note": "Notitie",
+      "group": "Groep"
+    },
+    "variants": {
+      "llm": {
+        "prompt": "Prompt"
+      },
+      "agent": {
+        "agent": "Agent"
+      },
+      "jev": {
+        "choice": "Keuze",
+        "score": "Score",
+        "noul": "Noul"
+      }
+    },
+    "ports": {
+      "approval": {
+        "approved": "goedgekeurd",
+        "rejected": "afgewezen"
+      },
+      "map": {
+        "next": "volgende",
+        "item": "item",
+        "done": "klaar"
+      }
+    },
+    "counts": {
+      "tool_one": "{{count}} tool",
+      "tool_other": "{{count}} tools",
+      "question_one": "{{count}} vraag",
+      "question_other": "{{count}} vragen",
+      "branch_one": "{{count}} tak",
+      "branch_other": "{{count}} takken",
+      "field_one": "{{count}} veld",
+      "field_other": "{{count}} velden",
+      "node_one": "{{count}} node",
+      "node_other": "{{count}} nodes",
+      "edge_one": "{{count}} verbinding",
+      "edge_other": "{{count}} verbindingen"
+    },
+    "words": {
+      "node": "node",
+      "group": "groep",
+      "note": "notitie"
+    },
+    "notices": {
+      "added": "{{what}} toegevoegd",
+      "deleted": "{{what}} verwijderd",
+      "layoutApplied": "Automatische indeling toegepast",
+      "layoutFailed": "De graaf kon niet worden gerangschikt.",
+      "undid": "Wijziging aan {{what}} ongedaan gemaakt",
+      "redid": "Wijziging aan {{what}} opnieuw toegepast"
+    },
+    "aria": {
+      "group": "Groep: {{title}}",
+      "note": "Notitie: {{words}}",
+      "node": "Node",
+      "edge": "Verbinding van {{from}} naar {{to}}",
+      "branch": "tak {{name}}",
+      "labeled": "met label \"{{label}}\""
+    },
+    "connection": {
+      "self": "Een node kan niet met zichzelf worden verbonden.",
+      "duplicate": "Deze twee poorten zijn al verbonden.",
+      "no-source-port": "\"{{node}}\" heeft geen uitvoerpoort \"{{port}}\".",
+      "no-target-port": "\"{{node}}\" heeft geen invoerpoort \"{{port}}\".",
+      "missing-node": "De node bestaat niet meer.",
+      "missing-node_annotation": "Notities en groepen kunnen niet worden verbonden.",
+      "type-mismatch": "\"{{source}}\" geeft {{sourceType}} uit, maar \"{{target}}\" verwacht {{targetType}}."
+    },
+    "issues": {
+      "node": {
+        "id-duplicate": "Dubbele node-id \"{{id}}\".",
+        "type-unknown": "Onbekend node-type \"{{type}}\". Het blijft ongewijzigd.",
+        "agent-ref-missing": "Kies een agent.",
+        "agent-max-steps": "maxSteps moet een positief geheel getal zijn.",
+        "agent-tool-duplicate": "Dubbele tool \"{{id}}\".",
+        "approval-prompt-empty": "prompt mag niet leeg zijn.",
+        "approval-timeout-ms": "timeoutMs moet een positief geheel getal zijn.",
+        "approval-timeout-behavior-unused": "timeoutBehavior heeft geen effect zonder timeoutMs.",
+        "condition-branch-id": "Tak-id \"{{id}}\" moet een slug zijn.",
+        "condition-branch-duplicate": "Dubbele tak-id \"{{id}}\".",
+        "condition-else-count": "Er is maximaal één else-tak toegestaan.",
+        "condition-else-last": "De else-tak moet de laatste zijn.",
+        "input-field-id": "Veldnaam \"{{name}}\" moet een slug zijn.",
+        "input-field-duplicate": "Dubbele veldnaam \"{{name}}\".",
+        "http-url-empty": "url mag niet leeg zijn.",
+        "http-body-ignored": "body wordt genegeerd bij {{method}}-verzoeken.",
+        "http-auth-ref-empty": "{{field}} mag niet leeg zijn.",
+        "http-timeout": "timeoutMs moet een positief geheel getal zijn.",
+        "http-header-literal-secret": "Header \"{{key}}\" bevat een letterlijke waarde, geen verwijzing. Dit kan een hardgecodeerd geheim zijn.",
+        "llm-temperature": "temperature moet tussen 0 en 2 liggen.",
+        "llm-max-tokens": "maxTokens moet een positief geheel getal zijn.",
+        "jev-state": "state mag niet leeg zijn.",
+        "jev-question-id": "Vraag-id \"{{id}}\" moet een slug zijn.",
+        "jev-options": "Keuzevraag \"{{id}}\" heeft minstens 2 opties nodig.",
+        "jev-option-duplicate": "Dubbele optie-id \"{{id}}\" in \"{{question}}\".",
+        "jev-question-duplicate": "Dubbele vraag-id \"{{id}}\".",
+        "retrieval-top-k": "topK moet een positief geheel getal zijn.",
+        "retrieval-min-score": "minScore moet tussen 0 en 1 liggen.",
+        "retrieval-unknown-source": "Onbekende retrievalbron \"{{source}}\".",
+        "transform-field-id": "Veldnaam \"{{name}}\" moet een slug zijn.",
+        "transform-field-duplicate": "Dubbele veldnaam \"{{name}}\".",
+        "transform-code-empty": "code mag niet leeg zijn.",
+        "transform-code-template-literal": "code gebruikt geen sjablonen; \"{{\" wordt hier nooit ingevuld.",
+        "map-items-empty": "items mag niet leeg zijn."
+      },
+      "edge": {
+        "id-duplicate": "Dubbele verbindings-id \"{{id}}\".",
+        "node-missing_source": "Bronnode \"{{node}}\" van de verbinding bestaat niet.",
+        "node-missing_target": "Doelnode \"{{node}}\" van de verbinding bestaat niet.",
+        "node-missing": "Node \"{{node}}\" van de verbinding bestaat niet.",
+        "port-missing": "Node \"{{node}}\" heeft geen poort \"{{port}}\".",
+        "port-direction_out-target": "Poort \"{{port}}\" op \"{{node}}\" is een uitvoerpoort en kan geen doel van een verbinding zijn.",
+        "port-direction_in-source": "Poort \"{{port}}\" op \"{{node}}\" is een invoerpoort en kan geen bron van een verbinding zijn.",
+        "port-direction": "Poort \"{{port}}\" op \"{{node}}\" kan niet in deze richting worden gebruikt.",
+        "self-loop": "Verbinding verbindt \"{{node}}\" met zichzelf.",
+        "duplicate": "Dubbele verbinding."
+      },
+      "annotation": {
+        "id-duplicate": "Dubbele id \"{{id}}\": een node, notitie of groep gebruikt hem al.",
+        "member-missing": "Groep \"{{title}}\" noemt \"{{member}}\", die niet bestaat. Bij de volgende keer opslaan vervalt die."
+      },
+      "graph": {
+        "no-input": "De workflow heeft geen invoernode.",
+        "no-output": "De workflow heeft geen uitvoernode.",
+        "cycle-no-limit": "De graaf bevat een cyclus, maar settings.maxIterations is niet ingesteld.",
+        "unreachable": "Node \"{{node}}\" is vanaf geen enkele invoernode bereikbaar.",
+        "dead-end": "Node \"{{node}}\" heeft geen uitgaande verbindingen.",
+        "dead-branch": "Tak \"{{branch}}\" van \"{{node}}\" heeft geen uitgaande verbinding: dat resultaat beëindigt de workflow stilzwijgend.",
+        "cycle-no-exit": "\"{{node}}\" maakt deel uit van een cyclus ({{members}}) zonder uitgaande verbinding: deze lus kan nooit zelf eindigen, ook niet met settings.maxIterations."
+      },
+      "variable": {
+        "duplicate": "Dubbele variabele \"{{name}}\".",
+        "default-type": "De standaardwaarde van variabele \"{{name}}\" is geen {{type}}.",
+        "unused": "Variabele \"{{name}}\" is gedeclareerd maar wordt nergens gebruikt."
+      },
+      "ref": {
+        "syntax_unterminated": "{{ref}}: Niet afgesloten \"{{\".",
+        "syntax_empty": "{{ref}}: Lege verwijzing.",
+        "syntax_invalid": "{{ref}}: Ongeldige verwijzing \"{{body}}\": verwacht root.segment.segment.",
+        "syntax": "{{ref}}: Ongeldige verwijzing.",
+        "unknown-variable": "{{ref}}: variabele is niet gedeclareerd.",
+        "unknown-root": "{{ref}}: node \"{{root}}\" bestaat niet.",
+        "not-upstream": "{{ref}}: \"{{root}}\" ligt niet stroomopwaarts van \"{{node}}\".",
+        "backward": "{{ref}}: verwijst naar de vorige iteratie van \"{{root}}\" terwijl die in deze ronde nog niet is uitgevoerd.",
+        "unknown-path": "{{ref}}: \"{{root}}\" heeft geen uitvoer \"{{path}}\".",
+        "type-mismatch": "{{operand}}: \"{{operator}}\" is een numerieke vergelijking, maar deze verwijzing is gedeclareerd als {{type}}."
+      },
+      "map-unclosed": "Map-node \"{{node}}\" heeft geen verbinding naar zijn poort \"next\": de lus kan niet verder."
+    },
+    "hiddenForms": {
+      "method": "Methode",
+      "url": "URL",
+      "headers": "Headers",
+      "body": "Body",
+      "auth": "Authenticatie",
+      "tokenRef": "Tokenverwijzing",
+      "secretHint": "Een geheimnaam, opgelost door de secretstore van de afnemer. Nooit een letterlijke waarde.",
+      "usernameRef": "Gebruikersnaamverwijzing",
+      "passwordRef": "Wachtwoordverwijzing",
+      "timeoutMs": "Time-out (ms)",
+      "provider": "Provider",
+      "model": "Model",
+      "systemPrompt": "Systeemprompt",
+      "temperature": "Temperatuur",
+      "maxTokens": "Maximaal aantal tokens",
+      "outputSchema": "Uitvoerschema",
+      "llmSchemaHint": "Een JSON Schema. Indien ingesteld kunnen volgende nodes naar elk veld van het resultaat verwijzen.",
+      "state": "Status",
+      "questions": "Vragen",
+      "question": "Vraag",
+      "instructions": "Instructies",
+      "options": "Opties",
+      "option": "Optie",
+      "description": "Beschrijving",
+      "scale": "Schaal",
+      "scaleHint": "Voorlopig: de vorm van de scorecriteria is nog niet geverifieerd.",
+      "point": "Punt",
+      "source": "Bron",
+      "query": "Zoekopdracht",
+      "topK": "Top K",
+      "minScore": "Minimale score",
+      "filters": "Filters",
+      "mode": "Modus",
+      "parseAsJson": "Verwerken als JSON",
+      "code": "Code",
+      "transformSchemaHint": "Optioneel JSON Schema dat de vorm van het resultaat beschrijft, alleen voor lezers.",
+      "items": "Items",
+      "itemsHint": "Moet een JSON-array opleveren.",
+      "concurrency": "Gelijktijdigheid",
+      "none": "Geen",
+      "bearerToken": "Bearer-token",
+      "basic": "Basis",
+      "sequential": "Sequentieel",
+      "parallel": "Parallel",
+      "addsHandles": "Voegt uitvoerpunten toe: {{handles}}"
+    }
+  }
+}

@@ -37,22 +37,25 @@ describe('sortIssues', () => {
 
 describe('issueTarget', () => {
   it('uses the node label, else its id', () => {
-    expect(issueTarget(issue({ nodeId: 'a' }), nodes, edges)).toEqual({
+    expect(issueTarget(issue({ nodeId: 'a' }), nodes, edges, 'Workflow')).toEqual({
       kind: 'node',
       label: 'Alpha',
     });
-    expect(issueTarget(issue({ nodeId: 'b' }), nodes, edges)).toEqual({ kind: 'node', label: 'b' });
+    expect(issueTarget(issue({ nodeId: 'b' }), nodes, edges, 'Workflow')).toEqual({
+      kind: 'node',
+      label: 'b',
+    });
   });
   it('shows source → target for an edge', () => {
-    expect(issueTarget(issue({ edgeId: 'e1', nodeId: 'a' }), nodes, edges)).toEqual({
+    expect(issueTarget(issue({ edgeId: 'e1', nodeId: 'a' }), nodes, edges, 'Workflow')).toEqual({
       kind: 'edge',
       label: 'Alpha → b',
     });
   });
   it('falls back to the workflow when the node or edge is gone', () => {
-    expect(issueTarget(issue({ nodeId: 'gone' }), nodes, edges).kind).toBe('workflow');
-    expect(issueTarget(issue({ edgeId: 'gone' }), nodes, edges).kind).toBe('workflow');
-    expect(issueTarget(issue({}), nodes, edges).kind).toBe('workflow');
+    expect(issueTarget(issue({ nodeId: 'gone' }), nodes, edges, 'Workflow').kind).toBe('workflow');
+    expect(issueTarget(issue({ edgeId: 'gone' }), nodes, edges, 'Workflow').kind).toBe('workflow');
+    expect(issueTarget(issue({}), nodes, edges, 'Workflow').kind).toBe('workflow');
   });
 });
 

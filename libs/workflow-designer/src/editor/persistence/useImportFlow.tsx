@@ -5,6 +5,7 @@ import { useWorkflowStoreApi } from '../../store';
 import Dialog, { DialogActions } from '../shared/Dialog';
 import { useAutoLayout } from '../shared/useAutoLayout';
 import ImportDialog from './ImportDialog';
+import { useTranslation } from '@openjcockpit/i18n';
 
 /**
  * The import flow shared by the toolbar's file picker and drag and drop. `dialog` is the confirm or
@@ -15,6 +16,7 @@ export function useImportFlow(): {
   importText: (text: string) => void;
   dialog: ReactElement | null;
 } {
+  const { t } = useTranslation('workflowDesigner');
   const store = useWorkflowStoreApi();
   const { runAutoLayout } = useAutoLayout();
   const [confirming, setConfirming] = useState<string>();
@@ -49,14 +51,14 @@ export function useImportFlow(): {
 
   const dialog =
     confirming !== undefined ? (
-      <Dialog title="Replace the open workflow?" onClose={() => setConfirming(undefined)}>
-        <p>This workflow has unsaved changes. Importing the file replaces them.</p>
+      <Dialog title={t('importFlow.replaceTitle')} onClose={() => setConfirming(undefined)}>
+        <p>{t('importFlow.replaceBody')}</p>
         <DialogActions>
           <button type="button" onClick={() => run(confirming)}>
-            Replace
+            {t('importFlow.replace')}
           </button>
           <button type="button" onClick={() => setConfirming(undefined)}>
-            Cancel
+            {t('dialog.cancel')}
           </button>
         </DialogActions>
       </Dialog>

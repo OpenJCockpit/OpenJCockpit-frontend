@@ -5,6 +5,7 @@ import type { FieldProps } from './FieldShell';
 import { ListField } from './ListField';
 import { TemplatedInput } from './TemplatedInput';
 import { TextField } from './TextField';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export interface KeyValueFieldProps extends Pick<
   FieldProps,
@@ -18,6 +19,7 @@ type Entry = [string, string];
 
 /** A string→string map as rows. A key edit that would collide with another key is not committed. */
 export function KeyValueField({ value, onChange, ...shell }: KeyValueFieldProps) {
+  const { t } = useTranslation('workflowDesigner');
   // The typed text of a key that was refused, so the input keeps what the user typed.
   const [refused, setRefused] = useState<{ index: number; text: string }>();
   const entries = Object.entries(value);
@@ -39,7 +41,7 @@ export function KeyValueField({ value, onChange, ...shell }: KeyValueFieldProps)
       renderItem={([key, val], i, update) => (
         <>
           <TextField
-            label="Key"
+            label={t('forms.key')}
             value={refused?.index === i ? refused.text : key}
             error={refused?.index === i ? 'Duplicate key.' : undefined}
             onChange={(text) => {
@@ -51,7 +53,11 @@ export function KeyValueField({ value, onChange, ...shell }: KeyValueFieldProps)
               update([text, val]);
             }}
           />
-          <TemplatedInput label="Value" value={val} onChange={(text) => update([key, text])} />
+          <TemplatedInput
+            label={t('forms.value')}
+            value={val}
+            onChange={(text) => update([key, text])}
+          />
         </>
       )}
     />

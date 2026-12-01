@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent } from 'react';
 
+import { useTranslation } from '@openjcockpit/i18n';
 import { isGroupNode, isWorkflowNode } from '@openjcockpit/workflow-designer-core';
 import { selectIssueCounts, useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import { shallow } from 'zustand/shallow';
@@ -16,7 +17,11 @@ import ShortcutsDialog from '../dialogs/ShortcutsDialog';
 import VariablesDialog from '../inspector/VariablesDialog';
 import styles from './Toolbar.module.scss';
 
+const UNDO_ICON = '↶';
+const REDO_ICON = '↷';
+
 export default function Toolbar() {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const name = useWorkflowStore((s) => s.name);
   const canUndo = useWorkflowStore((s) => s.canUndo);
@@ -35,28 +40,34 @@ export default function Toolbar() {
     <header className={styles.toolbar}>
       <button
         type="button"
-        aria-label="Undo"
-        title={`Undo (${formatKeys('Mod+Z')})`}
+        aria-label={t('toolbar.undo')}
+        title={t('toolbar.withShortcut', { label: t('toolbar.undo'), keys: formatKeys('Mod+Z') })}
         disabled={!canUndo}
         onMouseDown={(e) => e.preventDefault()}
         onClick={history.undo}
       >
-        ↶
+        {UNDO_ICON}
       </button>
       <button
         type="button"
-        aria-label="Redo"
-        title={`Redo (${formatKeys('Mod+Shift+Z')})`}
+        aria-label={t('toolbar.redo')}
+        title={t('toolbar.withShortcut', {
+          label: t('toolbar.redo'),
+          keys: formatKeys('Mod+Shift+Z'),
+        })}
         disabled={!canRedo}
         onMouseDown={(e) => e.preventDefault()}
         onClick={history.redo}
       >
-        ↷
+        {REDO_ICON}
       </button>
       <button
         type="button"
-        aria-label="Auto layout"
-        title={`Auto layout (${formatKeys('Shift+L')})`}
+        aria-label={t('toolbar.autoLayout')}
+        title={t('toolbar.withShortcut', {
+          label: t('toolbar.autoLayout'),
+          keys: formatKeys('Shift+L'),
+        })}
         disabled={nodeCount === 0 || isLaying}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => void runAutoLayout()}
@@ -83,8 +94,8 @@ export default function Toolbar() {
       )}
       <button
         type="button"
-        aria-label="Add note"
-        title="Add note"
+        aria-label={t('toolbar.addNote')}
+        title={t('toolbar.addNote')}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => actions.addNote()}
       >
@@ -103,8 +114,8 @@ export default function Toolbar() {
       </button>
       <button
         type="button"
-        aria-label="Group selection"
-        title={`Group selection (${formatKeys('Mod+G')})`}
+        aria-label={t('toolbar.group')}
+        title={t('toolbar.withShortcut', { label: t('toolbar.group'), keys: formatKeys('Mod+G') })}
         disabled={groupable < 2}
         onMouseDown={(e) => e.preventDefault()}
         onClick={actions.groupSelection}
@@ -125,8 +136,11 @@ export default function Toolbar() {
       </button>
       <button
         type="button"
-        aria-label="Ungroup"
-        title={`Ungroup (${formatKeys('Mod+Shift+G')})`}
+        aria-label={t('toolbar.ungroup')}
+        title={t('toolbar.withShortcut', {
+          label: t('toolbar.ungroup'),
+          keys: formatKeys('Mod+Shift+G'),
+        })}
         disabled={!groupSelected}
         onMouseDown={(e) => e.preventDefault()}
         onClick={actions.ungroupSelection}
@@ -146,8 +160,8 @@ export default function Toolbar() {
       </button>
       <button
         type="button"
-        aria-label="Jump to node"
-        title={`Jump to node (${formatKeys('Mod+K')})`}
+        aria-label={t('toolbar.jump')}
+        title={t('toolbar.withShortcut', { label: t('toolbar.jump'), keys: formatKeys('Mod+K') })}
         onClick={() => useUiStore.getState().setSearchOpen(true)}
       >
         <svg
@@ -165,15 +179,15 @@ export default function Toolbar() {
       </button>
       <input
         className={styles.name}
-        aria-label="Workflow name"
+        aria-label={t('toolbar.workflowName')}
         value={name}
         onChange={(e) => workflowStore.getState().updateMeta({ name: e.target.value })}
       />
       <FileControls />
       <button
         type="button"
-        aria-label="Keyboard shortcuts"
-        title="Keyboard shortcuts (?)"
+        aria-label={t('toolbar.shortcuts')}
+        title={t('toolbar.withShortcut', { label: t('toolbar.shortcuts'), keys: '?' })}
         onClick={() => useUiStore.getState().setShortcutsOpen(true)}
       >
         ?
@@ -187,6 +201,7 @@ export default function Toolbar() {
 }
 
 function FileControls() {
+  const { t } = useTranslation('workflowDesigner');
   const counts = useWorkflowStore(selectIssueCounts, shallow);
   const fileInput = useRef<HTMLInputElement>(null);
   const { importText, dialog: importDialog } = useImportFlow();
@@ -201,14 +216,14 @@ function FileControls() {
     <>
       <div className={styles.spacer} />
       <button type="button" onClick={() => fileInput.current?.click()}>
-        Import…
+        {t('toolbar.import')}
       </button>
       <input
         ref={fileInput}
         type="file"
         accept=".json,application/json"
         hidden
-        aria-label="Import workflow file"
+        aria-label={t('toolbar.importFile')}
         onChange={(e) => void onFile(e)}
       />
       <ExportMenu warningCount={counts.warnings} />

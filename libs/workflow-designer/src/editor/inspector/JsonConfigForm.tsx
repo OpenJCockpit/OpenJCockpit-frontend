@@ -2,6 +2,8 @@ import type { EditorNodeType } from '../../registry';
 import { JsonField } from '../../registry/forms/fields';
 import { useWorkflowStoreApi } from '../../store';
 import formStyles from '../../registry/forms/forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
+import { nodeTypeLabel } from '../../labels';
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -16,6 +18,7 @@ interface Props {
 
 /** Fallback for unknown types and configs that fail their schema. Stores whatever valid JSON object it is given. */
 export default function JsonConfigForm({ nodeId, type, config, entry, problems }: Props) {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const update = (next: Record<string, unknown>) =>
     workflowStore.getState().updateNodeConfig(nodeId, next);
@@ -23,9 +26,9 @@ export default function JsonConfigForm({ nodeId, type, config, entry, problems }
     <div>
       {entry ? (
         <>
-          <p
-            className={formStyles.hint}
-          >{`This config doesn't match the ${entry.def.label} schema.`}</p>
+          <p className={formStyles.hint}>
+            {t('jsonConfig.mismatch', { type: nodeTypeLabel(entry.def.type, entry.def.label) })}
+          </p>
           {problems.length > 0 && (
             <ul>
               {problems.map((p, i) => (
@@ -39,16 +42,14 @@ export default function JsonConfigForm({ nodeId, type, config, entry, problems }
               update(structuredClone(entry.def.defaultConfig) as Record<string, unknown>)
             }
           >
-            Reset to defaults
+            {t('jsonConfig.reset')}
           </button>
         </>
       ) : (
-        <p
-          className={formStyles.hint}
-        >{`Unknown node type "${type}". Its config is kept as-is.`}</p>
+        <p className={formStyles.hint}>{t('jsonConfig.unknownType', { type })}</p>
       )}
       <JsonField
-        label="Config (JSON)"
+        label={t('jsonConfig.config')}
         value={config}
         rows={12}
         validate={(v) => (isObject(v) ? undefined : 'Config must be a JSON object.')}

@@ -172,19 +172,6 @@ describe('validateWorkflow', () => {
       expect(bad.every((i) => i.level === 'error' && i.nodeId === 'llm1')).toBe(true);
     });
 
-    it('node.rule for a definition rule without its own code', () => {
-      const wf = base();
-      wf.nodes[0]!.config = {
-        fields: [
-          { name: 'a', type: 'string' },
-          { name: 'a', type: 'string' },
-        ],
-      };
-      expect(find(validateWorkflow(wf), 'node.rule')).toMatchObject([
-        { level: 'error', nodeId: 'input1' },
-      ]);
-    });
-
     it('node.<code> for a definition rule with its own code', () => {
       const issues = validateWorkflow(
         build([llm('llm1', 'p', { temperature: 5 })], [edge('e2', 'input1', 'llm1')]),
@@ -858,6 +845,19 @@ describe('validateWorkflow: remaining branches', () => {
     afterEach(() => {
       delete builtInNodeTypes.strictish;
       delete builtInNodeTypes.unlabelled;
+      delete builtInNodeTypes.uncoded;
+    });
+
+    it('node.rule for a definition rule without its own code', () => {
+      builtInNodeTypes.uncoded = {
+        ...builtInNodeTypes.output!,
+        type: 'uncoded',
+        validate: () => [{ message: 'nope' }],
+      };
+      const issues = validateWorkflow(
+        build([{ id: 'c1', type: 'uncoded', config: { value: '' } }], [edge('e2', 'input1', 'c1')]),
+      );
+      expect(find(issues, 'node.rule')).toMatchObject([{ level: 'error', nodeId: 'c1' }]);
     });
 
     it('reports a config issue without a path with no path', () => {

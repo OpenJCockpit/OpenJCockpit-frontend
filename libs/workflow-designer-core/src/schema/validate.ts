@@ -28,6 +28,8 @@ export interface ValidationIssue {
   level: IssueLevel;
   code: string; // stable, e.g. 'edge.port-missing'
   message: string;
+  /** Values interpolated into `message`, so a UI can re-render it in another language from `code`. */
+  params?: Record<string, string | number | undefined>;
   nodeId?: string;
   edgeId?: string;
   path?: string; // inside config, e.g. 'questions[0].criteria.options'
@@ -110,6 +112,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'error',
         code: 'node.id-duplicate',
         message: `Duplicate node id "${info.node.id}".`,
+        params: { id: info.node.id },
         nodeId: info.node.id,
       });
     } else {
@@ -124,6 +127,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'error',
         code: 'edge.id-duplicate',
         message: `Duplicate edge id "${edge.id}".`,
+        params: { id: edge.id },
         edgeId: edge.id,
       });
     }
@@ -139,6 +143,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'error',
         code: 'annotation.id-duplicate',
         message: `Duplicate id "${a.id}": a node, note or group already uses it.`,
+        params: { id: a.id },
         nodeId: a.id,
       });
     }
@@ -152,6 +157,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'warning',
         code: 'annotation.member-missing',
         message: `Group "${a.title}" lists "${member}", which does not exist. It is dropped on the next save.`,
+        params: { title: a.title, member },
         nodeId: a.id,
       });
     }
@@ -190,6 +196,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'error',
         code: 'variable.duplicate',
         message: `Duplicate variable "${variable.name}".`,
+        params: { name: variable.name },
       });
     }
     seenVariables.add(variable.name);
@@ -198,6 +205,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'error',
         code: 'variable.default-type',
         message: `Default of variable "${variable.name}" is not a ${variable.type}.`,
+        params: { name: variable.name, type: variable.type },
       });
     }
   }
@@ -218,6 +226,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           level: 'error',
           code: 'edge.node-missing',
           message: `Edge ${role} node "${ref.node}" does not exist.`,
+          params: { kind: role, node: ref.node },
           edgeId: edge.id,
         });
         continue;
@@ -230,6 +239,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           level: 'error',
           code: 'edge.port-missing',
           message: `Node "${ref.node}" has no port "${portId}".`,
+          params: { node: ref.node, port: portId },
           edgeId: edge.id,
           nodeId: ref.node,
         });
@@ -238,6 +248,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           level: 'error',
           code: 'edge.port-direction',
           message: `Port "${portId}" on "${ref.node}" is an ${port.direction} port and can't be an edge ${role}.`,
+          params: { port: portId, node: ref.node, kind: `${port.direction}-${role}` },
           edgeId: edge.id,
           nodeId: ref.node,
         });
@@ -248,6 +259,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'error',
         code: 'edge.self-loop',
         message: `Edge connects "${source.node}" to itself.`,
+        params: { node: source.node },
         edgeId: edge.id,
         nodeId: source.node,
       });
@@ -286,6 +298,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'warning',
         code: 'node.type-unknown',
         message: `Unknown node type "${node.type}". It is kept as-is.`,
+        params: { type: node.type },
         nodeId,
       });
     }
@@ -304,6 +317,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           level: rule.level ?? 'error',
           code: rule.code ? `node.${rule.code}` : 'node.rule',
           message: rule.message,
+          params: rule.params,
           nodeId,
           path: rule.path,
         });
@@ -315,6 +329,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
             level: 'error',
             code: 'ref.syntax',
             message: `${err.raw}: ${err.message}`,
+            params: { ref: err.raw, kind: err.kind, body: err.body },
             nodeId,
             path: field.path,
           });
@@ -327,6 +342,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
                 level: 'error',
                 code: 'ref.unknown-variable',
                 message: `${ref.raw}: variable is not declared.`,
+                params: { ref: ref.raw },
                 ...where,
               });
             } else {
@@ -340,6 +356,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
               level: 'error',
               code: 'ref.unknown-root',
               message: `${ref.raw}: node "${ref.root}" does not exist.`,
+              params: { ref: ref.raw, root: ref.root },
               ...where,
             });
             continue;
@@ -349,6 +366,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
               level: 'error',
               code: 'ref.not-upstream',
               message: `${ref.raw}: "${ref.root}" is not upstream of "${nodeId}".`,
+              params: { ref: ref.raw, root: ref.root, node: nodeId },
               ...where,
             });
             continue;
@@ -359,6 +377,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
               level: 'warning',
               code: 'ref.backward',
               message: `${ref.raw}: resolves to the previous iteration of "${ref.root}" when it hasn't run yet in this pass.`,
+              params: { ref: ref.raw, root: ref.root },
               ...where,
             });
           }
@@ -369,6 +388,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
                 level: 'error',
                 code: 'ref.unknown-path',
                 message: `${ref.raw}: "${ref.root}" has no output "${ref.segments.join('.')}".`,
+                params: { ref: ref.raw, root: ref.root, path: ref.segments.join('.') },
                 ...where,
               });
             }
@@ -387,6 +407,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
                   level: 'warning',
                   code: 'ref.type-mismatch',
                   message: `${operand}: "${comparison.operator}" is a numeric comparison, but this reference is declared ${type}.`,
+                  params: { operand, operator: comparison.operator, type },
                   nodeId,
                   path: field.path,
                 });
@@ -402,6 +423,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'warning',
         code: 'graph.unreachable',
         message: `Node "${nodeId}" is not reachable from any input node.`,
+        params: { node: nodeId },
         nodeId,
       });
     }
@@ -410,6 +432,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'warning',
         code: 'graph.dead-end',
         message: `Node "${nodeId}" has no outgoing edges.`,
+        params: { node: nodeId },
         nodeId,
       });
     }
@@ -421,6 +444,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'warning',
         code: 'map-unclosed',
         message: `Map node "${nodeId}" has no edge into its "next" port: the loop has no way to advance.`,
+        params: { node: nodeId },
         nodeId,
       });
     }
@@ -434,6 +458,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           level: 'warning',
           code: 'graph.dead-branch',
           message: `Branch "${port.label ?? port.id}" of "${nodeId}" has no outgoing edge: that outcome silently ends the workflow.`,
+          params: { branch: port.label ?? port.id, node: nodeId },
           nodeId,
         });
       }
@@ -466,6 +491,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
           level: 'warning',
           code: 'graph.cycle-no-exit',
           message: `"${id}" is part of a cycle (${members}) with no edge leaving it: this loop can never finish on its own, even with settings.maxIterations set.`,
+          params: { node: id, members },
           nodeId: id,
         });
       }
@@ -479,6 +505,7 @@ export function validateWorkflow(workflow: Workflow): ValidationIssue[] {
         level: 'warning',
         code: 'variable.unused',
         message: `Variable "${variable.name}" is declared but never referenced.`,
+        params: { name: variable.name },
       });
     }
   }

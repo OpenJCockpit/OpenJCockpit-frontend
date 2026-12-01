@@ -3,8 +3,9 @@ import { useReactFlow } from '@xyflow/react';
 
 import { useWorkflowStoreApi } from '../../store';
 import { useUiStore } from '../uiStore';
+import { countLabel, tr } from '../../labels';
 
-const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+const plural = (n: number) => countLabel('node', n, `${n} node${n === 1 ? '' : 's'}`);
 
 /** Undo and redo, plus a camera nudge when the restored nodes are off-screen. */
 export function useHistoryActions() {
@@ -41,14 +42,18 @@ export function useHistoryActions() {
     const ids = workflowStore.getState().undo();
     reveal(ids);
     if (ids.length > 0) {
-      useUiStore.getState().showNotice(`Undid change to ${plural(ids.length, 'node')}`);
+      useUiStore
+        .getState()
+        .showNotice(tr('notices.undid', 'Undid change to {{what}}', { what: plural(ids.length) }));
     }
   }, [workflowStore, reveal]);
   const redo = useCallback(() => {
     const ids = workflowStore.getState().redo();
     reveal(ids);
     if (ids.length > 0) {
-      useUiStore.getState().showNotice(`Redid change to ${plural(ids.length, 'node')}`);
+      useUiStore
+        .getState()
+        .showNotice(tr('notices.redid', 'Redid change to {{what}}', { what: plural(ids.length) }));
     }
   }, [workflowStore, reveal]);
   return { undo, redo };

@@ -1,6 +1,7 @@
 import { defineForm } from './defineForm';
 import { NumberField, SelectField, TemplatedInput } from './fields';
 import type { ConfigFormProps } from '../types';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type ApprovalConfig = {
   prompt: string;
@@ -9,31 +10,31 @@ type ApprovalConfig = {
   timeoutBehavior?: 'reject' | 'proceed';
 };
 
-const TIMEOUT_BEHAVIORS = [
-  { value: 'reject', label: 'Reject' },
-  { value: 'proceed', label: 'Proceed' },
-];
-
 function ApprovalFormImpl({ config, issues, onChange }: ConfigFormProps<ApprovalConfig>) {
+  const { t } = useTranslation('workflowDesigner');
+  const timeoutBehaviors = [
+    { value: 'reject', label: t('approvalForm.reject') },
+    { value: 'proceed', label: t('approvalForm.proceed') },
+  ];
   return (
     <>
       <TemplatedInput
         multiline
-        label="Prompt"
+        label={t('forms.prompt')}
         path="prompt"
         issues={issues}
         value={config.prompt}
         onChange={(prompt) => onChange({ prompt })}
       />
       <TemplatedInput
-        label="Assigned to"
+        label={t('approvalForm.assignedTo')}
         path="assignedTo"
         issues={issues}
         value={config.assignedTo ?? ''}
         onChange={(v) => onChange({ assignedTo: v === '' ? undefined : v })}
       />
       <NumberField
-        label="Timeout (ms)"
+        label={t('approvalForm.timeout')}
         path="timeoutMs"
         issues={issues}
         integer
@@ -42,12 +43,12 @@ function ApprovalFormImpl({ config, issues, onChange }: ConfigFormProps<Approval
         onChange={(timeoutMs) => onChange({ timeoutMs })}
       />
       <SelectField
-        label="On timeout"
+        label={t('approvalForm.onTimeout')}
         path="timeoutBehavior"
         issues={issues}
         value={config.timeoutBehavior ?? ''}
         placeholder="—"
-        options={TIMEOUT_BEHAVIORS}
+        options={timeoutBehaviors}
         onChange={(v) =>
           onChange({ timeoutBehavior: v === '' ? undefined : (v as 'reject' | 'proceed') })
         }

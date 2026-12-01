@@ -11,6 +11,7 @@ import { registry } from '../../registry';
 import { useWorkflowStoreApi, type WorkflowStoreApi } from '../../store';
 import { snapPosition } from '../canvas/grid';
 import { useUiStore } from '../uiStore';
+import { tr } from '../../labels';
 
 const FALLBACK_PORTS = { inPorts: ['in'], outPorts: ['out'] };
 
@@ -81,7 +82,9 @@ export function useAutoLayout() {
       requestAnimationFrame(() => void fitView({ padding: 0.2, duration: 0 }));
       return true;
     } catch {
-      useUiStore.getState().setLayoutError("Couldn't arrange the graph.");
+      useUiStore
+        .getState()
+        .setLayoutError(tr('notices.layoutFailed', "Couldn't arrange the graph."));
       return false;
     } finally {
       setIsLaying(false);

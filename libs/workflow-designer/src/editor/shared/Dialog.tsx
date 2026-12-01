@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import styles from './Dialog.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -15,6 +16,7 @@ interface DialogProps {
 
 /** Small accessible modal. Not a native <dialog>: jsdom has no showModal. */
 export default function Dialog({ title, onClose, children, className, initialFocus }: DialogProps) {
+  const { t } = useTranslation('workflowDesigner');
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -70,7 +72,7 @@ export default function Dialog({ title, onClose, children, className, initialFoc
       >
         <div className={styles.header}>
           <h2 id={titleId}>{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose}>
+          <button type="button" aria-label={t('dialog.close')} onClick={onClose}>
             ×
           </button>
         </div>

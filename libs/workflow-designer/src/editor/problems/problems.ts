@@ -20,7 +20,12 @@ const nodeLabel = (nodes: AppNode[], id: string) => {
 };
 
 /** A readable location for an issue row. Issues whose node or edge is gone fall back to the workflow. */
-export function issueTarget(issue: ValidationIssue, nodes: AppNode[], edges: Edge[]): IssueTarget {
+export function issueTarget(
+  issue: ValidationIssue,
+  nodes: AppNode[],
+  edges: Edge[],
+  workflowLabel: string,
+): IssueTarget {
   const edge = issue.edgeId ? edges.find((e) => e.id === issue.edgeId) : undefined;
   if (edge) {
     return {
@@ -30,7 +35,7 @@ export function issueTarget(issue: ValidationIssue, nodes: AppNode[], edges: Edg
   }
   const node = issue.nodeId ? nodes.find((n) => n.id === issue.nodeId) : undefined;
   if (node) return { kind: 'node', label: nodeLabelOf(node) ?? node.id };
-  return { kind: 'workflow', label: 'Workflow' };
+  return { kind: 'workflow', label: workflowLabel };
 }
 
 /** What to select and show for an issue. Edge issues win: the edge is the thing to fix. */

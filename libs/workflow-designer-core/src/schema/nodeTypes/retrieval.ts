@@ -46,6 +46,7 @@ export const retrievalType = defineNodeType({
       issues.push({
         code: 'retrieval-unknown-source',
         message: `Unknown retrieval source "${config.source}".`,
+        params: { source: config.source },
         path: 'source',
         level: 'warning',
       });

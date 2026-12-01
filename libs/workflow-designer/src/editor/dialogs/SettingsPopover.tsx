@@ -3,8 +3,10 @@ import { useId, useState } from 'react';
 import { useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import { useUiStore } from '../uiStore';
 import styles from './SettingsPopover.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export default function SettingsPopover() {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -36,7 +38,7 @@ export default function SettingsPopover() {
     <div className={styles.settings}>
       <button
         type="button"
-        aria-label="Workflow settings"
+        aria-label={t('settings.title')}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
@@ -47,11 +49,11 @@ export default function SettingsPopover() {
         id={panelId}
         className={styles.panel}
         role="group"
-        aria-label="Workflow settings"
+        aria-label={t('settings.title')}
         hidden={!open}
       >
         <label>
-          Description
+          {t('settings.description')}
           <textarea
             value={description}
             onChange={(e) =>
@@ -62,7 +64,7 @@ export default function SettingsPopover() {
           />
         </label>
         <label>
-          Max iterations
+          {t('settings.maxIterations')}
           <input
             type="number"
             min={1}
@@ -78,7 +80,7 @@ export default function SettingsPopover() {
             useUiStore.getState().setVariablesOpen(true);
           }}
         >
-          Variables ({variableCount})…
+          {t('settings.variables', { count: variableCount })}
         </button>
       </div>
     </div>

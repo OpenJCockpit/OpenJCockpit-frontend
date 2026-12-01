@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import type { ValidationIssue } from '@openjcockpit/workflow-designer-core';
 import { fieldMessages } from './fieldMessages';
 import styles from '../forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export interface FieldProps {
   label: string;
@@ -40,11 +41,12 @@ export function FieldShell({
   error,
   children,
 }: FieldProps & { error?: string; children: (control: ControlProps) => ReactNode }) {
+  const { t } = useTranslation('workflowDesigner');
   const uid = useId();
   const id = `${uid}-control`;
   const hintId = `${uid}-hint`;
   const errorId = `${uid}-error`;
-  const messages = fieldMessages(issues, path, error);
+  const messages = fieldMessages(t, issues, path, error);
   const describedBy = [hint ? hintId : '', messages.length > 0 ? errorId : '']
     .filter(Boolean)
     .join(' ');

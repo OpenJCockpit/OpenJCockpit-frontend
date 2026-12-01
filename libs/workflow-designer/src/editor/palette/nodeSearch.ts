@@ -1,6 +1,7 @@
 import { isWorkflowNode, nodeLabelOf, type AppNode } from '@openjcockpit/workflow-designer-core';
 import { registry } from '../../registry';
 import type { ValidationIssue } from '@openjcockpit/workflow-designer-core';
+import { annotationLabel, nodeTypeLabel } from '../../labels';
 
 export const MAX_RESULTS = 50;
 
@@ -40,7 +41,7 @@ export function buildSearchDocs(nodes: AppNode[], issues: ValidationIssue[]): Se
         id: n.id,
         ...(a.kind === 'group' && { label: nodeLabelOf(n) }),
         type: a.kind,
-        typeLabel: a.kind === 'group' ? 'Group' : 'Note',
+        typeLabel: annotationLabel(a.kind, a.kind === 'group' ? 'Group' : 'Note'),
         summary: '',
         text: a.kind === 'note' ? a.text : '',
       };
@@ -61,7 +62,7 @@ export function buildSearchDocs(nodes: AppNode[], issues: ValidationIssue[]): Se
       id: n.id,
       ...(n.data.label !== undefined && { label: n.data.label }),
       type,
-      typeLabel: entry?.def.label ?? type,
+      typeLabel: entry ? nodeTypeLabel(entry.def.type, entry.def.label) : type,
       summary: entry?.summary(n.data.config) ?? '',
       text,
       ...(level && { level }),

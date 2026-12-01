@@ -53,6 +53,8 @@ import { MINIMAP_POSITIONS, useUiStore } from './uiStore';
 import { cssVars } from '@openjcockpit/ui';
 import '../styles/reactFlow.scss';
 import styles from './Editor.module.scss';
+import { connectionMessage } from '../messages';
+import { useTranslation } from '@openjcockpit/i18n';
 
 // Stable references: React Flow's StoreUpdater re-syncs these into its internal store whenever the
 // *reference* changes, so a literal recreated on every render (e.g. while useConnection() re-renders
@@ -61,6 +63,7 @@ const SNAP_GRID: [number, number] = [GRID_SIZE, GRID_SIZE];
 const PRO_OPTIONS = { hideAttribution: true };
 
 export default function Editor({ children }: { children?: ReactNode }) {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const nodes = useWorkflowStore(selectNodes);
   const edges = useWorkflowStore(selectEdges);
@@ -170,9 +173,9 @@ export default function Editor({ children }: { children?: ReactNode }) {
         nodes,
         edges,
       );
-      if (!verdict.ok) useUiStore.getState().showNotice(verdict.message);
+      if (!verdict.ok) useUiStore.getState().showNotice(connectionMessage(t, verdict));
     },
-    [workflowStore],
+    [workflowStore, t],
   );
 
   // Notices belong to the workflow they were raised in.
@@ -270,7 +273,7 @@ export default function Editor({ children }: { children?: ReactNode }) {
       <div
         className={styles.canvas}
         data-file-drag={fileDrag || undefined}
-        data-drop-hint="Drop a workflow .json to import"
+        data-drop-hint={t('editor.dropHint')}
         data-connection={connectionState}
         onDragEnter={onDragEnter}
         onDragLeave={onDragLeave}
@@ -309,9 +312,9 @@ export default function Editor({ children }: { children?: ReactNode }) {
                 }
               >
                 <ControlButton
-                  aria-label="Toggle snap to grid"
+                  aria-label={t('editor.toggleSnap')}
                   aria-pressed={snapToGrid}
-                  title={`Snap to grid (${snapToGrid ? 'on' : 'off'})`}
+                  title={t(snapToGrid ? 'editor.snapOn' : 'editor.snapOff')}
                   onClick={() => setSnapToGrid(!snapToGrid)}
                 >
                   <svg
@@ -330,9 +333,9 @@ export default function Editor({ children }: { children?: ReactNode }) {
                   </svg>
                 </ControlButton>
                 <ControlButton
-                  aria-label="Toggle minimap"
+                  aria-label={t('editor.toggleMinimap')}
                   aria-pressed={minimapVisible}
-                  title={`Minimap (${minimapVisible ? 'on' : 'off'})`}
+                  title={t(minimapVisible ? 'editor.minimapOn' : 'editor.minimapOff')}
                   onClick={() => setMinimapVisible(!minimapVisible)}
                 >
                   <svg
@@ -350,8 +353,10 @@ export default function Editor({ children }: { children?: ReactNode }) {
                 </ControlButton>
                 {minimapVisible && (
                   <ControlButton
-                    aria-label="Move minimap"
-                    title={`Move minimap (now ${minimapPosition.replace('-', ' ')})`}
+                    aria-label={t('editor.moveMinimap')}
+                    title={t('editor.moveMinimapNow', {
+                      position: t(`editor.position.${minimapPosition}`),
+                    })}
                     onClick={() =>
                       setMinimapPosition(
                         MINIMAP_POSITIONS[
@@ -390,7 +395,7 @@ export default function Editor({ children }: { children?: ReactNode }) {
               '--wfd-pointer-y': connection.pointer.y,
             })}
           >
-            {connectionVerdict.message}
+            {connectionMessage(t, connectionVerdict)}
           </div>
         )}
         <Notice />

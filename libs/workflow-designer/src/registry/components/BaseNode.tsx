@@ -8,6 +8,7 @@ import { NodeBadge } from './NodeBadge';
 import type { NodeMeta } from './meta';
 import { useSyncHandles } from './useSyncHandles';
 import styles from './BaseNode.module.scss';
+import { nodeTypeLabel, portLabel } from '../../labels';
 
 type BaseNodeProps = NodeProps<WorkflowFlowNode> & { meta: NodeMeta };
 
@@ -36,14 +37,16 @@ function BaseNodeImpl({ id, data, meta }: BaseNodeProps) {
             position={Position.Left}
             className={styles.handle}
             {...cssVars({ '--wfd-handle-top': top })}
-            aria-label={p.label ?? p.id}
+            aria-label={portLabel(def.type, p.id, p.label ?? p.id)}
           >
-            {inPorts.length > 1 && <span className={styles.portLabel}>{p.label ?? p.id}</span>}
+            {inPorts.length > 1 && (
+              <span className={styles.portLabel}>{portLabel(def.type, p.id, p.label ?? p.id)}</span>
+            )}
           </Handle>
         );
       })}
       <div>
-        <span aria-hidden="true">{icon}</span> {data.label ?? def.label}
+        <span aria-hidden="true">{icon}</span> {data.label ?? nodeTypeLabel(def.type, def.label)}
       </div>
       {summary(data.config) !== '' && <div className={styles.summary}>{summary(data.config)}</div>}
       {data.join === 'all' && incoming.length > 1 && <span className={styles.join}>ALL</span>}
@@ -59,9 +62,11 @@ function BaseNodeImpl({ id, data, meta }: BaseNodeProps) {
             className={styles.handle}
             data-branch={p.branch ? 'true' : undefined}
             {...cssVars({ '--wfd-handle-top': top })}
-            aria-label={p.label ?? p.id}
+            aria-label={portLabel(def.type, p.id, p.label ?? p.id)}
           >
-            {outPorts.length > 1 && <span className={styles.portLabel}>{p.label ?? p.id}</span>}
+            {outPorts.length > 1 && (
+              <span className={styles.portLabel}>{portLabel(def.type, p.id, p.label ?? p.id)}</span>
+            )}
           </Handle>
         );
       })}

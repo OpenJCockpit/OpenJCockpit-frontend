@@ -6,6 +6,9 @@ export interface Reference {
 
 export interface ReferenceError {
   raw: string;
+  kind: 'unterminated' | 'empty' | 'invalid';
+  /** The text between the braces, for `invalid` and `empty`. */
+  body?: string;
   message: string;
 }
 
@@ -31,7 +34,7 @@ export function parseReferences(text: string): { refs: Reference[]; errors: Refe
     }
     const close = text.indexOf('}}', open + 2);
     if (close === -1) {
-      errors.push({ raw: text.slice(open), message: 'Unterminated "{{".' });
+      errors.push({ raw: text.slice(open), kind: 'unterminated', message: 'Unterminated "{{".' });
       break;
     }
     const raw = text.slice(open, close + 2);
@@ -42,6 +45,8 @@ export function parseReferences(text: string): { refs: Reference[]; errors: Refe
     } else {
       errors.push({
         raw,
+        kind: body === '' ? 'empty' : 'invalid',
+        body,
         message:
           body === ''
             ? 'Empty reference.'

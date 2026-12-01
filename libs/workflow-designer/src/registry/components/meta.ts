@@ -1,4 +1,5 @@
 import { builtInNodeTypes } from '@openjcockpit/workflow-designer-core';
+import { countLabel } from '../../labels';
 import type { EditorNodeType } from '../types';
 
 export type NodeMeta = Omit<EditorNodeType, 'component'>;
@@ -7,8 +8,8 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
-function plural(n: number, one: string, many = one + 's'): string {
-  return `${n} ${n === 1 ? one : many}`;
+function plural(n: number, noun: string, one: string, many = one + 's'): string {
+  return countLabel(noun, n, `${n} ${n === 1 ? one : many}`);
 }
 
 // Summaries read config defensively: it may be invalid mid-edit, so they never throw.
@@ -53,7 +54,7 @@ export const agentMeta: NodeMeta = {
       return '';
     }
     const n = Array.isArray(config.tools) ? config.tools.length : 0;
-    return `${config.agentRef} · ${plural(n, 'tool')}`;
+    return `${config.agentRef} · ${plural(n, 'tool', 'tool')}`;
   },
 };
 
@@ -112,7 +113,7 @@ export const jevMeta: NodeMeta = {
   ],
   summary: (config) =>
     isRecord(config) && Array.isArray(config.questions)
-      ? plural(config.questions.length, 'question')
+      ? plural(config.questions.length, 'question', 'question')
       : '',
 };
 
@@ -129,7 +130,7 @@ export const conditionMeta: NodeMeta = {
   category: 'logic',
   summary: (config) =>
     isRecord(config) && Array.isArray(config.branches)
-      ? plural(config.branches.length, 'branch', 'branches')
+      ? plural(config.branches.length, 'branch', 'branch', 'branches')
       : '',
 };
 
@@ -157,7 +158,7 @@ export const transformMeta: NodeMeta = {
   summary(config) {
     if (!isRecord(config)) return '';
     if (config.mode === 'code') return 'code';
-    return Array.isArray(config.fields) ? plural(config.fields.length, 'field') : '';
+    return Array.isArray(config.fields) ? plural(config.fields.length, 'field', 'field') : '';
   },
 };
 

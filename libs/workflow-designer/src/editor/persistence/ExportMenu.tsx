@@ -13,23 +13,11 @@ import ExportDialog from './ExportDialog';
 import { useUiStore } from '../uiStore';
 import styles from './ExportMenu.module.scss';
 import toolbarStyles from '../canvas/Toolbar.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type Sink = 'download' | 'copy';
 type Format = 'workflow' | DiagramFormat | 'jsonSchema';
 type Blocked = Exclude<ExportOutcome, { ok: true }>;
-
-const ROW_LABEL: Record<Format, string> = {
-  workflow: 'Workflow (.json)',
-  mermaid: 'Mermaid diagram (.mmd)',
-  dot: 'Graphviz DOT (.dot)',
-  jsonSchema: 'JSON Schema (.json)',
-};
-const COPY_LABEL: Record<Format, string> = {
-  workflow: 'JSON',
-  mermaid: 'Mermaid',
-  dot: 'DOT',
-  jsonSchema: 'JSON Schema',
-};
 
 interface Props {
   warningCount: number;
@@ -53,6 +41,7 @@ export default function ExportMenu({
   download = downloadText,
   copyText = copyToClipboard,
 }: Props) {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -61,8 +50,8 @@ export default function ExportMenu({
 
   useEffect(() => {
     if (!copyStatus?.ok) return;
-    const t = setTimeout(() => setCopyStatus(undefined), 2000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setCopyStatus(undefined), 2000);
+    return () => clearTimeout(timer);
   }, [copyStatus]);
 
   useEffect(() => {
@@ -89,10 +78,13 @@ export default function ExportMenu({
     }
     try {
       await copyText(text);
-      setCopyStatus({ ok: true, text: `Copied ${COPY_LABEL[format]}` });
+      setCopyStatus({
+        ok: true,
+        text: t('export.copied', { format: t(`export.copyLabel.${format}`) }),
+      });
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
-      setCopyStatus({ ok: false, text: `Couldn't copy: ${reason}. Use Download instead.` });
+      setCopyStatus({ ok: false, text: t('export.copyFailed', { reason }) });
     }
   };
 
@@ -129,12 +121,12 @@ export default function ExportMenu({
     <div className={styles.menu} ref={rootRef}>
       <button
         type="button"
-        aria-label="Export"
+        aria-label={t('export.title')}
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((v) => !v)}
       >
-        Export ▾
+        {t('export.menuButton')}
       </button>
       {copyStatus &&
         (copyStatus.ok ? (
@@ -146,33 +138,33 @@ export default function ExportMenu({
             {copyStatus.text}
           </span>
         ))}
-      <div className={styles.panel} role="menu" aria-label="Export" hidden={!open}>
+      <div className={styles.panel} role="menu" aria-label={t('export.title')} hidden={!open}>
         <Row
-          label={ROW_LABEL.workflow}
+          label={t('export.rowLabel.workflow')}
           describedBy={warningCount > 0 ? 'export-warnings' : undefined}
           onDownload={() => doWorkflow('download')}
           onCopy={() => doWorkflow('copy')}
         />
         <Row
-          label={ROW_LABEL.mermaid}
+          label={t('export.rowLabel.mermaid')}
           onDownload={() => doDiagram('mermaid', 'download')}
           onCopy={() => doDiagram('mermaid', 'copy')}
         />
         <Row
-          label={ROW_LABEL.dot}
+          label={t('export.rowLabel.dot')}
           onDownload={() => doDiagram('dot', 'download')}
           onCopy={() => doDiagram('dot', 'copy')}
         />
         <hr className={styles.divider} />
         <Row
-          label={ROW_LABEL.jsonSchema}
+          label={t('export.rowLabel.jsonSchema')}
           onDownload={() => doJsonSchema('download')}
           onCopy={() => doJsonSchema('copy')}
         />
       </div>
       {warningCount > 0 && (
         <span id="export-warnings" className={styles.hidden}>
-          {warningCount} {warningCount === 1 ? 'warning' : 'warnings'}
+          {t('export.warnings', { count: warningCount })}
         </span>
       )}
       {blocked && (
@@ -206,19 +198,20 @@ function Row({
   onDownload(): void;
   onCopy(): void;
 }) {
+  const { t } = useTranslation('workflowDesigner');
   return (
     <div className={styles.row} role="menuitem">
       <span className={styles.rowLabel}>{label}</span>
       <button
         type="button"
-        aria-label={`Download ${label}`}
+        aria-label={t('export.downloadLabel', { label })}
         aria-describedby={describedBy}
         onClick={onDownload}
       >
-        Download
+        {t('export.download')}
       </button>
-      <button type="button" aria-label={`Copy ${label}`} onClick={onCopy}>
-        Copy
+      <button type="button" aria-label={t('export.copyLabelFor', { label })} onClick={onCopy}>
+        {t('export.copy')}
       </button>
     </div>
   );

@@ -2,6 +2,7 @@ import { defineForm } from './defineForm';
 import { CheckboxField, ListField, TemplatedInput, TextField } from './fields';
 import { nextName, setKey } from './patch';
 import type { ConfigFormProps } from '../types';
+import { useTranslation } from '@openjcockpit/i18n';
 
 type Branch = { id: string; when?: string; else?: boolean };
 type ConditionConfig = { branches: Branch[] };
@@ -10,13 +11,14 @@ const WHEN_HINT =
   'One comparison, e.g. {{jev1.urgency.choice}} == high. Operators: == != > >= < <= contains.';
 
 function ConditionFormImpl({ config, issues, onChange }: ConfigFormProps<ConditionConfig>) {
+  const { t } = useTranslation('workflowDesigner');
   return (
     <ListField
-      label="Branches"
+      label={t('conditionForm.branches')}
       path="branches"
-      hint="Evaluated top to bottom, first match wins."
+      hint={t('conditionForm.hint')}
       issues={issues}
-      itemLabel="Branch"
+      itemLabel={t('conditionForm.branch')}
       items={config.branches}
       onChange={(branches) => onChange({ branches })}
       createItem={(items) => ({
@@ -33,14 +35,14 @@ function ConditionFormImpl({ config, issues, onChange }: ConfigFormProps<Conditi
       renderItem={(b, i, update) => (
         <>
           <TextField
-            label="Id"
+            label={t('nodeHeader.id')}
             path={`branches[${i}].id`}
             issues={issues}
             value={b.id}
             onChange={(id) => update({ ...b, id })}
           />
           <CheckboxField
-            label="Else (no condition)"
+            label={t('conditionForm.else')}
             checked={b.else === true}
             onChange={(isElse) =>
               update(
@@ -52,7 +54,7 @@ function ConditionFormImpl({ config, issues, onChange }: ConfigFormProps<Conditi
           />
           {!b.else && (
             <TemplatedInput
-              label="When"
+              label={t('conditionForm.when')}
               path={`branches[${i}].when`}
               issues={issues}
               hint={WHEN_HINT}

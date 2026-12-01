@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import { fieldMessages } from './fieldMessages';
 import { Messages, type FieldProps } from './FieldShell';
 import styles from '../forms.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export interface ListFieldProps<T> extends Pick<
   FieldProps,
@@ -30,10 +31,11 @@ export function ListField<T>({
   createItem,
   insertAt,
 }: ListFieldProps<T>) {
+  const { t } = useTranslation('workflowDesigner');
   const uid = useId();
   const titleId = `${uid}-title`;
   const errorId = `${uid}-error`;
-  const messages = fieldMessages(issues, path);
+  const messages = fieldMessages(t, issues, path);
   const noun = itemLabel.toLowerCase();
 
   const move = (from: number, to: number) => {
@@ -60,7 +62,7 @@ export function ListField<T>({
           <div className={styles.rowActions}>
             <button
               type="button"
-              aria-label={`Move up ${noun} ${i + 1}`}
+              aria-label={t('list.moveUp', { noun, index: i + 1 })}
               disabled={i === 0}
               onClick={() => move(i, i - 1)}
             >
@@ -68,7 +70,7 @@ export function ListField<T>({
             </button>
             <button
               type="button"
-              aria-label={`Move down ${noun} ${i + 1}`}
+              aria-label={t('list.moveDown', { noun, index: i + 1 })}
               disabled={i === items.length - 1}
               onClick={() => move(i, i + 1)}
             >
@@ -76,10 +78,10 @@ export function ListField<T>({
             </button>
             <button
               type="button"
-              aria-label={`Remove ${noun} ${i + 1}`}
+              aria-label={t('list.removeItem', { noun, index: i + 1 })}
               onClick={() => onChange(items.filter((_, j) => j !== i))}
             >
-              Remove
+              {t('list.remove')}
             </button>
           </div>
         </fieldset>

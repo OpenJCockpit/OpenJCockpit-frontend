@@ -2,11 +2,16 @@ import { useContext, useId, useState, type KeyboardEvent, type MouseEvent } from
 import { useInternalNode } from '@xyflow/react';
 
 import { NodeActionsContext, useNodeIssues } from '../issues';
-import { summarizeIssues } from './issueSummary';
+import { issueMessage } from '../../messages';
+import { issueSummaryLabel, summarizeIssues } from './issueSummary';
 import styles from './NodeBadge.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
+
+const LEVEL_ICON = { error: '✕', warning: '!' } as const;
 
 /** Top-right problem count for a node, with a popover of the first few issues. Renders nothing without issues. */
 export function NodeBadge({ nodeId }: { nodeId: string }) {
+  const { t } = useTranslation('workflowDesigner');
   const issues = useNodeIssues(nodeId);
   const actions = useContext(NodeActionsContext);
   const dragging = useInternalNode(nodeId)?.dragging === true;
@@ -15,12 +20,13 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
 
   const summary = summarizeIssues(issues);
   if (!summary || dragging) return null;
+  const summaryLabel = issueSummaryLabel(summary, t);
 
   if (!actions) {
     return (
       <span
         role="img"
-        aria-label={summary.label}
+        aria-label={summaryLabel}
         className={styles.badge}
         data-level={summary.level}
       >
@@ -58,7 +64,7 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
         type="button"
         className={styles.badge}
         data-level={summary.level}
-        aria-label={summary.label}
+        aria-label={summaryLabel}
         aria-describedby={open ? popoverId : undefined}
         onClick={onClick}
       >
@@ -70,28 +76,26 @@ export function NodeBadge({ nodeId }: { nodeId: string }) {
           className={styles.popover}
           role="dialog"
           aria-modal="false"
-          aria-label={summary.label}
+          aria-label={summaryLabel}
         >
           <ul>
             {summary.top.map((issue, i) => (
               <li key={`${issue.code}:${issue.path ?? ''}:${i}`} data-level={issue.level}>
-                <span aria-label={issue.level === 'error' ? 'Error' : 'Warning'}>
-                  {issue.level === 'error' ? '✕' : '!'}
-                </span>
+                <span aria-label={t(`level.${issue.level}`)}>{LEVEL_ICON[issue.level]}</span>
                 <span>
-                  {issue.message}
+                  {issueMessage(t, issue)}
                   {issue.path && <code>{issue.path}</code>}
                 </span>
               </li>
             ))}
           </ul>
-          {more > 0 && <p>and {more} more</p>}
+          {more > 0 && <p>{t('badge.more', { count: more })}</p>}
           <button
             type="button"
             className={styles.link}
             onClick={() => actions.showInProblems(nodeId)}
           >
-            Show in Problems
+            {t('badge.showInProblems')}
           </button>
         </div>
       )}

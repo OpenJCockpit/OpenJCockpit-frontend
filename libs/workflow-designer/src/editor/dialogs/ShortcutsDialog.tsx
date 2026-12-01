@@ -2,13 +2,15 @@ import Dialog from '../shared/Dialog';
 import { formatKeys, SHORTCUTS } from '../shared/shortcuts';
 import { useUiStore } from '../uiStore';
 import styles from './ShortcutsDialog.module.scss';
+import { useTranslation } from '@openjcockpit/i18n';
 
 export default function ShortcutsDialog() {
+  const { t } = useTranslation('workflowDesigner');
   const open = useUiStore((s) => s.shortcutsOpen);
   const setOpen = useUiStore((s) => s.setShortcutsOpen);
   if (!open) return null;
   return (
-    <Dialog title="Keyboard shortcuts" onClose={() => setOpen(false)}>
+    <Dialog title={t('shortcuts.title')} onClose={() => setOpen(false)}>
       <table className={styles.shortcuts}>
         <tbody>
           {SHORTCUTS.map((s) => (
@@ -16,7 +18,7 @@ export default function ShortcutsDialog() {
               <th scope="row">
                 <kbd>{formatKeys(s.keys)}</kbd>
               </th>
-              <td>{s.description}</td>
+              <td>{t(`shortcuts.keys.${s.id}`)}</td>
             </tr>
           ))}
         </tbody>

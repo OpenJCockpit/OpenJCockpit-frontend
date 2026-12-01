@@ -13,9 +13,11 @@ import styles from './GroupNode.module.scss';
 import { MIN_GROUP_SIZE, type AnnotationFlowNode } from '@openjcockpit/workflow-designer-core';
 import { NodeActionsContext } from '../issues';
 import { useEnterToEdit } from './useEnterToEdit';
+import { useTranslation } from '@openjcockpit/i18n';
 
 /** A titled, translucent rectangle drawn behind its members. Visual only: it changes nothing about the workflow. */
 function GroupNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
+  const { t } = useTranslation('workflowDesigner');
   const actions = useContext(NodeActionsContext);
   const annotation = data.annotation;
   const title = annotation.kind === 'group' ? annotation.title : '';
@@ -57,7 +59,7 @@ function GroupNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
         <input
           ref={input}
           className={`${styles.editor} nodrag nopan`}
-          aria-label="Group title"
+          aria-label={t('group.title')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
@@ -65,7 +67,7 @@ function GroupNodeImpl({ id, data, selected }: NodeProps<AnnotationFlowNode>) {
         />
       ) : (
         <div className={styles.title} onDoubleClick={start}>
-          {title === '' ? 'Untitled group' : title}
+          {title === '' ? t('group.untitled') : title}
         </div>
       )}
     </div>

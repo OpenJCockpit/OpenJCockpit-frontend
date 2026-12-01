@@ -3,10 +3,11 @@ import { useState } from 'react';
 import type { Registry } from '../../registry';
 import { selectNodeData, selectNodeType, useWorkflowStore, useWorkflowStoreApi } from '../../store';
 import formStyles from '../../registry/forms/forms.module.scss';
-
-const ID_RULE = 'Use lowercase letters, digits and underscores, starting with a letter.';
+import { useTranslation } from '@openjcockpit/i18n';
+import { nodeTypeLabel } from '../../labels';
 
 export default function NodeHeader({ nodeId, registry }: { nodeId: string; registry: Registry }) {
+  const { t } = useTranslation('workflowDesigner');
   const workflowStore = useWorkflowStoreApi();
   const type = useWorkflowStore(selectNodeType(nodeId));
   const data = useWorkflowStore(selectNodeData(nodeId));
@@ -22,8 +23,8 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
     if (draft === nodeId) return setError(undefined);
     const result = workflowStore.getState().renameNode(nodeId, draft);
     if (result.ok) return setError(undefined);
-    if (result.reason === 'invalid-id') setError(ID_RULE);
-    else if (result.reason === 'duplicate-id') setError('That id is used by another node.');
+    if (result.reason === 'invalid-id') setError(t('nodeHeader.idRule'));
+    else if (result.reason === 'duplicate-id') setError(t('nodeHeader.idDuplicate'));
   };
 
   const idInput = 'node-id';
@@ -31,10 +32,10 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
     <header>
       <div className={formStyles.typeBadge}>
         {entry && <span aria-hidden="true">{entry.icon} </span>}
-        {entry?.def.label ?? type}
+        {entry ? nodeTypeLabel(entry.def.type, entry.def.label) : type}
       </div>
       <div className={formStyles.field}>
-        <label htmlFor={idInput}>Id</label>
+        <label htmlFor={idInput}>{t('nodeHeader.id')}</label>
         <input
           id={idInput}
           type="text"
@@ -52,10 +53,9 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
             }
           }}
         />
-        <div
-          id={`${idInput}-hint`}
-          className={formStyles.hint}
-        >{`Used in references as {{${nodeId}.field}}.`}</div>
+        <div id={`${idInput}-hint`} className={formStyles.hint}>
+          {t('nodeHeader.idHint', { reference: `{{${nodeId}.field}}` })}
+        </div>
         {error && (
           <div id={`${idInput}-error`} className={formStyles.error}>
             {error}
@@ -63,12 +63,12 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
         )}
       </div>
       <div className={formStyles.field}>
-        <label htmlFor="node-label">Label</label>
+        <label htmlFor="node-label">{t('nodeHeader.label')}</label>
         <input
           id="node-label"
           type="text"
           value={data.label ?? ''}
-          placeholder={entry?.def.label ?? type}
+          placeholder={entry ? nodeTypeLabel(entry.def.type, entry.def.label) : type}
           onChange={(e) =>
             workflowStore
               .getState()
@@ -78,7 +78,7 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
       </div>
       {type !== 'input' && (
         <div className={formStyles.field}>
-          <label htmlFor="node-join">Join</label>
+          <label htmlFor="node-join">{t('nodeHeader.join')}</label>
           <select
             id="node-join"
             value={data.join}
@@ -89,11 +89,11 @@ export default function NodeHeader({ nodeId, registry }: { nodeId: string; regis
                 .updateNodeMeta(nodeId, { join: e.target.value as 'any' | 'all' })
             }
           >
-            <option value="any">Any incoming edge</option>
-            <option value="all">All incoming edges</option>
+            <option value="any">{t('nodeHeader.joinAny')}</option>
+            <option value="all">{t('nodeHeader.joinAll')}</option>
           </select>
           <div id="node-join-hint" className={formStyles.hint}>
-            When several edges arrive, run after the first (any) or wait for all active ones.
+            {t('nodeHeader.joinHint')}
           </div>
         </div>
       )}

@@ -89,6 +89,7 @@ export const conditionType = defineNodeType({
         issues.push({
           code: 'condition-branch-id',
           message: `Branch id "${b.id}" must be a slug.`,
+          params: { id: b.id },
           path: `branches[${i}].id`,
         });
       }
@@ -103,6 +104,7 @@ export const conditionType = defineNodeType({
       issues.push({
         code: 'condition-branch-duplicate',
         message: `Duplicate branch id "${id}".`,
+        params: { id },
         path: 'branches',
       });
     }
