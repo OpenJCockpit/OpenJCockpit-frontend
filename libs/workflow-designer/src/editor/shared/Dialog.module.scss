@@ -1,0 +1,64 @@
+@use '../../styles/mixins' as m;
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--overlay-bg);
+}
+
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--wfd-bg);
+  color: var(--wfd-fg);
+  border: 1px solid var(--wfd-border);
+  border-radius: 8px;
+
+  input,
+  textarea {
+    @include m.input;
+  }
+  button {
+    @include m.button;
+  }
+  select {
+    @include m.select;
+  }
+  h3 {
+    margin: 16px 0 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.7;
+  }
+}
+
+// Pins the dialog near the top, e.g. for the node search.
+.top {
+  align-self: start;
+  margin-top: 12vh;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}

@@ -1,0 +1,64 @@
+// Shared control looks. They read the --wfd-* properties that WorkflowDesigner.module.scss maps
+// onto the @openjcockpit/ui tokens, so every control follows the light/dark theme.
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--wfd-focus);
+    outline-offset: 1px;
+  }
+}
+
+@mixin button {
+  font: inherit;
+  color: inherit;
+  background: var(--wfd-item);
+  border: 1px solid var(--wfd-border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  cursor: pointer;
+  &:hover {
+    background: var(--wfd-item-hover);
+  }
+  @include focus-ring;
+}
+
+@mixin input {
+  font: inherit;
+  color: inherit;
+  background: var(--wfd-item);
+  border: 1px solid var(--wfd-border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  @include focus-ring;
+}
+
+@mixin select {
+  @include input;
+  appearance: none;
+  padding: 4px 26px 4px 8px;
+  // Chevron drawn with two gradients so it follows the text color in both themes.
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 13px) 55%,
+    calc(100% - 8px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  &:hover {
+    background-color: var(--wfd-item-hover);
+  }
+  option {
+    background: var(--wfd-bg);
+    color: var(--wfd-fg);
+  }
+}
+
+@mixin section-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}

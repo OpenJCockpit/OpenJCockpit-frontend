@@ -47,9 +47,9 @@ describe('Dialog', () => {
 
   it('closes on backdrop click', async () => {
     const user = userEvent.setup();
-    const { container } = render(<Harness />);
+    render(<Harness />);
     await user.click(screen.getByText('Opener'));
-    await user.click(container.querySelector('.dialog__backdrop')!);
+    await user.click(screen.getByRole('dialog').parentElement!);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { selectVariableUsage, useWorkflowStore, useWorkflowStoreApi } from '../../store';
-import Dialog from '../shared/Dialog';
+import Dialog, { DialogActions } from '../shared/Dialog';
 import { useFocusIssue } from '../problems/useFocusIssue';
 import { useUiStore } from '../uiStore';
 import VariableRow from './VariableRow';
@@ -45,11 +45,11 @@ export default function VariablesDialog() {
           ))}
         </ul>
       )}
-      <div className="dialog__actions">
+      <DialogActions>
         <button type="button" onClick={() => setAdded(workflowStore.getState().addVariable())}>
           Add variable
         </button>
-      </div>
+      </DialogActions>
     </Dialog>
   );
 }

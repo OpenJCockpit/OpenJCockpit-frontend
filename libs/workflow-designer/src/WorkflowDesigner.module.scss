@@ -1,0 +1,26 @@
+// Root of the designer. Maps the designer's own --wfd-* properties onto the shared UI tokens, which
+// carry both the dark and the light palette; everything below reads --wfd-*, never a literal color.
+.root {
+  --wfd-bg: var(--popover-bg);
+  --wfd-fg: var(--text);
+  --wfd-border: var(--line);
+  --wfd-item: var(--tint-05);
+  --wfd-item-hover: var(--tint-11);
+  --wfd-focus: var(--cyan);
+  --wfd-danger: var(--danger);
+  --wfd-danger-soft: var(--status-error-soft);
+  --wfd-shadow: 0 6px 24px rgb(var(--shadow-rgb) / 0.35);
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: var(--font-sans);
+  color: var(--wfd-fg);
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}

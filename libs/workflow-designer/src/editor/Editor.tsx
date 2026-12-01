@@ -50,6 +50,9 @@ import ProblemsPanel from './problems/ProblemsPanel';
 import { useFocusNode } from './shared/useFocusNode';
 import { useImportFlow } from './persistence/useImportFlow';
 import { MINIMAP_POSITIONS, useUiStore } from './uiStore';
+import { cssVars } from '@openjcockpit/ui';
+import '../styles/reactFlow.scss';
+import styles from './Editor.module.scss';
 
 // Stable references: React Flow's StoreUpdater re-syncs these into its internal store whenever the
 // *reference* changes, so a literal recreated on every render (e.g. while useConnection() re-renders
@@ -257,10 +260,11 @@ export default function Editor({ children }: { children?: ReactNode }) {
   };
 
   return (
-    <div className="editor">
+    <div className={styles.editor}>
       <div
-        className="editor__canvas"
+        className={styles.canvas}
         data-file-drag={fileDrag || undefined}
+        data-drop-hint="Drop a workflow .json to import"
         data-connection={connectionState}
         onDragEnter={onDragEnter}
         onDragLeave={onDragLeave}
@@ -374,9 +378,12 @@ export default function Editor({ children }: { children?: ReactNode }) {
         </IssuesProvider>
         {connection.inProgress && connectionVerdict && !connectionVerdict.ok && (
           <div
-            className="connection-reason"
+            className={styles.connectionReason}
             role="status"
-            style={{ left: connection.pointer.x + 12, top: connection.pointer.y + 12 }}
+            {...cssVars({
+              '--wfd-pointer-x': connection.pointer.x,
+              '--wfd-pointer-y': connection.pointer.y,
+            })}
           >
             {connectionVerdict.message}
           </div>

@@ -1,0 +1,10 @@
+// Overrides for React Flow's own (unhashed) classes. Plain stylesheet on purpose: CSS modules hash
+// class names, so these cannot live in one. Scope every rule to a data attribute the designer sets.
+[data-connection='invalid'] {
+  .react-flow__connection-path {
+    stroke: var(--wfd-danger);
+  }
+  .react-flow__handle.connectingto {
+    background: var(--wfd-danger);
+  }
+}

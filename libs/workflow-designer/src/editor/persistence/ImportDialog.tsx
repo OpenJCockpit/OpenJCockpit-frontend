@@ -1,5 +1,5 @@
 import type { ImportOutcome } from '../../persistence';
-import Dialog from '../shared/Dialog';
+import Dialog, { DialogActions } from '../shared/Dialog';
 
 const MAX_PATHS = 10;
 
@@ -20,11 +20,11 @@ export default function ImportDialog({ outcome, layoutFailed, onClose }: Props) 
             origin.
           </p>
         )}
-        <div className="dialog__actions">
+        <DialogActions>
           <button type="button" onClick={onClose}>
             Close
           </button>
-        </div>
+        </DialogActions>
       </Dialog>
     );
   }
@@ -44,11 +44,11 @@ export default function ImportDialog({ outcome, layoutFailed, onClose }: Props) 
           {issues.length > MAX_PATHS && <li>and {issues.length - MAX_PATHS} more</li>}
         </ul>
       )}
-      <div className="dialog__actions">
+      <DialogActions>
         <button type="button" onClick={onClose}>
           Close
         </button>
-      </div>
+      </DialogActions>
     </Dialog>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import styles from './Dialog.module.scss';
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -6,7 +7,7 @@ interface DialogProps {
   title: string;
   onClose(): void;
   children: ReactNode;
-  /** Extra class on the dialog box, e.g. `dialog--top`. */
+  /** Extra class on the dialog box, e.g. `dialogStyles.top`. */
   className?: string;
   /** Selector of the element to focus on open. Defaults to the first focusable one. */
   initialFocus?: string;
@@ -52,27 +53,35 @@ export default function Dialog({ title, onClose, children, className, initialFoc
 
   return (
     <div
-      className="dialog__backdrop"
+      className={styles.backdrop}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         ref={ref}
-        className={className ? `dialog ${className}` : 'dialog'}
+        className={className ? `${styles.dialog} ${className}` : styles.dialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
       >
-        <div className="dialog__header">
+        <div className={styles.header}>
           <h2 id={titleId}>{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose}>
             ×
           </button>
         </div>
-        <div className="dialog__body">{children}</div>
+        <div>{children}</div>
       </div>
     </div>
   );
 }
+
+/** Right-aligned row for a dialog's buttons. */
+export function DialogActions({ children }: { children: ReactNode }) {
+  return <div className={styles.actions}>{children}</div>;
+}
+
+/** Class that pins a dialog near the top of the screen. */
+export const dialogTopClass = styles.top;

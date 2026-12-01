@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactEle
 
 import { registry } from '../../registry';
 import { sameGraphNodes, selectIssues, selectNodes, useWorkflowStore } from '../../store';
-import Dialog from '../shared/Dialog';
+import Dialog, { dialogTopClass } from '../shared/Dialog';
 import { buildSearchDocs, searchNodes, type SearchDoc } from './nodeSearch';
 import { focusNodeElement, useFocusNode } from '../shared/useFocusNode';
 import { useUiStore } from '../uiStore';
@@ -79,7 +79,7 @@ function SearchBody() {
     <Dialog
       title="Search nodes"
       onClose={() => setOpen(false)}
-      className="dialog--top node-search"
+      className={`${dialogTopClass} node-search`}
       initialFocus=".node-search__input"
     >
       <input

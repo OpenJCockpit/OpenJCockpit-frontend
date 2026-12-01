@@ -14,6 +14,7 @@ import { useUiStore } from '../uiStore';
 import NodeSearchDialog from '../palette/NodeSearchDialog';
 import ShortcutsDialog from '../dialogs/ShortcutsDialog';
 import VariablesDialog from '../inspector/VariablesDialog';
+import styles from './Toolbar.module.scss';
 
 export default function Toolbar() {
   const workflowStore = useWorkflowStoreApi();
@@ -31,7 +32,7 @@ export default function Toolbar() {
   const groupSelected = useWorkflowStore((s) => s.nodes.some((n) => n.selected && isGroupNode(n)));
 
   return (
-    <header className="toolbar">
+    <header className={styles.toolbar}>
       <button
         type="button"
         aria-label="Undo"
@@ -76,7 +77,7 @@ export default function Toolbar() {
         </svg>
       </button>
       {layoutError && (
-        <span className="toolbar__status" role="alert">
+        <span className={styles.status} role="alert">
           {layoutError}
         </span>
       )}
@@ -163,7 +164,7 @@ export default function Toolbar() {
         </svg>
       </button>
       <input
-        className="toolbar__name"
+        className={styles.name}
         aria-label="Workflow name"
         value={name}
         onChange={(e) => workflowStore.getState().updateMeta({ name: e.target.value })}
@@ -198,7 +199,7 @@ function FileControls() {
 
   return (
     <>
-      <div className="toolbar__spacer" />
+      <div className={styles.spacer} />
       <button type="button" onClick={() => fileInput.current?.click()}>
         Import…
       </button>
