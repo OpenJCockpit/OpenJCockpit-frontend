@@ -49,7 +49,7 @@ describe('GroupNode', () => {
 
   it('still enters edit mode on double-click', () => {
     renderGroup('Triage');
-    fireEvent.doubleClick(document.querySelector('.group-box__title')!);
+    fireEvent.doubleClick(screen.getByText('Triage'));
     expect(screen.getByLabelText('Group title')).toHaveValue('Triage');
   });
 
@@ -62,7 +62,7 @@ describe('GroupNode', () => {
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(screen.queryByLabelText('Group title')).toBeNull();
     expect(actions.updateAnnotation).not.toHaveBeenCalled();
-    expect(document.querySelector('.group-box__title')).toHaveTextContent('Triage');
+    expect(screen.getByText('Triage')).toBeInTheDocument();
 
     act(() => wrapper().focus());
     fireEvent.keyDown(wrapper(), { key: 'Enter' });
@@ -73,7 +73,7 @@ describe('GroupNode', () => {
 
   it('falls back to "Untitled group" for an empty title', () => {
     renderGroup('');
-    expect(document.querySelector('.group-box__title')).toHaveTextContent('Untitled group');
+    expect(screen.getByText('Untitled group')).toBeInTheDocument();
   });
 
   it('ignores Enter without an actions provider (read-only)', () => {

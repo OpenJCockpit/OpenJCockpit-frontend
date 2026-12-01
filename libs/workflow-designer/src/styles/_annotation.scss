@@ -1,0 +1,23 @@
+// Sticky-note palette shared by notes, groups and the inspector's color swatches. The colors are
+// fixed on purpose: a note is a physical-looking paper, so it keeps its hue in both themes, and the
+// foreground is picked per color for contrast.
+@mixin colors {
+  --annotation-bg: #f3d76b;
+  --annotation-fg: #1c1a10;
+  &[data-color='blue'] {
+    --annotation-bg: #7fb2f0;
+    --annotation-fg: #0f1a2b;
+  }
+  &[data-color='green'] {
+    --annotation-bg: #86d19a;
+    --annotation-fg: #0f2216;
+  }
+  &[data-color='pink'] {
+    --annotation-bg: #f0a0c0;
+    --annotation-fg: #2b0f1c;
+  }
+  &[data-color='grey'] {
+    --annotation-bg: #b8b8c2;
+    --annotation-fg: #1a1a20;
+  }
+}

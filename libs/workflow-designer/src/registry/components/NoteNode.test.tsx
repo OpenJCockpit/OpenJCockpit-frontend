@@ -48,7 +48,7 @@ describe('NoteNode', () => {
 
   it('still enters edit mode on double-click', () => {
     renderNote('Retries live in the caller.');
-    fireEvent.doubleClick(document.querySelector('.note')!);
+    fireEvent.doubleClick(document.querySelector('[data-annotation="note"]')!);
     expect(screen.getByLabelText('Note text')).toHaveValue('Retries live in the caller.');
   });
 
@@ -81,7 +81,9 @@ describe('NoteNode', () => {
         </div>
       </ReactFlowProvider>,
     );
-    expect(document.querySelector('.note')).toHaveTextContent('Double-click to write a note');
+    expect(document.querySelector('[data-annotation="note"]')).toHaveTextContent(
+      'Double-click to write a note',
+    );
     act(() => wrapper().focus());
     fireEvent.keyDown(wrapper(), { key: 'Enter' });
     expect(screen.queryByLabelText('Note text')).toBeNull();

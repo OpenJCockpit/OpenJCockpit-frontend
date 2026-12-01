@@ -71,7 +71,7 @@ describe('BaseNode', () => {
       { id: 'a', kind: 'source' },
       { id: 'else', kind: 'source' },
     ]);
-    expect(container.querySelectorAll('.branch-handle')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-branch="true"]')).toHaveLength(2);
   });
 
   it('renders one out handle per jev option', () => {
@@ -141,11 +141,11 @@ describe('BaseNode', () => {
     );
     const badge = screen.getByRole('img', { name: '1 error, 1 warning' });
     expect(badge).toHaveTextContent('1');
-    expect(badge).toHaveClass('node-badge--error');
+    expect(badge).toHaveAttribute('data-level', 'error');
     err.unmount();
 
     renderNode(outputMeta, { config: { value: '' } }, { issues: [issue('warning')] });
-    expect(screen.getByRole('img', { name: '1 warning' })).toHaveClass('node-badge--warning');
+    expect(screen.getByRole('img', { name: '1 warning' })).toHaveAttribute('data-level', 'warning');
   });
 
   it('does not count an invalid config on top of the issues the validator reports for it', () => {
