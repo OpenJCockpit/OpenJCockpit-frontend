@@ -103,6 +103,8 @@ green with none of them set, given the documented environment.
 | `E2E_API_BASE_URL`             | `http://localhost:9080`                                                                                                                                     | direct-to-`ai-control-service` assertions (e.g. the unauthenticated 401/200 pair)        |
 | `E2E_USERNAME`                 | `e2e`                                                                                                                                                       | the seeded test identity                                                                 |
 | `E2E_PASSWORD`                 | the seeded local-only password documented in the backend repository root `README.md`'s Keycloak-data table — never repeated here                            | as above                                                                                 |
+| `E2E_ADMIN_USERNAME`           | `tony`                                                                                                                                                      | globalSetup only: links the e2e account to the seeded project (no spec runs as admin)    |
+| `E2E_ADMIN_PASSWORD`           | the seeded local-only password of `tony`, documented in the backend repository root `README.md`'s Keycloak-data table — never repeated here                 | as above                                                                                 |
 | `E2E_READINESS_TIMEOUT_MS`     | `120000`                                                                                                                                                    | readiness polling timeout, in milliseconds                                               |
 | `E2E_LITELLM_BASE_URL`         | `http://localhost:4100`                                                                                                                                     | LiteLLM gateway base URL for the attribution check                                       |
 | `E2E_EMBABEL_BASE_URL`         | `http://localhost:8091`                                                                                                                                     | `embabel-agent-service` base URL for the LLM-path preflight and agent-run polling        |
@@ -224,8 +226,11 @@ approver and is refused admin routes, which `specs/critical-authorization.spec.t
 
 - **Covered:** the non-admin `e2e` user's `PUT /api/projects/{id}/spec-queue/settings` returns 403
   and leaves the setting unchanged, and the dashboard shows the auto-merge toggle read-only.
-- **Still open:** the positive admin path. No scenario logs in as `tony`, so no admin identity
-  exists in e2e.
+- **Project access:** projects are open only to admins and linked accounts, so `globalSetup` signs
+  in as `tony` once to link the `e2e` account to the seeded project (`support/projectAccess.ts`,
+  idempotent: an existing link is accepted).
+- **Still open:** the positive admin path. No scenario runs as `tony`; the admin identity is used
+  only for that setup step.
 
 ### Spec queue — named gap
 

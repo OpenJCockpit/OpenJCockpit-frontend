@@ -863,6 +863,24 @@ export interface NewProjectFlagRequest {
   newProject?: number;
 }
 
+export interface ProjectAccountLinkDto {
+  /** IAM account id (the token subject, `sub`) */
+  accountId: string;
+  displayName?: string;
+  assignedBy: string;
+  assignedAt: string;
+}
+
+export interface ProjectAccountLinkRequest {
+  /**
+     * IAM account id (the token subject, `sub`)
+     * @maxLength 255
+     */
+  accountId: string;
+  /** @maxLength 255 */
+  displayName?: string;
+}
+
 export interface ProjectHermesConfigDto {
   projectId: string;
   enabled: boolean;
@@ -3096,6 +3114,57 @@ export type SaveCredentialsBody = {
 export type SaveCredentials400 = {[key: string]: string};
 
 export type SaveCredentials422 = {[key: string]: string};
+
+export type ListProjectAccountLinks200Item = {
+  /** IAM account id (the token subject, `sub`) */
+  accountId: string;
+  displayName?: string;
+  assignedBy: string;
+  assignedAt: string;
+};
+
+export type ListProjectAccountLinks404 = {
+  code?: string;
+  message?: string;
+};
+
+export type AssignProjectAccountBody = {
+  /**
+     * IAM account id (the token subject, `sub`)
+     * @maxLength 255
+     */
+  accountId: string;
+  /** @maxLength 255 */
+  displayName?: string;
+};
+
+export type AssignProjectAccount201 = {
+  /** IAM account id (the token subject, `sub`) */
+  accountId: string;
+  displayName?: string;
+  assignedBy: string;
+  assignedAt: string;
+};
+
+export type AssignProjectAccount400 = {
+  code?: string;
+  message?: string;
+};
+
+export type AssignProjectAccount404 = {
+  code?: string;
+  message?: string;
+};
+
+export type AssignProjectAccount409 = {
+  code?: string;
+  message?: string;
+};
+
+export type RevokeProjectAccount404 = {
+  code?: string;
+  message?: string;
+};
 
 export type ListSpecFiles200Item = {
   id: string;

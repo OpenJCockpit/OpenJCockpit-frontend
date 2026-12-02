@@ -17,12 +17,13 @@ describe('projectsApp', () => {
     expect(await projectsApp.loadRoutes()).toHaveLength(2);
   });
 
-  it('contributes Overview, General and Repository to the project settings', () => {
+  it('contributes Overview, General, Repository and Access to the project settings', () => {
     const sections = projectsApp.settings ?? [];
     expect(sections.map((s) => [s.id, s.screen, s.requiresProject])).toEqual([
       ['overview', 'project', true],
       ['general', 'project', true],
       ['repository', 'project', true],
+      ['access', 'project', true],
     ]);
     expect(sections.find((s) => s.id === 'overview')?.requiredPermissions).toEqual([]);
     const editing = sections.filter((s) => s.id !== 'overview');

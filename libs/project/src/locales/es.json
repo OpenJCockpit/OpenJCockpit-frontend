@@ -222,6 +222,37 @@
         "complete": "Configurado",
         "progress": "Configuración {{done}}/{{total}}"
       }
+    },
+    "access": {
+      "loading": "Cargando cuentas vinculadas…",
+      "empty": "Todavía no hay cuentas vinculadas. Mientras no se vincule ninguna cuenta, solo los administradores pueden abrir este proyecto.",
+      "assignTitle": "Vincular una cuenta",
+      "assignDescription": "Una cuenta vinculada puede abrir este proyecto con los roles que tiene en Keycloak. Los administradores siempre tienen acceso.",
+      "accountId": "ID de cuenta",
+      "accountIdPlaceholder": "p. ej. 3f2b8c1e-5d4a-4b6f-9e2d-1a7c8b9d0e1f",
+      "accountIdHint": "El ID del usuario en Keycloak (Users → usuario → ID).",
+      "displayName": "Nombre visible",
+      "displayNamePlaceholder": "Opcional, p. ej. Koen de Vries",
+      "assign": "Vincular cuenta",
+      "assigning": "Vinculando…",
+      "linkedTitle": "Cuentas vinculadas",
+      "assignedBy": "Por {{user}} el {{date}}",
+      "revoke": "Retirar el acceso de {{account}}",
+      "columns": {
+        "account": "Cuenta",
+        "assigned": "Vinculada",
+        "actions": "Acciones"
+      },
+      "confirmRevoke": {
+        "title": "¿Retirar el acceso de {{account}}?",
+        "message": "La cuenta ya no podrá abrir {{name}}. Los administradores conservan su acceso.",
+        "confirm": "Retirar acceso"
+      },
+      "errors": {
+        "loadFailed": "No se pudieron cargar las cuentas vinculadas.",
+        "assignFailed": "No se pudo vincular la cuenta.",
+        "revokeFailed": "No se pudo quitar la cuenta vinculada."
+      }
     }
   }
 }

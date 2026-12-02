@@ -3,6 +3,8 @@ import type {
   GitConnectionCheckRequest,
   GitConnectionCheckResult,
   Project,
+  ProjectAccountLink,
+  ProjectAccountLinkRequest,
   ProjectGitCredentialDto,
   ProjectGitCredentialRequest,
   ProjectGitStatusDto,
@@ -73,6 +75,34 @@ export function deleteGitCredentials(id: string): Promise<void> {
   return apiRequestVoid(`/api/projects/${id}/git-credentials`, {
     method: 'DELETE',
     errorMessage: 'Failed to delete git credentials',
+  });
+}
+
+export function listProjectAccountLinks(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ProjectAccountLink[]> {
+  return apiRequest(`/api/projects/${id}/account-links`, {
+    signal,
+    errorMessage: 'Failed to load linked accounts',
+  });
+}
+
+export function assignProjectAccount(
+  id: string,
+  req: ProjectAccountLinkRequest,
+): Promise<ProjectAccountLink> {
+  return apiRequest(`/api/projects/${id}/account-links`, {
+    method: 'POST',
+    body: req,
+    errorMessage: 'Failed to link account',
+  });
+}
+
+export function revokeProjectAccount(id: string, accountId: string): Promise<void> {
+  return apiRequestVoid(`/api/projects/${id}/account-links/${encodeURIComponent(accountId)}`, {
+    method: 'DELETE',
+    errorMessage: 'Failed to remove linked account',
   });
 }
 

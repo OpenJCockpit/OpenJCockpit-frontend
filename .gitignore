@@ -46,3 +46,6 @@ coverage/
 
 # TLS material for docker-compose.tls.yml
 certs/
+
+# Production TLS certificate and key (prod/docker-compose.tls.yml)
+prod/certs/
