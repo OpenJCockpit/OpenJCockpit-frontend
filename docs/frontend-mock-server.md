@@ -16,7 +16,7 @@ This starts the same dev servers as `start:hub` (dashboard on 4000, remotes on 4
 npm run dev:mock -w @openjcockpit/dashboard
 ```
 
-You are signed in as `dev` with the `openjcockpit-admin` role. `/controltower-api/*` is mocked too (`mock/controltowerRoutes.ts`). Open http://localhost:4000, pick a project on the projects page and work as usual.
+You are signed in as `dev` with the `openjcockpit-admin` role. ControlTower's `/api/discovery-*` and `/api/projects/{id}/discovery/*` endpoints are mocked too (`mock/controltowerRoutes/`); every project gets demo interviews and specs on first use. Open http://localhost:4000, pick a project on the projects page and work as usual.
 
 ## How it works
 

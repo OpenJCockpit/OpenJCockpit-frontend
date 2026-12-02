@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import {
   useMutation,
   useQuery,
@@ -9,48 +8,21 @@ import {
 import {
   getControlTowerGraph,
   getControlTowerInterview,
-  getControlTowerProjectByCockpitProject,
   getControlTowerQueueProposal,
-  getControlTowerSettings,
   listControlTowerInterviews,
   listControlTowerSpecTemplates,
   listControlTowerSpecs,
   listControlTowerTemplates,
   queryKeys,
-  reconcileControlTowerSpecs,
 } from '@openjcockpit/api';
 import type {
   ControlTowerGraph,
   ControlTowerInterview,
-  ControlTowerProject,
   ControlTowerQueueCandidate,
-  ControlTowerSettingsView,
   ControlTowerSpec,
   ControlTowerSpecTemplate,
   ControlTowerTemplate,
 } from '@openjcockpit/api';
-import { useHubProject, useSelectedProject } from '@openjcockpit/hub-contract';
-
-function useRepositoryQuery(
-  cockpitProjectId: string | null,
-): UseQueryResult<ControlTowerProject | null> {
-  return useQuery({
-    queryKey: queryKeys.controlTowerProject(cockpitProjectId),
-    queryFn: ({ signal }) =>
-      getControlTowerProjectByCockpitProject(cockpitProjectId as string, signal),
-    enabled: cockpitProjectId !== null,
-  });
-}
-
-/** The ControlTower repository linked to the selected Cockpit project; `null` data means none is linked. */
-export function useControlTowerRepository(): UseQueryResult<ControlTowerProject | null> {
-  return useRepositoryQuery(useSelectedProject().id);
-}
-
-/** Like `useControlTowerRepository`, but for places that can render without a selected project (home widgets). The query stays idle then. */
-export function useOptionalControlTowerRepository(): UseQueryResult<ControlTowerProject | null> {
-  return useRepositoryQuery(useHubProject().selected?.id ?? null);
-}
 
 export function useTemplates(): UseQueryResult<ControlTowerTemplate[]> {
   return useQuery({
@@ -66,48 +38,96 @@ export function useSpecTemplates(): UseQueryResult<ControlTowerSpecTemplate[]> {
   });
 }
 
-export function useInterviews(repositoryId: string): UseQueryResult<ControlTowerInterview[]> {
+/** How often an interview is read again while an assistant run assesses an answer or generates its specs. */
+export const ASSISTANT_POLL_MS = 3_000;
+
+/** Waiting for an assistant run: reading the interview again picks up the run's result. */
+function isAssistantPending(interview: Pick<ControlTowerInterview, 'status'>): boolean {
+  return interview.status === 'ASSESSING' || interview.status === 'GENERATING';
+}
+
+/** A finished assessment or generation may have changed the specs: refresh what depends on them. */
+function useRefreshAfterRun(
+  projectId: string,
+): (
+  before: readonly ControlTowerInterview[] | undefined,
+  after: readonly ControlTowerInterview[],
+) => void {
+  const client = useQueryClient();
+  return (before, after) => {
+    const finished = after.some(
+      (interview) =>
+        !isAssistantPending(interview) &&
+        before?.some((old) => old.id === interview.id && isAssistantPending(old)),
+    );
+    if (!finished) return;
+    for (const queryKey of [
+      queryKeys.controlTowerSpecs(projectId),
+      queryKeys.controlTowerGraph(projectId),
+      queryKeys.controlTowerQueue(projectId),
+    ]) {
+      void client.invalidateQueries({ queryKey });
+    }
+  };
+}
+
+export function useInterviews(projectId: string): UseQueryResult<ControlTowerInterview[]> {
+  const client = useQueryClient();
+  const refreshAfterRun = useRefreshAfterRun(projectId);
+  const queryKey = queryKeys.controlTowerInterviews(projectId);
   return useQuery({
-    queryKey: queryKeys.controlTowerInterviews(repositoryId),
-    queryFn: ({ signal }) => listControlTowerInterviews(repositoryId, signal),
+    queryKey,
+    queryFn: async ({ signal }) => {
+      const interviews = await listControlTowerInterviews(projectId, signal);
+      refreshAfterRun(client.getQueryData<ControlTowerInterview[]>(queryKey), interviews);
+      return interviews;
+    },
+    refetchInterval: (query) =>
+      query.state.data?.some(isAssistantPending) ? ASSISTANT_POLL_MS : false,
   });
 }
 
-export function useInterview(interviewId: string): UseQueryResult<ControlTowerInterview> {
+export function useInterview(
+  projectId: string,
+  interviewId: string,
+): UseQueryResult<ControlTowerInterview> {
+  const client = useQueryClient();
+  const refreshAfterRun = useRefreshAfterRun(projectId);
+  const queryKey = queryKeys.controlTowerInterview(projectId, interviewId);
   return useQuery({
-    queryKey: queryKeys.controlTowerInterview(interviewId),
-    queryFn: ({ signal }) => getControlTowerInterview(interviewId, signal),
+    queryKey,
+    queryFn: async ({ signal }) => {
+      const interview = await getControlTowerInterview(projectId, interviewId, signal);
+      const before = client.getQueryData<ControlTowerInterview>(queryKey);
+      refreshAfterRun(before ? [before] : undefined, [interview]);
+      return interview;
+    },
+    refetchInterval: (query) =>
+      query.state.data && isAssistantPending(query.state.data) ? ASSISTANT_POLL_MS : false,
   });
 }
 
-export function useSpecs(repositoryId: string): UseQueryResult<ControlTowerSpec[]> {
+export function useSpecs(projectId: string): UseQueryResult<ControlTowerSpec[]> {
   return useQuery({
-    queryKey: queryKeys.controlTowerSpecs(repositoryId),
-    queryFn: ({ signal }) => listControlTowerSpecs(repositoryId, signal),
+    queryKey: queryKeys.controlTowerSpecs(projectId),
+    queryFn: ({ signal }) => listControlTowerSpecs(projectId, signal),
   });
 }
 
-export function useGraph(repositoryId: string): UseQueryResult<ControlTowerGraph> {
+export function useGraph(projectId: string): UseQueryResult<ControlTowerGraph> {
   return useQuery({
-    queryKey: queryKeys.controlTowerGraph(repositoryId),
-    queryFn: ({ signal }) => getControlTowerGraph(repositoryId, signal),
+    queryKey: queryKeys.controlTowerGraph(projectId),
+    queryFn: ({ signal }) => getControlTowerGraph(projectId, signal),
   });
 }
 
 export function useQueueProposal(
-  repositoryId: string | null,
+  projectId: string | null,
 ): UseQueryResult<ControlTowerQueueCandidate[]> {
   return useQuery({
-    queryKey: queryKeys.controlTowerQueue(repositoryId),
-    queryFn: ({ signal }) => getControlTowerQueueProposal(repositoryId as string, signal),
-    enabled: repositoryId !== null,
-  });
-}
-
-export function useControlTowerSettings(): UseQueryResult<ControlTowerSettingsView> {
-  return useQuery({
-    queryKey: queryKeys.controlTowerSettings,
-    queryFn: ({ signal }) => getControlTowerSettings(signal),
+    queryKey: queryKeys.controlTowerQueue(projectId),
+    queryFn: ({ signal }) => getControlTowerQueueProposal(projectId as string, signal),
+    enabled: projectId !== null,
   });
 }
 
@@ -125,15 +145,15 @@ function useControlTowerMutation<TData, TVariables>(
   });
 }
 
-/** A mutation that refreshes everything of one repository afterwards: an approval changes the specs, the graph and the queue. */
-export function useRepositoryMutation<TData, TVariables>(
-  repositoryId: string,
+/** A mutation that refreshes everything of one project afterwards: an approval changes the specs, the graph and the queue. */
+export function useProjectMutation<TData, TVariables>(
+  projectId: string,
   mutationFn: (variables: TVariables) => Promise<TData>,
 ): UseMutationResult<TData, Error, TVariables> {
-  return useControlTowerMutation(['controltower', repositoryId], mutationFn);
+  return useControlTowerMutation(['controltower', projectId], mutationFn);
 }
 
-/** A mutation on data that is not tied to a repository (templates, policy, the repository link). Refreshes all ControlTower queries. */
+/** A mutation on data that is not tied to a project (templates). Refreshes all ControlTower queries. */
 export function useGlobalMutation<TData, TVariables>(
   mutationFn: (variables: TVariables) => Promise<TData>,
 ): UseMutationResult<TData, Error, TVariables> {
@@ -156,12 +176,12 @@ export interface ControlTowerCounts {
 }
 
 /** Counts for badges and the overview. Each field is `undefined` until its query has loaded. Reuses the page queries, so it adds no requests. */
-export function useControlTowerCounts(repositoryId: string): {
+export function useControlTowerCounts(projectId: string): {
   [K in keyof ControlTowerCounts]: ControlTowerCounts[K] | undefined;
 } {
-  const specs = useSpecs(repositoryId).data;
-  const ready = useQueueProposal(repositoryId).data;
-  const interviews = useInterviews(repositoryId).data;
+  const specs = useSpecs(projectId).data;
+  const ready = useQueueProposal(projectId).data;
+  const interviews = useInterviews(projectId).data;
   const templates = useTemplates().data;
   const countStatus = (status: string) => specs?.filter((s) => s.status === status).length;
   return {
@@ -171,43 +191,9 @@ export function useControlTowerCounts(repositoryId: string): {
     done: countStatus('DONE'),
     ready: ready?.length,
     interviews: interviews?.length,
-    activeInterviews: interviews?.filter((i) => i.status === 'ACTIVE').length,
+    activeInterviews: interviews?.filter((i) => i.status === 'ACTIVE' || isAssistantPending(i))
+      .length,
     completeInterviews: interviews?.filter((i) => i.status === 'COMPLETE').length,
     templates: templates?.length,
   };
-}
-
-/** How often dispatched specs are checked against OpenJCockpit while a Control Tower page is open. */
-export const RECONCILE_INTERVAL_MS = 30_000;
-
-/**
- * While specs are waiting on OpenJCockpit, asks the backend now and then whether their queue items have finished.
- * Specs it marks DONE refresh the repository's data. Checks pause while the tab is hidden, and a failure is ignored:
- * "Mark done manually" stays as the fallback.
- */
-export function useReconcileDispatched(repositoryId: string, enabled: boolean): void {
-  const client = useQueryClient();
-  const hasDispatched = useSpecs(repositoryId).data?.some((s) => s.status === 'DISPATCHED');
-  useEffect(() => {
-    if (!enabled || !hasDispatched) return;
-    let inFlight = false;
-    const check = () => {
-      if (inFlight || document.hidden) return;
-      inFlight = true;
-      reconcileControlTowerSpecs(repositoryId)
-        .then(
-          (changed) =>
-            changed.length > 0
-              ? client.invalidateQueries({ queryKey: ['controltower', repositoryId] })
-              : undefined,
-          () => undefined,
-        )
-        .finally(() => {
-          inFlight = false;
-        });
-    };
-    check();
-    const timer = setInterval(check, RECONCILE_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [enabled, hasDispatched, repositoryId, client]);
 }

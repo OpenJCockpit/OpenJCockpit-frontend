@@ -301,17 +301,6 @@ describe('server error codes', () => {
     expect(isServiceUnavailable(new Error('x'))).toBe(false);
   });
 
-  it('reads the message of a ControlTower { error } body, without a code', async () => {
-    const translate = vi.fn();
-    setErrorTranslator(translate);
-    failWith({ error: 'Denied by policy: no approval' });
-    await expect(apiRequest('/x', { errorMessage: 'Failed' })).rejects.toMatchObject({
-      message: 'Denied by policy: no approval',
-      code: undefined,
-    });
-    expect(translate).not.toHaveBeenCalled();
-  });
-
   it('ignores the generic Spring error body and uses the fallback', async () => {
     failWith({ timestamp: 'now', status: 403, error: 'Forbidden', path: '/x' });
     await expect(apiRequest('/x', { errorMessage: 'Failed' })).rejects.toMatchObject({

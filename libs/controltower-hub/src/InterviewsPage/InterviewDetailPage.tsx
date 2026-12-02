@@ -1,12 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
+import { useSelectedProject } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import { Panel, PanelBody, PanelHeader, PanelTitle } from '@openjcockpit/ui';
 import { queryKeys, type ControlTowerInterview } from '@openjcockpit/api';
 import { ActionFeedback } from '../ActionFeedback';
 import { ControlTowerQuery } from '../ControlTowerQuery';
 import { useInterview } from '../hooks';
-import { useRepository } from '../RepositoryGate/RepositoryGate';
 import { CONTROLTOWER_INTERVIEWS_PATH } from '../routePaths';
 import { useAction } from '../useAction';
 import { InterviewSession } from './InterviewSession';
@@ -15,14 +15,14 @@ import { InterviewSession } from './InterviewSession';
 export function InterviewDetailPage() {
   const { t } = useTranslation('controltower');
   const { interviewId = '' } = useParams();
-  const repository = useRepository();
+  const project = useSelectedProject();
   const navigate = useNavigate();
   const client = useQueryClient();
-  const interview = useInterview(interviewId);
+  const interview = useInterview(project.id, interviewId);
   const { run, feedback, clear } = useAction();
 
   const onChange = (next: ControlTowerInterview) =>
-    client.setQueryData(queryKeys.controlTowerInterview(next.id), next);
+    client.setQueryData(queryKeys.controlTowerInterview(project.id, next.id), next);
 
   return (
     <Panel>
@@ -36,7 +36,7 @@ export function InterviewDetailPage() {
           {(data) => (
             <InterviewSession
               key={data.id}
-              repositoryId={repository.id}
+              projectId={project.id}
               interview={data}
               run={run}
               onChange={onChange}

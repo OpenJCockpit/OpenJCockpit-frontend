@@ -1,11 +1,10 @@
-import type { RouteObject } from 'react-router';
+import { Outlet, type RouteObject } from 'react-router';
 import { RequireProject } from '@openjcockpit/hub-contract';
 import { ControlTowerShell } from './ControlTowerShell/ControlTowerShell';
 import { interviewDetailRoute, pageRoute, pages, specDetailRoute } from './pages';
 import { WithTranslations } from './registerTranslations';
-import { RepositoryGate } from './RepositoryGate/RepositoryGate';
 
-/** Relative to the app route, which the host mounts as `/controltower/*`. Templates are global; the rest need a project and its repository. */
+/** Relative to the app route, which the host mounts as `/controltower/*`. Templates are global; the rest need a selected project. */
 export const controltowerRoutes: RouteObject[] = [
   {
     element: (
@@ -18,7 +17,7 @@ export const controltowerRoutes: RouteObject[] = [
       {
         element: (
           <RequireProject>
-            <RepositoryGate />
+            <Outlet />
           </RequireProject>
         ),
         children: [

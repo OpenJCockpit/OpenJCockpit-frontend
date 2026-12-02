@@ -49,23 +49,23 @@ describe('deriveBlockers', () => {
 });
 
 describe('draftReviewOrder', () => {
-  const draft = (id: string, specPath: string, dependsOn: string[] = [], status = 'DRAFT') => ({
+  const draft = (id: string, ordinal: number, dependsOn: string[] = [], status = 'DRAFT') => ({
     ...spec(id, status, dependsOn),
-    specPath,
+    ordinal,
   });
 
   it('puts dependencies first and otherwise goes oldest first', () => {
     const order = draftReviewOrder([
-      draft('c', '003-c.md'),
-      draft('b', '002-b.md', ['c']),
-      draft('a', '001-a.md', ['b']),
-      draft('x', '004-x.md', [], 'APPROVED'),
+      draft('c', 3),
+      draft('b', 2, ['c']),
+      draft('a', 1, ['b']),
+      draft('x', 4, [], 'APPROVED'),
     ]);
     expect(order.map((s) => s.id)).toEqual(['c', 'b', 'a']);
   });
 
   it('survives a dependency cycle', () => {
-    const order = draftReviewOrder([draft('a', '001-a.md', ['b']), draft('b', '002-b.md', ['a'])]);
+    const order = draftReviewOrder([draft('a', 1, ['b']), draft('b', 2, ['a'])]);
     expect(order.map((s) => s.id)).toEqual(['a', 'b']);
   });
 });

@@ -72,7 +72,7 @@ export function QueueList({ query, specs }: Props) {
                 <span className={styles.queueIndex}>{index + 1}</span>
                 <div className={styles.grow}>
                   <b>{candidate.title}</b>
-                  <small>{candidate.path}</small>
+                  <small>{candidate.specFile}</small>
                   <small>
                     {t('queue.priority', {
                       priority: candidate.priority,
@@ -91,7 +91,7 @@ export function QueueList({ query, specs }: Props) {
               <ListRow key={spec.id}>
                 <div className={styles.grow}>
                   <b>{spec.title}</b>
-                  <small>{spec.specPath}</small>
+                  {spec.specFile && <small>{spec.specFile}</small>}
                   {predecessors.length > 0 && (
                     <small>
                       {t('queue.blockedBy')}{' '}

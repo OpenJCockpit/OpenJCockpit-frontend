@@ -1,12 +1,20 @@
 import { add, id0, str } from './router';
 import { byProject, isReady, spec, specs } from './state';
 
-add('GET', '/projects/:id/specs', ({ p }) => byProject(specs, id0(p)));
-add('POST', '/specs/:id/approve', ({ p }) =>
-  Object.assign(spec(id0(p)), { status: 'APPROVED', branch: `spec/${str(spec(id0(p)).slug)}` }),
-);
-add('POST', '/specs/:id/complete', ({ p }) => Object.assign(spec(id0(p)), { status: 'DONE' }));
-add('GET', '/projects/:id/graph', ({ p }) => {
+const discovery = '/projects/:id/discovery';
+
+add('GET', `${discovery}/specs`, ({ p }) => byProject(specs, id0(p)));
+add('POST', `${discovery}/specs/:specId/approve`, ({ p }) => {
+  const current = spec(id0(p), str(p[1]));
+  const folder = `${String(current.ordinal).padStart(3, '0')}-${str(current.slug)}`;
+  return Object.assign(current, {
+    status: 'APPROVED',
+    specFile: `${folder}/spec.md`,
+    branch: `spec/${folder}`,
+    pullRequestUrl: `https://github.com/example/demo/compare/main...spec/${folder}?expand=1`,
+  });
+});
+add('GET', `${discovery}/graph`, ({ p }) => {
   const own = byProject(specs, id0(p));
   return {
     nodes: own.map((s) => ({
@@ -19,28 +27,34 @@ add('GET', '/projects/:id/graph', ({ p }) => {
     topologicalOrder: own.map((s) => s.id),
   };
 });
-add('GET', '/projects/:id/queue/proposal', ({ p }) => {
+add('GET', `${discovery}/dispatch-proposal`, ({ p }) => {
   const own = byProject(specs, id0(p));
   return own
     .filter((s) => isReady(s, own))
-    .map((s, index) => ({
+    .map((s) => ({
       specId: s.id,
       title: s.title,
-      path: s.specPath,
-      priority: index + 1,
-      reason: 'All dependencies are done.',
+      specFile: s.specFile,
+      priority: 50,
+      reason: 'Deterministic default',
     }));
 });
-add('POST', '/projects/:id/queue/dispatch', ({ p }) => {
+add('POST', `${discovery}/dispatch`, ({ p }) => {
   const own = byProject(specs, id0(p));
-  return own
-    .filter((s) => isReady(s, own))
-    .map((s) => {
-      // The webhooks spec simulates an uncertain HTTP outcome: it is reported UNKNOWN and not marked dispatched.
-      if (s.slug === 'webhooks') return { specId: s.id, result: 'UNKNOWN' };
-      s.status = 'DISPATCHED';
-      return { specId: s.id, result: 'DISPATCHED' };
-    });
+  const outcomes = [];
+  for (const s of own.filter((candidate) => isReady(candidate, own))) {
+    // The webhooks spec simulates a branch that is not merged yet: dispatch stops there.
+    if (s.slug === 'webhooks') {
+      outcomes.push({
+        specId: s.id,
+        result: 'NOT_ON_BASE_BRANCH',
+        message: `specs/${str(s.specFile)} is not on the base branch yet: merge branch ${str(s.branch)} first`,
+      });
+      break;
+    }
+    s.status = 'DISPATCHED';
+    s.queueItemId = `queue-${str(s.id)}`;
+    outcomes.push({ specId: s.id, result: 'QUEUED', queueItemId: s.queueItemId });
+  }
+  return outcomes;
 });
-// OpenJCockpit never finishes in the mock, so no dispatched spec changes; "Mark done manually" completes them.
-add('POST', '/projects/:id/queue/reconcile', () => []);

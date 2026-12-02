@@ -2,6 +2,11 @@
 
 Analysis, 2026-11-20, branch `feat/improve-control-tower`.
 
+> **Superseded in part (2026-12-02).** ControlTower's backend now runs inside `ai-control-service` and is reached
+> through the ordinary `/api` (no `/controltower-api` prefix, no `CONTROLTOWER_UPSTREAM`, no separate contract, no
+> repository link or ControlTower settings sections). Only the remote stays optional; the scenarios about a separate
+> ControlTower backend being down and the build-time coupling to the OpenJControlTower repository no longer apply.
+
 ## Short answer
 
 | Scenario | Works today? | Summary |

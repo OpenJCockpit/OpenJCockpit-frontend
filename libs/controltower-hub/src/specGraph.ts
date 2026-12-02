@@ -37,14 +37,12 @@ export function isBlocked(blockers: SpecBlockers | undefined): boolean {
 
 /**
  * `DRAFT` specs in review order: a draft comes after the drafts it depends on, otherwise oldest first
- * (spec paths start with a creation-order number). Dependency cycles fall back to oldest first.
+ * (by `ordinal`, the creation order). Dependency cycles fall back to oldest first.
  */
 export function draftReviewOrder<
-  T extends Pick<ControlTowerSpec, 'id' | 'status' | 'dependsOn' | 'specPath'>,
+  T extends Pick<ControlTowerSpec, 'id' | 'status' | 'dependsOn' | 'ordinal'>,
 >(specs: readonly T[]): T[] {
-  const pending = specs
-    .filter((s) => s.status === 'DRAFT')
-    .sort((a, b) => a.specPath.localeCompare(b.specPath, undefined, { numeric: true }));
+  const pending = specs.filter((s) => s.status === 'DRAFT').sort((a, b) => a.ordinal - b.ordinal);
   const ordered: T[] = [];
   while (pending.length > 0) {
     const ids = new Set(pending.map((s) => s.id));

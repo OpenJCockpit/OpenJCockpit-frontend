@@ -1,8 +1,8 @@
 import type { Rec } from '../store';
 
-// Mock of the ControlTower backend, served under /controltower-api (the prefix the dashboard proxies to the
-// ControlTower service). State lives as long as the dev server, like the rest of the mock API.
-const PREFIX = '/controltower-api';
+// Mock of ControlTower (part of ai-control-service), served under /api like the rest of the mock API. State lives
+// as long as the dev server.
+const PREFIX = '/api';
 
 // Same shape as Ctx and Route in ../routes, declared here so this folder stays type-checkable on its own.
 interface Ctx {

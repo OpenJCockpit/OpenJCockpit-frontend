@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { useSelectedProject } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import {
   ActionRow,
   Button,
-  CheckboxField,
   Panel,
   PanelBody,
   PanelHeader,
   PanelTitle,
+  SelectField,
   StatusChip,
   StatusMessage,
   buttonClass,
@@ -16,75 +18,102 @@ import {
 } from '@openjcockpit/ui';
 import {
   dispatchControlTowerSpecs,
+  listWorkflowGroups,
+  listWorkflows,
+  queryKeys,
+  workflowsForProject,
   type ControlTowerDispatchOutcome,
   type ControlTowerQueueCandidate,
   type ControlTowerSpec,
+  type WorkflowDefinition,
 } from '@openjcockpit/api';
-import { useRepositoryMutation } from '../hooks';
+import { useProjectMutation } from '../hooks';
 import { SPEC_QUEUE_PATH, specPath } from '../routePaths';
 import { useWriteAccess } from '../useWriteAccess';
 
 interface Props {
-  repositoryId: string;
+  projectId: string;
   /** The specs ready to dispatch, in queue order. */
   ready: ControlTowerQueueCandidate[];
   /** All specs, to name the specs in an outcome. */
   specs?: ControlTowerSpec[];
 }
 
-const outcomesKey = (repositoryId: string) => `controltower.dispatchOutcomes.${repositoryId}`;
+/** The implementation workflow the spec queue runs by default, when the project may use it. */
+const PREFERRED_WORKFLOW_ID = 'wf-spec-implement';
+
+const outcomesKey = (projectId: string) => `controltower.dispatchOutcomes.${projectId}`;
 
 /** The last outcomes survive navigation within the session; storage failures just mean none. */
-function loadOutcomes(repositoryId: string): ControlTowerDispatchOutcome[] | null {
+function loadOutcomes(projectId: string): ControlTowerDispatchOutcome[] | null {
   try {
-    const raw = sessionStorage.getItem(outcomesKey(repositoryId));
+    const raw = sessionStorage.getItem(outcomesKey(projectId));
     return raw ? (JSON.parse(raw) as ControlTowerDispatchOutcome[]) : null;
   } catch {
     return null;
   }
 }
 
-function saveOutcomes(repositoryId: string, outcomes: ControlTowerDispatchOutcome[]) {
+function saveOutcomes(projectId: string, outcomes: ControlTowerDispatchOutcome[]) {
   try {
-    sessionStorage.setItem(outcomesKey(repositoryId), JSON.stringify(outcomes));
+    sessionStorage.setItem(outcomesKey(projectId), JSON.stringify(outcomes));
   } catch {
     // Persisting is a convenience only.
   }
 }
 
 function outcomeKind(result: string) {
-  if (result === 'DISPATCHED') return 'ok';
-  if (result === 'UNKNOWN') return 'changes';
+  if (result === 'QUEUED') return 'ok';
+  if (result === 'NOT_ON_BASE_BRANCH') return 'changes';
   return 'neutral';
 }
 
-/** The opt-in dispatch of the ready specs to OpenJCockpit, and its outcome. */
-export function DispatchPanel({ repositoryId, ready, specs }: Props) {
+/** Workflows the spec queue may run for this project without asking for a prompt, as the Add-to-queue dialog offers them. */
+function useDispatchWorkflows(): { workflows: WorkflowDefinition[]; failed: boolean } {
+  const project = useSelectedProject();
+  const workflows = useQuery({
+    queryKey: queryKeys.workflows,
+    queryFn: ({ signal }) => listWorkflows(signal),
+  });
+  const groups = useQuery({
+    queryKey: queryKeys.workflowGroups,
+    queryFn: ({ signal }) => listWorkflowGroups(signal),
+  });
+  if (!workflows.data || !groups.data) {
+    return { workflows: [], failed: workflows.isError || groups.isError };
+  }
+  return {
+    workflows: workflowsForProject(workflows.data, groups.data, project.name).filter(
+      (workflow) => !workflow.promptRequired,
+    ),
+    failed: false,
+  };
+}
+
+/** The opt-in dispatch of the ready specs to the project's spec queue, and its outcome. */
+export function DispatchPanel({ projectId, ready, specs }: Props) {
   const { t } = useTranslation('controltower');
   const canWrite = useWriteAccess();
-  const [published, setPublished] = useState(false);
-  const [outcomes, setOutcomes] = useState(() => loadOutcomes(repositoryId));
+  const { workflows, failed } = useDispatchWorkflows();
+  const [workflowChoice, setWorkflowChoice] = useState<string | null>(null);
+  const workflowId =
+    workflowChoice ??
+    workflows.find((w) => w.id === PREFERRED_WORKFLOW_ID)?.id ??
+    workflows[0]?.id ??
+    '';
+  const [outcomes, setOutcomes] = useState(() => loadOutcomes(projectId));
   const { confirm, dialog } = useConfirmDialog();
-  const dispatch = useRepositoryMutation(repositoryId, () =>
-    dispatchControlTowerSpecs(repositoryId, published),
+  const dispatch = useProjectMutation(projectId, (workflow: string) =>
+    dispatchControlTowerSpecs(projectId, workflow),
   );
   const titles = new Map<string, string>([
     ...(specs ?? []).map((s) => [s.id, s.title] as const),
     ...ready.map((c) => [c.specId, c.title] as const),
   ]);
-  const branches = [
-    ...new Set(
-      ready.flatMap((c) => {
-        const branch = specs?.find((s) => s.id === c.specId)?.branch;
-        return branch ? [branch] : [];
-      }),
-    ),
-  ];
-  const disabledReason = !ready.length
-    ? t('queue.disabledNothingReady')
-    : !published
-      ? t('queue.disabledNotPublished')
-      : null;
+  let disabledReason: string | null = null;
+  if (!ready.length) disabledReason = t('queue.disabledNothingReady');
+  else if (failed) disabledReason = t('queue.workflowsFailed');
+  else if (!workflowId) disabledReason = t('queue.disabledNoWorkflow');
 
   const askDispatch = () =>
     confirm({
@@ -103,9 +132,9 @@ export function DispatchPanel({ repositoryId, ready, specs }: Props) {
       tone: 'primary',
       onConfirm: async () => {
         // The last outcome stays until the next dispatch completes, so a refetch never clears it.
-        await dispatch.mutateAsync(undefined).then(
+        await dispatch.mutateAsync(workflowId).then(
           (result) => {
-            saveOutcomes(repositoryId, result);
+            saveOutcomes(projectId, result);
             setOutcomes(result);
           },
           () => undefined,
@@ -122,23 +151,12 @@ export function DispatchPanel({ repositoryId, ready, specs }: Props) {
         <StatusMessage>{t('queue.hint')}</StatusMessage>
         {canWrite && (
           <>
-            <CheckboxField
-              label={t('queue.published')}
-              checked={published}
-              onChange={setPublished}
-              hint={t('queue.publishedHint')}
+            <SelectField
+              label={t('queue.workflow')}
+              value={workflowId}
+              onChange={setWorkflowChoice}
+              options={workflows.map((w) => ({ value: w.id, label: w.name }))}
             />
-            {branches.length > 0 && (
-              <StatusMessage>
-                {t('queue.branchesToMerge')}{' '}
-                {branches.map((b, i) => (
-                  <span key={b}>
-                    {i > 0 && ', '}
-                    <code>{b}</code>
-                  </span>
-                ))}
-              </StatusMessage>
-            )}
             <ActionRow>
               <Button
                 variant="primary"
@@ -169,12 +187,10 @@ export function DispatchPanel({ repositoryId, ready, specs }: Props) {
                     label={t(`queue.result.${o.result}`, { defaultValue: o.result })}
                     kind={outcomeKind(o.result)}
                   />
+                  {o.message && <small> {o.message}</small>}
                 </li>
               ))}
             </ul>
-            {outcomes.some((o) => o.result === 'UNKNOWN') && (
-              <StatusMessage role="alert">{t('queue.unknownHint')}</StatusMessage>
-            )}
             <Link className={buttonClass({ variant: 'secondary' })} to={SPEC_QUEUE_PATH}>
               {t('queue.openSpecQueue')}
             </Link>

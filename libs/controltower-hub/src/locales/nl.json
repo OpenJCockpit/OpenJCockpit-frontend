@@ -17,51 +17,20 @@
       "templates": "Sjablonen"
     },
     "widget": {
-      "noRepository": "Aan dit project is geen repository gekoppeld.",
       "ready_one": "spec klaar om te dispatchen",
       "ready_other": "specs klaar om te dispatchen"
     },
-    "repository": {
-      "loadFailed": "De repository kon niet worden geladen.",
-      "noneTitle": "Aan dit project is geen repository gekoppeld",
-      "noneHint": "Koppel in de projectinstellingen een Git-repository aan dit project om Control Tower te gebruiken.",
-      "connect": "Repository koppelen",
-      "hint": "De Git-repository van {{project}}. Bij het goedkeuren van een spec worden de bestanden vanuit een geïsoleerde container, die daarna wordt verwijderd, gepusht naar een nieuwe branch met de spec-ID als naam. Tokens en wachtwoorden worden versleuteld opgeslagen en nooit meer getoond.",
-      "readOnly": "Alleen operators en beheerders kunnen de repository wijzigen. Je kunt hem bekijken.",
-      "name": "Naam van de repository",
-      "gitUrl": "URL van de Git-repository",
-      "branch": "Basisbranch",
-      "authentication": "Authenticatie",
-      "credential": {
-        "NONE": "Geen (openbare repository)",
-        "HTTPS_TOKEN": "HTTPS-toegangstoken",
-        "USERNAME_PASSWORD": "Gebruikersnaam en wachtwoord"
-      },
-      "username": "Git-gebruikersnaam",
-      "usernameHint": "Optioneel, standaard \"token\".",
-      "token": "Toegangstoken",
-      "password": "Wachtwoord",
-      "workflowId": "OpenJCockpit-workflow-ID",
-      "save": "Repository opslaan",
-      "connectAction": "Repository koppelen",
-      "check": "Verbinding controleren",
-      "checking": "Controleren…",
-      "saved": "Repository opgeslagen.",
-      "registered": "Repository gekoppeld."
-    },
     "overview": {
-      "repository": "Repository",
       "interviews": "Interviews",
       "specs": "Specificaties",
       "ready": "Klaar om te dispatchen",
       "needsReview": "Te beoordelen",
       "howTitle": "Zo werkt het",
       "steps": {
-        "repository": "Koppel een repository en de bijbehorende OpenJCockpit-workflow",
         "templates": "Maak interviewsjablonen voor projecten en features",
         "interview": "Interview met adaptieve vragen of via de microfoon",
         "specs": "Genereer en beoordeel kleine, verbonden specs",
-        "dispatch": "Keur specs goed, commit naar Git en dispatch dan de klare knooppunten"
+        "dispatch": "Keur specs goed naar een branch, merge ze en dispatch dan de gereede specs"
       },
       "ideasTitle": "Van ideeën naar uitvoerbare specs.",
       "ideasText": "Houd elke wijziging klein, testbaar en traceerbaar. De afhankelijkhedengraaf voorkomt een onveilige uitvoervolgorde. AI helpt requirements te formuleren; de backend valideert de regels.",
@@ -72,8 +41,8 @@
       "ctaDispatch": "Naar dispatch",
       "ctaResume": "Interview hervatten",
       "ctaGenerate": "Specs genereren",
-      "ctaConfirm_one": "{{count}} spec als klaar bevestigen",
-      "ctaConfirm_other": "{{count}} specs als klaar bevestigen",
+      "ctaConfirm_one": "Volg {{count}} gedispatchte spec",
+      "ctaConfirm_other": "Volg {{count}} gedispatchte specs",
       "stepDone": "Klaar",
       "pipelineTitle": "Pijplijn",
       "pipelineLabel": "Specificatiepijplijn",
@@ -84,7 +53,8 @@
         "approved": "Goedgekeurd",
         "dispatched": "Verzonden",
         "done": "Klaar"
-      }
+      },
+      "project": "Project"
     },
     "interviews": {
       "session": "Discovery-sessie",
@@ -122,7 +92,9 @@
       "status": {
         "ACTIVE": "Bezig",
         "COMPLETE": "Voltooid",
-        "GENERATED": "Specs gegenereerd"
+        "GENERATED": "Specs gegenereerd",
+        "ASSESSING": "Antwoord wordt beoordeeld",
+        "GENERATING": "Specs worden gegenereerd"
       },
       "starting": "Starten…",
       "submitting": "Verzenden…",
@@ -132,7 +104,10 @@
       "submitShortcut": "om te verzenden",
       "shortcutCtrl": "Ctrl",
       "shortcutEnter": "Enter",
-      "viewSpecs": "Bekijk gegenereerde specs"
+      "viewSpecs": "Bekijk gegenereerde specs",
+      "assessing": "De assistent beoordeelt je antwoord…",
+      "generatingRun": "De assistent genereert de specs. Dit kan enkele minuten duren; je kunt deze pagina verlaten.",
+      "assistantFailed": "De assistent kon niet afronden: {{reason}}"
     },
     "speech": {
       "speak": "Spreken",
@@ -157,12 +132,10 @@
       "noDependencies": "Geen",
       "approveAndPush": "Goedkeuren en branch pushen",
       "approveTitle": "Deze spec goedkeuren?",
-      "approveMessage": "\"{{title}}\" wordt gepusht naar een nieuwe Git-branch van de repository.",
+      "approveMessage": "\"{{title}}\" wordt naar een nieuwe branch van de projectrepository gepusht.",
       "approve": "Goedkeuren en pushen",
       "approving": "Pushen…",
-      "approved": "Spec gepusht naar branch {{branch}}. Merge die vóór het dispatchen in de branch die OpenJCockpit leest.",
-      "confirmDone": "Handmatig als klaar markeren",
-      "completed": "Als klaar gemarkeerd. Controleer dit eerst in OpenJCockpit.",
+      "approved": "Spec gepusht naar branch {{branch}}. Merge hem in de basisbranch voor de dispatch.",
       "status": {
         "DRAFT": "Concept",
         "APPROVED": "Goedgekeurd",
@@ -192,7 +165,11 @@
       "bulkApproveMessage": "Elke spec wordt in afhankelijkheidsvolgorde naar een eigen Git-branch gepusht:",
       "bulkApproved_one": "{{count}} spec naar Git gepusht. Merge de branch in de branch die OpenJCockpit leest vóór het verzenden.",
       "bulkApproved_other": "{{count}} specs naar Git gepusht. Merge de branches in de branch die OpenJCockpit leest vóór het verzenden.",
-      "bulkApproveFailed": "\"{{title}}\" kon niet worden goedgekeurd: {{error}} ({{count}} eerder goedgekeurd.)"
+      "bulkApproveFailed": "\"{{title}}\" kon niet worden goedgekeurd: {{error}} ({{count}} eerder goedgekeurd.)",
+      "notPublished": "nog niet op een branch",
+      "mergeHint": "Merge de spec-branch in de basisbranch: daarna kan de spec gedispatcht worden.",
+      "dispatchedHint": "In de spec-wachtrij. Hij is klaar zodra het wachtrij-item gemerged is.",
+      "openPullRequest": "Pull request openen"
     },
     "graph": {
       "title": "Afhankelijkhedengraaf",
@@ -224,27 +201,26 @@
       "empty": "Keur specs goed of rond hun afhankelijkheden af om dispatchen mogelijk te maken.",
       "loadFailed": "De dispatch-wachtrij kon niet worden geladen.",
       "priority": "Prioriteit {{priority}} · {{reason}}",
-      "dispatchTitle": "Dispatch naar OpenJCockpit",
+      "dispatchTitle": "Dispatch naar de spec-wachtrij",
       "hint": "Dispatchen is opt-in. Alleen klare, goedgekeurde specs worden verstuurd. Afhankelijke specs blijven geblokkeerd tot hun voorgangers klaar zijn.",
-      "published": "De spec-branches zijn gemerged in de branch die OpenJCockpit leest.",
       "dispatch": "Klare specs dispatchen",
       "openSpecQueue": "Spec-wachtrij openen",
       "result": {
-        "DISPATCHED": "Verzonden",
-        "UNKNOWN": "Onbekend"
+        "QUEUED": "In de wachtrij",
+        "NOT_ON_BASE_BRANCH": "Nog niet gemerged",
+        "REJECTED": "Geweigerd"
       },
-      "unknownHint": "Onzekere HTTP-uitkomsten worden als UNKNOWN vastgelegd en nooit automatisch opnieuw geprobeerd.",
       "waiting": "Wacht op voorgangers",
       "blockedBy": "Geblokkeerd door",
       "disabledNothingReady": "Niets te verzenden: nog geen spec is gereed.",
-      "disabledNotPublished": "Bevestig dat de spec-branches zijn samengevoegd om verzenden mogelijk te maken.",
       "confirmTitle": "Gereedstaande specs verzenden?",
-      "confirmMessage_one": "Dit verzendt {{count}} spec naar OpenJCockpit:",
-      "confirmMessage_other": "Dit verzendt {{count}} specs naar OpenJCockpit:",
+      "confirmMessage_one": "Dit zet {{count}} spec in de spec-wachtrij:",
+      "confirmMessage_other": "Dit zet {{count}} specs in de spec-wachtrij:",
       "dispatching": "Verzenden…",
       "emptyAction": "Specificaties beoordelen",
-      "publishedHint": "Goedkeuren pusht alleen een branch. OpenJCockpit leest de spec-bestanden uit de doelbranch; verzenden vóór de merge stuurt het bestanden die er nog niet staan.",
-      "branchesToMerge": "Eerst te mergen branches:"
+      "workflow": "Workflow",
+      "workflowsFailed": "De workflows konden niet worden geladen.",
+      "disabledNoWorkflow": "Geen workflow kan specs voor dit project uitvoeren."
     },
     "templates": {
       "savedTitle": "Opgeslagen sjablonen",
@@ -300,54 +276,7 @@
       "useEditor": "Vrageneditor gebruiken",
       "editAsJson": "Bewerken als JSON"
     },
-    "policy": {
-      "loadFailed": "De beleidsinstellingen konden niet worden geladen.",
-      "hint": "Indien ingeschakeld beslist de Open Policy Agent over het opslaan en controleren van repositories, het goedkeuren van specs en het dispatchen naar OpenJCockpit. Bij een weigering worden de redenen van het beleid getoond.",
-      "readOnly": "Alleen beheerders kunnen deze instellingen wijzigen. Je kunt ze bekijken.",
-      "enforce": "Beleid afdwingen",
-      "url": "Agent-URL",
-      "decisionPath": "Beslissingspad",
-      "failOpen": "Acties toestaan zolang de agent niet bereikbaar is (fail open). Uit: ze worden geweigerd.",
-      "save": "Beleidsinstellingen opslaan",
-      "test": "Verbinding testen",
-      "savedOn": "Opgeslagen. Repositorywijzigingen, goedkeuringen en dispatches worden nu door het beleid gecontroleerd.",
-      "savedOff": "Opgeslagen. Beleidscontroles staan uit.",
-      "loaded": "Geladen: {{list}}",
-      "standardTitle": "Standaardbeleid",
-      "standardHint": "Meegeleverd met Control Tower. Pas het aan in de beleidsgegevens of vervang het door eigen beleid onder hetzelfde beslissingspad.",
-      "standard": {
-        "writerRoles": {
-          "name": "Schrijfrollen.",
-          "text": "Elke beheerste actie vereist de rol operator of admin, ook als de rolcontrole van de backend verkeerd is geconfigureerd."
-        },
-        "gitHosts": {
-          "name": "Toegestane Git-hosts.",
-          "text": "Repositories kunnen alleen worden opgeslagen of gecontroleerd voor goedgekeurde Git-hosts. Een lege lijst staat elke host toe."
-        },
-        "fourEyes": {
-          "name": "Vier-ogen-goedkeuring.",
-          "text": "Wie een spec heeft gegenereerd, mag hem niet goedkeuren. Standaard uit."
-        },
-        "acceptance": {
-          "name": "Acceptatiecriteria.",
-          "text": "Een spec heeft minstens twee acceptatiecriteria nodig voordat hij wordt goedgekeurd."
-        },
-        "secrets": {
-          "name": "Geheimdetectie.",
-          "text": "Specs met een privésleutel of toegangstoken worden niet naar Git gepusht."
-        },
-        "freeze": {
-          "name": "Dispatchstop.",
-          "text": "Stopt alle dispatches naar OpenJCockpit, bijvoorbeeld tijdens een release. Standaard uit."
-        },
-        "dispatchRoles": {
-          "name": "Dispatchrollen.",
-          "text": "Alleen deze rollen mogen specs naar OpenJCockpit sturen."
-        }
-      }
-    },
     "dismiss": "Sluiten",
-    "repositorySettings": "Repository-instellingen",
     "readOnly": "Alleen operators en beheerders kunnen hier wijzigingen aanbrengen. U kunt deze pagina bekijken.",
     "kind": {
       "PROJECT": "Eerste project",

@@ -1,3 +1,4 @@
+import { useSelectedProject } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import { Link } from 'react-router';
 import {
@@ -10,15 +11,14 @@ import {
 } from '@openjcockpit/ui';
 import { ControlTowerQuery } from '../ControlTowerQuery';
 import { useGraph } from '../hooks';
-import { useRepository } from '../RepositoryGate/RepositoryGate';
 import { CONTROLTOWER_INTERVIEWS_PATH } from '../routePaths';
 import { DependencyGraph } from './DependencyGraph';
 
 /** The spec dependency graph: an arrow means "the predecessor must be done first". */
 export function GraphPage() {
   const { t } = useTranslation('controltower');
-  const repository = useRepository();
-  const graph = useGraph(repository.id);
+  const project = useSelectedProject();
+  const graph = useGraph(project.id);
 
   return (
     <Panel>

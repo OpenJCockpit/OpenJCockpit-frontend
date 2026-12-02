@@ -17,51 +17,20 @@
       "templates": "Templates"
     },
     "widget": {
-      "noRepository": "No repository is linked to this project.",
       "ready_one": "spec ready to dispatch",
       "ready_other": "specs ready to dispatch"
     },
-    "repository": {
-      "loadFailed": "Failed to load the repository.",
-      "noneTitle": "No repository is linked to this project",
-      "noneHint": "Connect a Git repository to this project in the project settings to use Control Tower.",
-      "connect": "Connect a repository",
-      "hint": "The Git repository of {{project}}. Approving a spec pushes its files to a new branch named after the spec ID, from an isolated container that is removed afterwards. Tokens and passwords are stored encrypted and are never shown again.",
-      "readOnly": "Only operators and administrators can change the repository. You can view it.",
-      "name": "Repository name",
-      "gitUrl": "Git repository URL",
-      "branch": "Base branch",
-      "authentication": "Authentication",
-      "credential": {
-        "NONE": "None (public repository)",
-        "HTTPS_TOKEN": "HTTPS access token",
-        "USERNAME_PASSWORD": "Username and password"
-      },
-      "username": "Git username",
-      "usernameHint": "Optional, defaults to \"token\".",
-      "token": "Access token",
-      "password": "Password",
-      "workflowId": "OpenJCockpit workflow ID",
-      "save": "Save repository",
-      "connectAction": "Connect repository",
-      "check": "Check connection",
-      "checking": "Checking…",
-      "saved": "Repository saved.",
-      "registered": "Repository connected."
-    },
     "overview": {
-      "repository": "Repository",
       "interviews": "Interviews",
       "specs": "Specifications",
       "ready": "Ready to dispatch",
       "needsReview": "Needs review",
       "howTitle": "How it works",
       "steps": {
-        "repository": "Connect a repository and its OpenJCockpit workflow",
         "templates": "Create project and feature interview templates",
         "interview": "Interview with adaptive questions or microphone",
         "specs": "Generate and review small connected specs",
-        "dispatch": "Approve specs, commit to Git, then dispatch ready nodes"
+        "dispatch": "Approve specs to a branch, merge them, then dispatch ready specs"
       },
       "ideasTitle": "From ideas to executable specs.",
       "ideasText": "Keep each change small, testable and traceable. The dependency graph blocks unsafe execution order. AI helps articulate requirements; the backend validates the rules.",
@@ -72,8 +41,8 @@
       "ctaDispatch": "Go to dispatch",
       "ctaResume": "Resume interview",
       "ctaGenerate": "Generate specs",
-      "ctaConfirm_one": "Confirm {{count}} spec done",
-      "ctaConfirm_other": "Confirm {{count}} specs done",
+      "ctaConfirm_one": "Follow {{count}} dispatched spec",
+      "ctaConfirm_other": "Follow {{count}} dispatched specs",
       "stepDone": "Done",
       "pipelineTitle": "Pipeline",
       "pipelineLabel": "Specification pipeline",
@@ -84,7 +53,8 @@
         "approved": "Approved",
         "dispatched": "Dispatched",
         "done": "Done"
-      }
+      },
+      "project": "Project"
     },
     "interviews": {
       "session": "Discovery session",
@@ -122,7 +92,9 @@
       "status": {
         "ACTIVE": "In progress",
         "COMPLETE": "Complete",
-        "GENERATED": "Specs generated"
+        "GENERATED": "Specs generated",
+        "ASSESSING": "Assessing answer",
+        "GENERATING": "Generating specs"
       },
       "starting": "Starting…",
       "submitting": "Submitting…",
@@ -132,7 +104,10 @@
       "submitShortcut": "to submit",
       "shortcutCtrl": "Ctrl",
       "shortcutEnter": "Enter",
-      "viewSpecs": "View generated specs"
+      "viewSpecs": "View generated specs",
+      "assessing": "The assistant is assessing your answer…",
+      "generatingRun": "The assistant is generating the specs. This can take a few minutes; you can leave this page.",
+      "assistantFailed": "The assistant could not finish: {{reason}}"
     },
     "speech": {
       "speak": "Speak",
@@ -157,12 +132,10 @@
       "noDependencies": "None",
       "approveAndPush": "Approve and push branch",
       "approveTitle": "Approve this spec?",
-      "approveMessage": "\"{{title}}\" is pushed to a new Git branch of the repository.",
+      "approveMessage": "\"{{title}}\" is pushed to a new branch of the project repository.",
       "approve": "Approve and push",
       "approving": "Pushing…",
-      "approved": "Spec pushed to branch {{branch}}. Merge it into the branch OpenJCockpit reads before dispatch.",
-      "confirmDone": "Mark done manually",
-      "completed": "Marked as done. Verify in OpenJCockpit first.",
+      "approved": "Spec pushed to branch {{branch}}. Merge it into the base branch before dispatch.",
       "status": {
         "DRAFT": "Draft",
         "APPROVED": "Approved",
@@ -192,7 +165,11 @@
       "bulkApproveMessage": "Each spec is pushed to its own Git branch, in dependency order:",
       "bulkApproved_one": "{{count}} spec pushed to Git. Merge its branch into the branch OpenJCockpit reads before dispatch.",
       "bulkApproved_other": "{{count}} specs pushed to Git. Merge their branches into the branch OpenJCockpit reads before dispatch.",
-      "bulkApproveFailed": "\"{{title}}\" could not be approved: {{error}} ({{count}} approved before it.)"
+      "bulkApproveFailed": "\"{{title}}\" could not be approved: {{error}} ({{count}} approved before it.)",
+      "notPublished": "not on a branch yet",
+      "mergeHint": "Merge the spec branch into the base branch: the spec can be dispatched once it is there.",
+      "dispatchedHint": "In the spec queue. It is done once its queue item is merged.",
+      "openPullRequest": "Open pull request"
     },
     "graph": {
       "title": "Dependency graph",
@@ -224,27 +201,26 @@
       "empty": "Approve specs or finish their dependencies to enable dispatch.",
       "loadFailed": "Failed to load the dispatch queue.",
       "priority": "Priority {{priority}} · {{reason}}",
-      "dispatchTitle": "OpenJCockpit dispatch",
+      "dispatchTitle": "Dispatch to the spec queue",
       "hint": "Dispatch is opt-in. Only ready, approved specs are sent. Dependent specs stay blocked until predecessors are done.",
-      "published": "The spec branches are merged into the branch that OpenJCockpit reads.",
       "dispatch": "Dispatch ready specs",
       "openSpecQueue": "Open the spec queue",
       "result": {
-        "DISPATCHED": "Dispatched",
-        "UNKNOWN": "Unknown"
+        "QUEUED": "Queued",
+        "NOT_ON_BASE_BRANCH": "Not merged yet",
+        "REJECTED": "Refused"
       },
-      "unknownHint": "Uncertain HTTP outcomes are recorded as UNKNOWN, never automatically retried.",
       "waiting": "Waiting on predecessors",
       "blockedBy": "Blocked by",
       "disabledNothingReady": "Nothing to dispatch: no spec is ready yet.",
-      "disabledNotPublished": "Confirm that the spec branches are merged to enable dispatch.",
       "confirmTitle": "Dispatch ready specs?",
-      "confirmMessage_one": "This sends {{count}} spec to OpenJCockpit:",
-      "confirmMessage_other": "This sends {{count}} specs to OpenJCockpit:",
+      "confirmMessage_one": "This adds {{count}} spec to the spec queue:",
+      "confirmMessage_other": "This adds {{count}} specs to the spec queue:",
       "dispatching": "Dispatching…",
       "emptyAction": "Review specifications",
-      "publishedHint": "Approving only pushes a branch. OpenJCockpit reads the spec files from the target branch, so dispatching before the merge sends it files that are not there yet.",
-      "branchesToMerge": "Branches to merge first:"
+      "workflow": "Workflow",
+      "workflowsFailed": "Failed to load the workflows.",
+      "disabledNoWorkflow": "No workflow can run specs for this project."
     },
     "templates": {
       "savedTitle": "Saved templates",
@@ -300,54 +276,7 @@
       "useEditor": "Use question editor",
       "editAsJson": "Edit as JSON"
     },
-    "policy": {
-      "loadFailed": "Failed to load the policy settings.",
-      "hint": "When enabled, the Open Policy Agent decides on saving and checking repositories, approving specs and dispatching to OpenJCockpit. A denial shows the policy's reasons.",
-      "readOnly": "Only administrators can change these settings. You can view them.",
-      "enforce": "Enforce policies",
-      "url": "Agent URL",
-      "decisionPath": "Decision path",
-      "failOpen": "Allow actions while the agent cannot be reached (fail open). Off: they are denied.",
-      "save": "Save policy settings",
-      "test": "Test connection",
-      "savedOn": "Saved. Repository changes, approvals and dispatches are now checked by the policies.",
-      "savedOff": "Saved. Policy checks are off.",
-      "loaded": "Loaded: {{list}}",
-      "standardTitle": "Standard policies",
-      "standardHint": "Shipped with Control Tower. Tune them in its policy data, or replace them with your own policies under the same decision path.",
-      "standard": {
-        "writerRoles": {
-          "name": "Writer roles.",
-          "text": "Every governed action needs the operator or admin role, even if the backend role check is misconfigured."
-        },
-        "gitHosts": {
-          "name": "Allowed Git hosts.",
-          "text": "Repositories can only be saved or checked for approved Git hosts. An empty list allows every host."
-        },
-        "fourEyes": {
-          "name": "Four-eyes approval.",
-          "text": "The person who generated a spec may not approve it. Off by default."
-        },
-        "acceptance": {
-          "name": "Acceptance criteria.",
-          "text": "A spec needs at least two acceptance criteria before it is approved."
-        },
-        "secrets": {
-          "name": "Secret detection.",
-          "text": "Specs that contain a private key or an access token are not pushed to Git."
-        },
-        "freeze": {
-          "name": "Dispatch freeze.",
-          "text": "Stops all dispatches to OpenJCockpit, for example during a release. Off by default."
-        },
-        "dispatchRoles": {
-          "name": "Dispatch roles.",
-          "text": "Only these roles may send specs to OpenJCockpit."
-        }
-      }
-    },
     "dismiss": "Dismiss",
-    "repositorySettings": "Repository settings",
     "readOnly": "Only operators and administrators can make changes here. You can view this page.",
     "kind": {
       "PROJECT": "Initial project",

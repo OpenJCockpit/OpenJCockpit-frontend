@@ -10,35 +10,40 @@ import {
   TextAreaField,
   buttonClass,
 } from '@openjcockpit/ui';
-import { startControlTowerInterview, type ControlTowerInterview } from '@openjcockpit/api';
-import { useRepositoryMutation, useTemplates } from '../hooks';
+import {
+  startControlTowerInterview,
+  type ControlTowerCreateInterview,
+  type ControlTowerInterview,
+} from '@openjcockpit/api';
+import { useProjectMutation, useTemplates } from '../hooks';
 import { CONTROLTOWER_TEMPLATES_PATH } from '../routePaths';
 import type { RunAction } from '../useAction';
 import { useWriteAccess } from '../useWriteAccess';
 import styles from './InterviewsPage.module.scss';
 
 interface Props {
-  repositoryId: string;
+  projectId: string;
   run: RunAction;
   onStarted: (interview: ControlTowerInterview) => void;
 }
 
 /** Picks a questionnaire (and a feature request for feature interviews) and starts the interview. */
-export function StartInterviewForm({ repositoryId, run, onStarted }: Props) {
+export function StartInterviewForm({ projectId, run, onStarted }: Props) {
   const { t } = useTranslation('controltower');
   const canWrite = useWriteAccess();
   const loadedTemplates = useTemplates().data;
   const templates = loadedTemplates ?? [];
   const [templateId, setTemplateId] = useState('');
   const [featureRequest, setFeatureRequest] = useState('');
-  const start = useRepositoryMutation(repositoryId, startControlTowerInterview);
+  const start = useProjectMutation(projectId, (body: ControlTowerCreateInterview) =>
+    startControlTowerInterview(projectId, body),
+  );
   const template = templates.find((candidate) => candidate.id === templateId);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     void run(async () => {
       const interview = await start.mutateAsync({
-        projectId: repositoryId,
         templateId,
         featureRequest: template?.kind === 'FEATURE' ? featureRequest : undefined,
       });

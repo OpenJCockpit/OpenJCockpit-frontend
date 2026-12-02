@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { useSelectedProject } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import {
   ActionRow,
@@ -19,12 +20,11 @@ import { approveControlTowerSpec, type ControlTowerSpec } from '@openjcockpit/ap
 import { ActionFeedback } from '../ActionFeedback';
 import { ControlTowerQuery } from '../ControlTowerQuery';
 import { errorMessage } from '../errorMessage';
-import { useRepositoryMutation, useSpecs } from '../hooks';
+import { useProjectMutation, useSpecs } from '../hooks';
 import { CONTROLTOWER_INTERVIEWS_PATH } from '../routePaths';
 import { draftReviewOrder } from '../specGraph';
 import { useAction } from '../useAction';
 import { useWriteAccess } from '../useWriteAccess';
-import { useRepository } from '../RepositoryGate/RepositoryGate';
 import { useHandoffNotice } from './handoff';
 import { SpecFilterBar } from './SpecFilterBar';
 import { byStatusThenNewest, filterFromParams, filterSpecs } from './specFilter';
@@ -33,8 +33,8 @@ import { SpecRow } from './SpecRow';
 /** The specification registry: browse specifications and open one for review and approval. */
 export function SpecsPage() {
   const { t } = useTranslation('controltower');
-  const repository = useRepository();
-  const specs = useSpecs(repository.id);
+  const project = useSelectedProject();
+  const specs = useSpecs(project.id);
   const data = specs.data;
   const handoff = useHandoffNotice();
   const newIds = new Set(handoff?.specIds);
@@ -44,7 +44,9 @@ export function SpecsPage() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const { run, feedback, clear } = useAction();
   const { confirm, dialog } = useConfirmDialog();
-  const approve = useRepositoryMutation(repository.id, approveControlTowerSpec);
+  const approve = useProjectMutation(project.id, (specId: string) =>
+    approveControlTowerSpec(project.id, specId),
+  );
 
   const toggle = (id: string, on: boolean) =>
     setSelected((prev) => {

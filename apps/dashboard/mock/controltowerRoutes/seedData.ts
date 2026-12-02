@@ -80,18 +80,27 @@ export const initialTemplates: Rec[] = [
   },
 ];
 export const initialSpecTemplates: Rec[] = [
-  { id: 'spec-default', name: 'Default', content: '# {{title}}\n', defaultTemplate: true },
+  {
+    id: 'spec-default',
+    name: 'Default',
+    content:
+      '# {{TITLE}}\n\nspec_id: {{SPEC_ID}}\n\n{{SUMMARY}}\n\n## Acceptance criteria\n{{ACCEPTANCE_CRITERIA}}\n',
+    defaultTemplate: true,
+    builtIn: true,
+  },
   {
     id: 'spec-api',
     name: 'API endpoint',
     content: '# {{title}}\n\n## Request\n\n## Response\n\n## Errors\n',
     defaultTemplate: false,
+    builtIn: false,
   },
   {
     id: 'spec-ui',
     name: 'UI screen',
     content: '# {{title}}\n\n## Layout\n\n## States\n\n## Accessibility\n',
     defaultTemplate: false,
+    builtIn: false,
   },
 ];
 

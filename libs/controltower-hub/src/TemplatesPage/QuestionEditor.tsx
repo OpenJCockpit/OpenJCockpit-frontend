@@ -56,7 +56,7 @@ export function QuestionEditor({ questions, onChange }: Props) {
           />
           <TextField
             label={t('templates.completionCriteria')}
-            value={question.completionCriteria}
+            value={question.completionCriteria ?? ''}
             onChange={(completionCriteria) => update(index, { completionCriteria })}
           />
           <TextField

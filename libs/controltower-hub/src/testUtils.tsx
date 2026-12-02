@@ -7,11 +7,11 @@ import * as api from '@openjcockpit/api';
 import type {
   ControlTowerGraph,
   ControlTowerInterview,
-  ControlTowerProject,
   ControlTowerQueueCandidate,
   ControlTowerSpec,
   ControlTowerTemplate,
   Project,
+  WorkflowDefinition,
 } from '@openjcockpit/api';
 import { createI18n, I18nProvider } from '@openjcockpit/i18n';
 import {
@@ -25,38 +25,27 @@ const marker = (text: string) => createElement('p', null, text);
 
 export const COCKPIT_PROJECT = { id: 'cp1', name: 'Demo', customerId: 'c1' } as Project;
 
-export const REPOSITORY: ControlTowerProject = {
-  id: 'r1',
-  name: 'demo-repo',
-  gitUrl: 'https://github.com/org/demo.git',
-  defaultBranch: 'main',
-  credentialType: 'HTTPS_TOKEN',
-  gitUsername: null,
-  hasSecret: true,
-  cockpitProjectId: 'cp1',
-  workflowId: 'wf1',
-};
-
 export const SPEC_DRAFT: ControlTowerSpec = {
   id: 's1',
-  projectId: 'r1',
+  ordinal: 1,
+  projectId: 'cp1',
   title: 'Login page',
   slug: 'login',
   status: 'DRAFT',
   body: '# Login',
   dependsOn: [],
-  specPath: 'login.md',
-  branch: null,
   interviewId: 'i1',
 };
 
 export const SPEC_DISPATCHED: ControlTowerSpec = {
   ...SPEC_DRAFT,
   id: 's2',
+  ordinal: 2,
   title: 'Logout',
   status: 'DISPATCHED',
   dependsOn: ['s1'],
-  branch: 'spec/s2',
+  specFile: '002-logout/spec.md',
+  branch: 'spec/002-logout',
 };
 
 export const GRAPH: ControlTowerGraph = {
@@ -74,7 +63,13 @@ export const GRAPH: ControlTowerGraph = {
 };
 
 export const QUEUE: ControlTowerQueueCandidate[] = [
-  { specId: 's2', title: 'Logout', path: 'specs/logout.md', priority: 1, reason: 'deps done' },
+  {
+    specId: 's2',
+    title: 'Logout',
+    specFile: '002-logout/spec.md',
+    priority: 1,
+    reason: 'deps done',
+  },
 ];
 
 export const TEMPLATE: ControlTowerTemplate = {
@@ -94,7 +89,7 @@ export const FEATURE_TEMPLATE: ControlTowerTemplate = {
 
 export const INTERVIEW: ControlTowerInterview = {
   id: 'i1',
-  projectId: 'r1',
+  projectId: 'cp1',
   templateId: 't1',
   kind: 'PROJECT',
   title: 'Kick-off',
@@ -105,8 +100,14 @@ export const INTERVIEW: ControlTowerInterview = {
   currentQuestion: 'What is the goal?',
 };
 
+/** Workflows the dispatch panel offers: a global one (no group, no project) and the preferred implementation workflow. */
+const WORKFLOWS = [
+  { id: 'wf-other', name: 'Other workflow', projectName: '', promptRequired: false },
+  { id: 'wf-spec-implement', name: 'Implement spec', projectName: '', promptRequired: false },
+  { id: 'wf-prompt', name: 'Needs a prompt', projectName: '', promptRequired: true },
+] as unknown as WorkflowDefinition[];
+
 export const OPERATOR = ['openjcockpit-operator'];
-export const ADMIN = ['openjcockpit-admin'];
 
 type ControlTowerRequests = {
   [
@@ -117,25 +118,26 @@ type ControlTowerRequests = {
 /** The mocked ControlTower requests of `@openjcockpit/api`. */
 export const ct = api as unknown as ControlTowerRequests & Record<string, ReturnType<typeof vi.fn>>;
 
-/** Default answers of a signed-in operator on a project with a repository. */
+/** Default answers of a signed-in operator on the selected project. */
 export function stubApi() {
   for (const fn of Object.values(ct)) if (vi.isMockFunction(fn)) fn.mockReset();
-  ct.getControlTowerProjectByCockpitProject.mockResolvedValue(REPOSITORY);
-  ct.reconcileControlTowerSpecs.mockResolvedValue([]);
   ct.listControlTowerInterviews.mockResolvedValue([INTERVIEW]);
   // The detail screen loads one interview; serve it from whatever the list mock currently holds.
-  vi.mocked(api.getControlTowerInterview).mockImplementation((interviewId: string) =>
-    api
-      .listControlTowerInterviews('r1')
-      .then((rows) => rows.find((i) => i.id === interviewId) as ControlTowerInterview),
+  vi.mocked(api.getControlTowerInterview).mockImplementation(
+    (projectId: string, interviewId: string) =>
+      api
+        .listControlTowerInterviews(projectId)
+        .then((rows) => rows.find((i) => i.id === interviewId) as ControlTowerInterview),
   );
   ct.listControlTowerSpecs.mockResolvedValue([SPEC_DRAFT, SPEC_DISPATCHED]);
   ct.getControlTowerGraph.mockResolvedValue(GRAPH);
   ct.getControlTowerQueueProposal.mockResolvedValue(QUEUE);
   ct.listControlTowerTemplates.mockResolvedValue([TEMPLATE, FEATURE_TEMPLATE]);
+  vi.mocked(api.listWorkflows).mockResolvedValue(WORKFLOWS);
+  vi.mocked(api.listWorkflowGroups).mockResolvedValue([]);
   ct.listControlTowerSpecTemplates.mockResolvedValue([
-    { id: 'st1', name: 'Default', content: '#', defaultTemplate: true },
-    { id: 'st2', name: 'Mine', content: '#', defaultTemplate: false },
+    { id: 'st1', name: 'Default', content: '#', defaultTemplate: true, builtIn: true },
+    { id: 'st2', name: 'Mine', content: '#', defaultTemplate: false, builtIn: false },
   ]);
 }
 

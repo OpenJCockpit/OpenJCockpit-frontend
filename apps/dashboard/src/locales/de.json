@@ -252,14 +252,6 @@
           "title": "Spec-Queue",
           "description": "Queue-Verhalten für dieses Projekt, einschließlich Auto-Merge."
         },
-        "controltowerRepository": {
-          "title": "Git-Repository",
-          "description": "Verknüpfe ein Git-Repository mit diesem Projekt für Control Tower."
-        },
-        "controltowerPolicy": {
-          "title": "Control-Tower-Richtlinien",
-          "description": "Open-Policy-Agent-Prüfungen für Freigaben und Dispatches in Control Tower."
-        },
         "general": {
           "title": "Allgemein",
           "description": "Name, Beschreibung, Eigentümer, Umgebung und Kunde des ausgewählten Projekts."
