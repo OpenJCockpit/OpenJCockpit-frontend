@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { ControlTowerGraph } from '@openjcockpit/api';
 import { controltowerRoutes } from '../controltowerRoutes';
 import { layoutGraph } from './graphLayout';
 import { ct, GRAPH, renderRoutes } from '../testUtils';
@@ -50,7 +51,7 @@ describe('graph', () => {
   });
 
   it('lays out a graph whose order names an unknown spec and draws no edge from a spec outside the order', async () => {
-    const graph = {
+    const graph: ControlTowerGraph = {
       nodes: [
         { id: 'a', title: 'A', status: 'DRAFT', dependsOn: [], ready: false },
         { id: 'b', title: 'B', status: 'DRAFT', dependsOn: ['a'], ready: false },

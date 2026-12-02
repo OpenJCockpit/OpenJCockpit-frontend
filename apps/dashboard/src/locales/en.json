@@ -252,14 +252,6 @@
           "title": "Spec queue",
           "description": "Queue behaviour for this project, including auto-merge."
         },
-        "controltowerRepository": {
-          "title": "Git repository",
-          "description": "Link a Git repository to this project for Control Tower."
-        },
-        "controltowerPolicy": {
-          "title": "Control Tower policy",
-          "description": "Open Policy Agent checks for Control Tower approvals and dispatches."
-        },
         "general": {
           "title": "General",
           "description": "Name, description, owner, environment and customer of the selected project."

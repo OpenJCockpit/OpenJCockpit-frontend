@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useSelectedProject } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import type { ControlTowerInterview } from '@openjcockpit/api';
 import {
@@ -15,11 +16,9 @@ import {
   cx,
 } from '@openjcockpit/ui';
 import { useControlTowerCounts, useInterviews, useQueueProposal, useSpecs } from '../hooks';
-import { useRepository } from '../RepositoryGate/RepositoryGate';
 import {
   CONTROLTOWER_INTERVIEWS_PATH,
   CONTROLTOWER_QUEUE_PATH,
-  CONTROLTOWER_REPOSITORY_SETTINGS_PATH,
   CONTROLTOWER_SPECS_PATH,
   CONTROLTOWER_TEMPLATES_PATH,
   interviewPath,
@@ -27,10 +26,9 @@ import {
 import styles from './OverviewPage.module.scss';
 
 type Counts = ReturnType<typeof useControlTowerCounts>;
-type Step = 'repository' | 'templates' | 'interview' | 'specs' | 'dispatch';
+type Step = 'templates' | 'interview' | 'specs' | 'dispatch';
 
 const STEP_PATHS: Record<Step, string> = {
-  repository: CONTROLTOWER_REPOSITORY_SETTINGS_PATH,
   templates: CONTROLTOWER_TEMPLATES_PATH,
   interview: CONTROLTOWER_INTERVIEWS_PATH,
   specs: CONTROLTOWER_SPECS_PATH,
@@ -44,7 +42,6 @@ function stepsDone(counts: Counts): Record<Step, boolean | undefined> {
   const progressed =
     approved === undefined ? undefined : approved + (dispatched as number) + (done as number);
   return {
-    repository: true,
     templates: counts.templates === undefined ? undefined : counts.templates > 0,
     interview: counts.interviews === undefined ? undefined : counts.interviews > 0,
     specs: progressed === undefined ? undefined : progressed > 0,
@@ -153,14 +150,14 @@ function Stat({ label, to, value, failed }: StatProps) {
   );
 }
 
-/** Counts for the linked repository and the guided workflow. */
+/** Counts for the selected project and the guided workflow. */
 export function OverviewPage() {
   const { t } = useTranslation('controltower');
-  const repository = useRepository();
-  const counts = useControlTowerCounts(repository.id);
-  const specs = useSpecs(repository.id);
-  const interviews = useInterviews(repository.id);
-  const queue = useQueueProposal(repository.id);
+  const project = useSelectedProject();
+  const counts = useControlTowerCounts(project.id);
+  const specs = useSpecs(project.id);
+  const interviews = useInterviews(project.id);
+  const queue = useQueueProposal(project.id);
   const done = stepsDone(counts);
   const steps = Object.keys(STEP_PATHS) as Step[];
   const current = steps.find((step) => done[step] === false);
@@ -187,8 +184,8 @@ export function OverviewPage() {
     <>
       <div className={styles.stats}>
         <Panel className={styles.stat}>
-          <span>{t('overview.repository')}</span>
-          <strong>{repository.name}</strong>
+          <span>{t('overview.project')}</span>
+          <strong>{project.name}</strong>
         </Panel>
         <Stat
           label={t('overview.interviews')}

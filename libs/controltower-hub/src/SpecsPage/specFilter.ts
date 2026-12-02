@@ -43,11 +43,9 @@ export function countByStatus(
   return counts;
 }
 
-/** Newest first: spec paths start with a creation-order number (`001-…`), unlike the random IDs. */
+/** Newest first, by `ordinal` (the creation order), unlike the random IDs. */
 export function newestFirst(specs: readonly ControlTowerSpec[]): ControlTowerSpec[] {
-  return [...specs].sort((a, b) =>
-    b.specPath.localeCompare(a.specPath, undefined, { numeric: true }),
-  );
+  return [...specs].sort((a, b) => b.ordinal - a.ordinal);
 }
 
 /**

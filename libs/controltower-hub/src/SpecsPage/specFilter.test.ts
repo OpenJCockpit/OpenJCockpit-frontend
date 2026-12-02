@@ -4,7 +4,7 @@ import { filterFromParams, filterSpecs } from './specFilter';
 
 describe('interview filter', () => {
   const other = { ...SPEC_DRAFT, id: 's2', interviewId: 'i2' };
-  const legacy = { ...SPEC_DRAFT, id: 's3', interviewId: null };
+  const legacy = { ...SPEC_DRAFT, id: 's3', interviewId: undefined };
 
   it('reads the interview from the URL', () => {
     expect(filterFromParams(new URLSearchParams('interview=i2')).interviewId).toBe('i2');

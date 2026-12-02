@@ -2,7 +2,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { chooseOption } from '@openjcockpit/ui/testing';
 import { controltowerRoutes } from '../controltowerRoutes';
-import { ct, INTERVIEW, TEMPLATE, renderRoutes, SPEC_DISPATCHED, SPEC_DRAFT } from '../testUtils';
+import { ASSISTANT_POLL_MS } from '../hooks';
+import { ct, INTERVIEW, TEMPLATE, renderRoutes } from '../testUtils';
 
 describe('interviews', () => {
   const path = '/controltower/interviews';
@@ -10,14 +11,13 @@ describe('interviews', () => {
   it('starts an interview, answers it and generates the specs', async () => {
     ct.startControlTowerInterview.mockResolvedValue(INTERVIEW);
     ct.answerControlTowerInterview.mockResolvedValue({ ...INTERVIEW, status: 'COMPLETE' });
-    ct.generateControlTowerSpecs.mockResolvedValue([SPEC_DRAFT, SPEC_DISPATCHED]);
+    ct.generateControlTowerSpecs.mockResolvedValue({ ...INTERVIEW, status: 'GENERATED' });
     renderRoutes(controltowerRoutes, { path });
     await screen.findByText('Kick-off');
     chooseOption(screen.getByRole('combobox', { name: /Interview template/ }), /Standard project/);
     fireEvent.click(screen.getByRole('button', { name: 'Start interview' }));
     expect(await screen.findByText('What is the goal?')).toBeInTheDocument();
-    expect(ct.startControlTowerInterview).toHaveBeenCalledWith({
-      projectId: 'r1',
+    expect(ct.startControlTowerInterview).toHaveBeenCalledWith('cp1', {
       templateId: 't1',
       featureRequest: undefined,
     });
@@ -27,12 +27,14 @@ describe('interviews', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }));
     expect(await screen.findByText('Interview completed')).toBeInTheDocument();
-    expect(ct.answerControlTowerInterview).toHaveBeenCalledWith('i1', 'Ship it');
+    expect(ct.answerControlTowerInterview).toHaveBeenCalledWith('cp1', 'i1', 'Ship it');
 
     chooseOption(screen.getByRole('combobox', { name: /Spec output template/ }), 'Mine');
     fireEvent.click(screen.getByRole('button', { name: 'Generate spec drafts' }));
     expect(await screen.findByText('Specification registry')).toBeInTheDocument();
-    expect(ct.generateControlTowerSpecs).toHaveBeenCalledWith('i1', { specTemplateId: 'st2' });
+    expect(ct.generateControlTowerSpecs).toHaveBeenCalledWith('cp1', 'i1', {
+      specTemplateId: 'st2',
+    });
     expect(await screen.findByText(/2 drafts created/)).toBeInTheDocument();
   });
 
@@ -66,7 +68,7 @@ describe('interviews', () => {
     expect(box).toHaveValue('half typed');
     fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true });
     await waitFor(() =>
-      expect(ct.answerControlTowerInterview).toHaveBeenCalledWith('i1', 'half typed'),
+      expect(ct.answerControlTowerInterview).toHaveBeenCalledWith('cp1', 'i1', 'half typed'),
     );
     expect(sessionStorage.getItem('controltower.answerDraft.i1')).toBeNull();
   });
@@ -159,7 +161,7 @@ describe('interviews', () => {
       expect(ct.answerControlTowerInterview).not.toHaveBeenCalled();
       fireEvent.keyDown(box, { key: 'Enter', metaKey: true });
       await waitFor(() =>
-        expect(ct.answerControlTowerInterview).toHaveBeenCalledWith('i1', 'typed'),
+        expect(ct.answerControlTowerInterview).toHaveBeenCalledWith('cp1', 'i1', 'typed'),
       );
     } finally {
       vi.restoreAllMocks();
@@ -193,7 +195,7 @@ describe('interviews', () => {
   });
 
   it('generates with the default template and can close the session', async () => {
-    ct.generateControlTowerSpecs.mockResolvedValue([]);
+    ct.generateControlTowerSpecs.mockResolvedValue({ ...INTERVIEW, status: 'GENERATING' });
     ct.listControlTowerInterviews.mockResolvedValue([{ ...INTERVIEW, status: 'COMPLETE' }]);
     renderRoutes(controltowerRoutes, { path });
     fireEvent.click(await screen.findByText('Kick-off'));
@@ -201,7 +203,12 @@ describe('interviews', () => {
     expect(await screen.findByRole('button', { name: 'Start interview' })).toBeInTheDocument();
     fireEvent.click(await screen.findByText('Kick-off'));
     fireEvent.click(await screen.findByRole('button', { name: 'Generate spec drafts' }));
-    await waitFor(() => expect(ct.generateControlTowerSpecs).toHaveBeenCalledWith('i1', undefined));
+    await waitFor(() =>
+      expect(ct.generateControlTowerSpecs).toHaveBeenCalledWith('cp1', 'i1', undefined),
+    );
+    // An assistant run decomposes the interview: the session waits on this screen.
+    expect(await screen.findByText(/The assistant is generating the specs/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Generating/ })).toBeDisabled();
   });
 
   it('asks for the feature request of a feature template', async () => {
@@ -215,6 +222,7 @@ describe('interviews', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start interview' }));
     await waitFor(() =>
       expect(ct.startControlTowerInterview).toHaveBeenCalledWith(
+        'cp1',
         expect.objectContaining({ featureRequest: 'Dark mode' }),
       ),
     );
@@ -316,6 +324,91 @@ describe('interviews', () => {
       expect(await screen.findByRole('button', { name: 'Listening…' })).toBeInTheDocument();
       expect(screen.getByRole('textbox', { name: /Your answer/ })).toHaveValue('first ');
       vi.unstubAllGlobals();
+    });
+  });
+});
+
+describe('assistant runs', () => {
+  const path = '/controltower/interviews';
+
+  /** Real timers for rendering, fake intervals for the polling. */
+  async function withPolling(run: () => Promise<void>) {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      await run();
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+
+  it('waits while an answer is assessed and continues with the follow-up question', async () => {
+    await withPolling(async () => {
+      ct.answerControlTowerInterview.mockResolvedValue({ ...INTERVIEW, status: 'ASSESSING' });
+      renderRoutes(controltowerRoutes, { path });
+      fireEvent.click(await screen.findByText('Kick-off'));
+      fireEvent.change(await screen.findByRole('textbox', { name: /Your answer/ }), {
+        target: { value: 'Ship it' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }));
+      expect(await screen.findByText(/assessing your answer/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
+
+      ct.listControlTowerInterviews.mockResolvedValue([
+        { ...INTERVIEW, followUps: 1, currentQuestion: 'Which users exactly?' },
+      ]);
+      await vi.advanceTimersByTimeAsync(ASSISTANT_POLL_MS);
+      expect(
+        await screen.findByRole('heading', { name: 'Which users exactly?' }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('says why the assistant could not finish', async () => {
+    ct.listControlTowerInterviews.mockResolvedValue([
+      { ...INTERVIEW, currentQuestion: undefined, assistantMessage: 'The run ended as FAILED' },
+    ]);
+    renderRoutes(controltowerRoutes, { path });
+    fireEvent.click(await screen.findByText('Kick-off'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The assistant could not finish: The run ended as FAILED',
+    );
+  });
+
+  it('refreshes the specs once a generation run finished', async () => {
+    await withPolling(async () => {
+      ct.listControlTowerInterviews.mockResolvedValue([{ ...INTERVIEW, status: 'GENERATING' }]);
+      renderRoutes(controltowerRoutes, { path });
+      fireEvent.click(await screen.findByText('Kick-off'));
+      expect(await screen.findByText(/generating the specs/)).toBeInTheDocument();
+      const specLoads = ct.listControlTowerSpecs.mock.calls.length;
+
+      ct.listControlTowerInterviews.mockResolvedValue([{ ...INTERVIEW, status: 'GENERATED' }]);
+      await vi.advanceTimersByTimeAsync(ASSISTANT_POLL_MS);
+      expect(await screen.findByRole('link', { name: 'View generated specs' })).toBeInTheDocument();
+      await waitFor(() =>
+        expect(ct.listControlTowerSpecs.mock.calls.length).toBeGreaterThan(specLoads),
+      );
+    });
+  });
+
+  it('keeps polling the list while a run is pending and counts it as active', async () => {
+    await withPolling(async () => {
+      ct.listControlTowerInterviews.mockResolvedValue([{ ...INTERVIEW, status: 'ASSESSING' }]);
+      renderRoutes(controltowerRoutes, { path });
+      await screen.findByText('Kick-off');
+      const badge = await screen.findByRole('link', { name: /^Discovery interviews/ });
+      await waitFor(() => expect(badge).toHaveTextContent(/1$/));
+      const loads = ct.listControlTowerInterviews.mock.calls.length;
+
+      ct.listControlTowerInterviews.mockResolvedValue([{ ...INTERVIEW, status: 'COMPLETE' }]);
+      await vi.advanceTimersByTimeAsync(ASSISTANT_POLL_MS);
+      await waitFor(() =>
+        expect(ct.listControlTowerInterviews.mock.calls.length).toBeGreaterThan(loads),
+      );
+      await vi.advanceTimersByTimeAsync(ASSISTANT_POLL_MS * 2);
+      const settled = ct.listControlTowerInterviews.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(ASSISTANT_POLL_MS * 2);
+      expect(ct.listControlTowerInterviews.mock.calls.length).toBe(settled);
     });
   });
 });

@@ -10,7 +10,7 @@ function lazyNamed<K extends string>(
   return lazy(async () => ({ default: (await load())[name] }));
 }
 
-/** `global` pages work without a project; `project` pages need a selected project and its linked repository. */
+/** `global` pages work without a project; `project` pages need a selected project. */
 export type TabKey = 'overview' | 'interviews' | 'specs' | 'queue' | 'graph' | 'templates';
 
 export type PageScope = 'global' | 'project';

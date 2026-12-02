@@ -12,9 +12,10 @@ const stat = (label: string) =>
     .closest('a')!;
 
 describe('overview', () => {
-  it('shows the counts of the linked repository as links', async () => {
+  it('shows the counts of the selected project as links', async () => {
     renderRoutes(controltowerRoutes);
-    expect(await screen.findByText('demo-repo')).toBeInTheDocument();
+    const project = (await screen.findByText('Project')).closest('div')!;
+    expect(within(project).getByText('Demo')).toBeInTheDocument();
     await waitFor(() => expect(within(stat('Interviews')).getByText('1')).toBeInTheDocument());
     expect(within(stat('Specifications')).getByText('2')).toBeInTheDocument();
     expect(within(stat('Ready to dispatch')).getByText('1')).toBeInTheDocument();
@@ -29,7 +30,7 @@ describe('overview', () => {
     ct.listControlTowerSpecs.mockRejectedValue(new Error('x'));
     ct.listControlTowerInterviews.mockReturnValue(new Promise(() => undefined));
     renderRoutes(controltowerRoutes);
-    await screen.findByText('demo-repo');
+    await screen.findByText('How it works');
     expect(await within(stat('Specifications')).findByText('–')).toBeInTheDocument();
     expect(within(stat('Interviews')).getByTestId('skeleton')).toBeInTheDocument();
   });
@@ -37,7 +38,7 @@ describe('overview', () => {
   it('shows zero for an empty list', async () => {
     ct.listControlTowerInterviews.mockResolvedValue([]);
     renderRoutes(controltowerRoutes);
-    await screen.findByText('demo-repo');
+    await screen.findByText('How it works');
     expect(await within(stat('Interviews')).findByText('0')).toBeInTheDocument();
   });
 
@@ -68,12 +69,12 @@ describe('overview', () => {
       await cta('Generate specs', '/controltower/interviews/i1');
     });
 
-    it('confirms dispatched specs when nothing else waits', async () => {
+    it('follows dispatched specs when nothing else waits', async () => {
       ct.listControlTowerInterviews.mockResolvedValue([GENERATED]);
       ct.listControlTowerSpecs.mockResolvedValue([SPEC_DISPATCHED]);
       ct.getControlTowerQueueProposal.mockResolvedValue([]);
       renderRoutes(controltowerRoutes);
-      await cta('Confirm 1 spec done', '/controltower/specs?status=DISPATCHED');
+      await cta('Follow 1 dispatched spec', '/controltower/specs?status=DISPATCHED');
     });
 
     it('starts discovery when there are no specs', async () => {
@@ -111,10 +112,7 @@ describe('overview', () => {
       const specs = await screen.findByRole('link', { name: /Generate and review/ });
       await waitFor(() => expect(specs).toHaveAttribute('aria-current', 'step'));
       expect(specs).toHaveAttribute('href', '/controltower/specs');
-      expect(screen.getByRole('link', { name: /Connect a repository/ })).toHaveAttribute(
-        'href',
-        '/project-settings/controltower-repository',
-      );
+      expect(screen.queryByRole('link', { name: /Connect a repository/ })).toBeNull();
       expect(screen.getByRole('link', { name: /Interview with adaptive/ })).toHaveAttribute(
         'href',
         '/controltower/interviews',
@@ -176,7 +174,7 @@ describe('tab badges', () => {
     ct.listControlTowerSpecs.mockResolvedValue([SPEC_DISPATCHED]);
     ct.getControlTowerQueueProposal.mockReturnValue(new Promise(() => undefined));
     renderRoutes(controltowerRoutes);
-    await screen.findByText('demo-repo');
+    await screen.findByText('How it works');
     await waitFor(() => expect(ct.listControlTowerSpecs).toHaveBeenCalled());
     expect(screen.getByRole('link', { name: 'Specifications' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Dispatch queue' })).toBeInTheDocument();

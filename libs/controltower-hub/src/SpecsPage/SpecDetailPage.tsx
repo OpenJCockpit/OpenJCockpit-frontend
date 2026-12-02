@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
+import { useSelectedProject } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import {
   ActionRow,
@@ -10,21 +11,18 @@ import {
   PanelHeader,
   PanelTitle,
   StatusChip,
+  StatusMessage,
   buttonClass,
   useConfirmDialog,
 } from '@openjcockpit/ui';
-import {
-  approveControlTowerSpec,
-  completeControlTowerSpec,
-  type ControlTowerSpec,
-} from '@openjcockpit/api';
+import { approveControlTowerSpec, type ControlTowerSpec } from '@openjcockpit/api';
 import { ActionFeedback } from '../ActionFeedback';
 import { ControlTowerQuery } from '../ControlTowerQuery';
-import { useInterviews, useRepositoryMutation, useSpecs } from '../hooks';
-import { useRepository } from '../RepositoryGate/RepositoryGate';
+import { useInterviews, useProjectMutation, useSpecs } from '../hooks';
 import {
   CONTROLTOWER_QUEUE_PATH,
   CONTROLTOWER_SPECS_PATH,
+  SPEC_QUEUE_PATH,
   interviewPath,
   specPath,
 } from '../routePaths';
@@ -39,20 +37,21 @@ import styles from './SpecsPage.module.scss';
 export function SpecDetailPage() {
   const { t } = useTranslation('controltower');
   const { specId = '' } = useParams();
-  const repository = useRepository();
-  const specs = useSpecs(repository.id);
+  const project = useSelectedProject();
+  const specs = useSpecs(project.id);
   const { run, feedback, clear } = useAction();
   const { confirm, dialog } = useConfirmDialog();
   const canWrite = useWriteAccess();
-  const approve = useRepositoryMutation(repository.id, approveControlTowerSpec);
-  const complete = useRepositoryMutation(repository.id, completeControlTowerSpec);
+  const approve = useProjectMutation(project.id, (specId: string) =>
+    approveControlTowerSpec(project.id, specId),
+  );
   const blockers = useMemo(() => deriveBlockers(specs.data ?? []), [specs.data]);
   const titles = useMemo(
     () => new Map((specs.data ?? []).map((s) => [s.id, s.title])),
     [specs.data],
   );
   const spec = specs.data?.find((s) => s.id === specId);
-  const interviewTitle = useInterviews(repository.id).data?.find(
+  const interviewTitle = useInterviews(project.id).data?.find(
     (i) => i.id === spec?.interviewId,
   )?.title;
 
@@ -122,7 +121,12 @@ export function SpecDetailPage() {
                   />
                 </span>
                 <small>
-                  {spec.id} · <code>{`specs/${spec.specPath}`}</code>
+                  {spec.id} ·{' '}
+                  {spec.specFile ? (
+                    <code>{`specs/${spec.specFile}`}</code>
+                  ) : (
+                    t('specs.notPublished')
+                  )}
                   {spec.branch && ` · ${t('specs.branch', { branch: spec.branch })}`}
                 </small>
                 {spec.interviewId && (
@@ -146,7 +150,26 @@ export function SpecDetailPage() {
                     {specLinks((blockers.get(spec.id) as SpecBlockers).blocks)}
                   </div>
                 )}
+                {spec.status === 'APPROVED' && (
+                  <StatusMessage>{t('specs.mergeHint')}</StatusMessage>
+                )}
+                {spec.status === 'DISPATCHED' && (
+                  <StatusMessage>
+                    {t('specs.dispatchedHint')}{' '}
+                    <Link to={SPEC_QUEUE_PATH}>{t('queue.openSpecQueue')}</Link>
+                  </StatusMessage>
+                )}
                 <ActionRow>
+                  {spec.pullRequestUrl && (
+                    <a
+                      className={buttonClass({ variant: 'secondary' })}
+                      href={spec.pullRequestUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t('specs.openPullRequest')}
+                    </a>
+                  )}
                   {spec.branch && <CopyButton text={spec.branch} label={t('specs.copyBranch')} />}
                   <CopyButton text={spec.body} label={t('specs.copyBody')} />
                 </ActionRow>
@@ -156,20 +179,6 @@ export function SpecDetailPage() {
                     {spec.status === 'DRAFT' && (
                       <Button variant="primary" onClick={() => askApprove(spec)}>
                         {t('specs.approveAndPush')}
-                      </Button>
-                    )}
-                    {spec.status === 'DISPATCHED' && (
-                      <Button
-                        variant="secondary"
-                        disabled={complete.isPending}
-                        onClick={() =>
-                          void run(
-                            () => complete.mutateAsync(spec.id),
-                            () => t('specs.completed'),
-                          )
-                        }
-                      >
-                        {t('specs.confirmDone')}
                       </Button>
                     )}
                   </ActionRow>

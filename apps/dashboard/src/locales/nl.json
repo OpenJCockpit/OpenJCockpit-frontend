@@ -252,14 +252,6 @@
           "title": "Spec-wachtrij",
           "description": "Wachtrijgedrag voor dit project, inclusief automatisch samenvoegen."
         },
-        "controltowerRepository": {
-          "title": "Git-repository",
-          "description": "Koppel een Git-repository aan dit project voor Control Tower."
-        },
-        "controltowerPolicy": {
-          "title": "Control Tower-beleid",
-          "description": "Open Policy Agent-controles voor goedkeuringen en dispatches in Control Tower."
-        },
         "general": {
           "title": "Algemeen",
           "description": "Naam, beschrijving, eigenaar, omgeving en klant van het geselecteerde project."

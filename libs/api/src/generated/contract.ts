@@ -2534,6 +2534,403 @@ export interface SpecQueueRunnerStatusDto {
   configured: boolean;
 }
 
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type InterviewKind = typeof InterviewKind[keyof typeof InterviewKind];
+
+
+export const InterviewKind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+/**
+ * ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs.
+ */
+export type InterviewStatus = typeof InterviewStatus[keyof typeof InterviewStatus];
+
+
+export const InterviewStatus = {
+  ACTIVE: 'ACTIVE',
+  ASSESSING: 'ASSESSING',
+  COMPLETE: 'COMPLETE',
+  GENERATING: 'GENERATING',
+  GENERATED: 'GENERATED',
+} as const;
+
+/**
+ * DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed.
+ */
+export type DiscoverySpecStatus = typeof DiscoverySpecStatus[keyof typeof DiscoverySpecStatus];
+
+
+export const DiscoverySpecStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  DISPATCHED: 'DISPATCHED',
+  DONE: 'DONE',
+} as const;
+
+/**
+ * QUEUED: added to the spec queue. NOT_ON_BASE_BRANCH: the spec branch is not merged yet. REJECTED: the spec queue refused the item (see message). Dispatch stops at the first spec that is not QUEUED.
+ */
+export type DispatchResult = typeof DispatchResult[keyof typeof DispatchResult];
+
+
+export const DispatchResult = {
+  QUEUED: 'QUEUED',
+  NOT_ON_BASE_BRANCH: 'NOT_ON_BASE_BRANCH',
+  REJECTED: 'REJECTED',
+} as const;
+
+export interface InterviewQuestionDto {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+  required: boolean;
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  maxFollowUps: number;
+  /** @maxLength 1000 */
+  completionCriteria?: string;
+}
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type InterviewTemplateDtoKind = typeof InterviewTemplateDtoKind[keyof typeof InterviewTemplateDtoKind];
+
+
+export const InterviewTemplateDtoKind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+export type InterviewTemplateDtoQuestionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+  required: boolean;
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  maxFollowUps: number;
+  /** @maxLength 1000 */
+  completionCriteria?: string;
+};
+
+export interface InterviewTemplateDto {
+  id: string;
+  name: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: InterviewTemplateDtoKind;
+  questions: InterviewTemplateDtoQuestionsItem[];
+  /** Seeded templates cannot be edited or deleted. */
+  builtIn: boolean;
+}
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type InterviewTemplateRequestKind = typeof InterviewTemplateRequestKind[keyof typeof InterviewTemplateRequestKind];
+
+
+export const InterviewTemplateRequestKind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+export type InterviewTemplateRequestQuestionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+  required: boolean;
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  maxFollowUps: number;
+  /** @maxLength 1000 */
+  completionCriteria?: string;
+};
+
+export interface InterviewTemplateRequest {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: InterviewTemplateRequestKind;
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  questions: InterviewTemplateRequestQuestionsItem[];
+}
+
+export interface DiscoverySpecTemplateDto {
+  id: string;
+  name: string;
+  /** Markdown with the placeholders {{SPEC_ID}}, {{WORKFLOW_ID}}, {{TITLE}}, {{SUMMARY}}, {{DEPENDENCIES}} and {{ACCEPTANCE_CRITERIA}}. */
+  content: string;
+  defaultTemplate: boolean;
+  builtIn: boolean;
+}
+
+export interface DiscoverySpecTemplateRequest {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * Must contain {{SPEC_ID}} and {{ACCEPTANCE_CRITERIA}}.
+     * @minLength 1
+     * @maxLength 20000
+     */
+  content: string;
+}
+
+export interface InterviewAnswerDto {
+  questionId: string;
+  question: string;
+  answer: string;
+}
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type InterviewDtoKind = typeof InterviewDtoKind[keyof typeof InterviewDtoKind];
+
+
+export const InterviewDtoKind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+/**
+ * ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs.
+ */
+export type InterviewDtoStatus = typeof InterviewDtoStatus[keyof typeof InterviewDtoStatus];
+
+
+export const InterviewDtoStatus = {
+  ACTIVE: 'ACTIVE',
+  ASSESSING: 'ASSESSING',
+  COMPLETE: 'COMPLETE',
+  GENERATING: 'GENERATING',
+  GENERATED: 'GENERATED',
+} as const;
+
+export type InterviewDtoAnswersItem = {
+  questionId: string;
+  question: string;
+  answer: string;
+};
+
+export interface InterviewDto {
+  id: string;
+  projectId: string;
+  templateId: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: InterviewDtoKind;
+  title: string;
+  /** ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs. */
+  status: InterviewDtoStatus;
+  answers: InterviewDtoAnswersItem[];
+  questionIndex: number;
+  /** Follow-up questions asked so far for the current question. */
+  followUps: number;
+  /** The question to answer next; empty once the interview is complete. */
+  currentQuestion?: string;
+  /** Why the last assistant run did not succeed, if it did not. */
+  assistantMessage?: string;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface InterviewStartRequest {
+  templateId: string;
+  /**
+     * Present for a FEATURE interview; requires a completed PROJECT interview first.
+     * @maxLength 4000
+     */
+  featureRequest?: string;
+}
+
+export interface InterviewAnswerRequest {
+  /**
+     * @minLength 1
+     * @maxLength 8000
+     */
+  answer: string;
+}
+
+export interface DiscoverySpecGenerationRequest {
+  /** Defaults to the default spec template. */
+  specTemplateId?: string;
+  /**
+     * Workflow written into the specs ({{WORKFLOW_ID}}); defaults to the configured implementation workflow.
+     * @maxLength 200
+     */
+  workflowId?: string;
+}
+
+/**
+ * DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed.
+ */
+export type DiscoverySpecDtoStatus = typeof DiscoverySpecDtoStatus[keyof typeof DiscoverySpecDtoStatus];
+
+
+export const DiscoverySpecDtoStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  DISPATCHED: 'DISPATCHED',
+  DONE: 'DONE',
+} as const;
+
+export interface DiscoverySpecDto {
+  id: string;
+  /** 1, 2, 3, ... per project in creation order; lists and the dependency graph keep this order. */
+  ordinal: number;
+  projectId: string;
+  interviewId?: string;
+  title: string;
+  slug: string;
+  /** DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed. */
+  status: DiscoverySpecDtoStatus;
+  body: string;
+  dependsOn: string[];
+  /** Path relative to specs/ (NNN-slug/spec.md), assigned on approval. */
+  specFile?: string;
+  branch?: string;
+  commitHash?: string;
+  pullRequestUrl?: string;
+  queueItemId?: string;
+  createdBy?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  dispatchedBy?: string;
+  dispatchedAt?: string;
+  createdAt?: string;
+}
+
+/**
+ * DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed.
+ */
+export type DiscoveryGraphNodeDtoStatus = typeof DiscoveryGraphNodeDtoStatus[keyof typeof DiscoveryGraphNodeDtoStatus];
+
+
+export const DiscoveryGraphNodeDtoStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  DISPATCHED: 'DISPATCHED',
+  DONE: 'DONE',
+} as const;
+
+export interface DiscoveryGraphNodeDto {
+  id: string;
+  title: string;
+  /** DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed. */
+  status: DiscoveryGraphNodeDtoStatus;
+  dependsOn: string[];
+  /** APPROVED and every dependency is DONE. */
+  ready: boolean;
+}
+
+/**
+ * DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed.
+ */
+export type DiscoveryGraphDtoNodesItemStatus = typeof DiscoveryGraphDtoNodesItemStatus[keyof typeof DiscoveryGraphDtoNodesItemStatus];
+
+
+export const DiscoveryGraphDtoNodesItemStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  DISPATCHED: 'DISPATCHED',
+  DONE: 'DONE',
+} as const;
+
+export type DiscoveryGraphDtoNodesItem = {
+  id: string;
+  title: string;
+  /** DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed. */
+  status: DiscoveryGraphDtoNodesItemStatus;
+  dependsOn: string[];
+  /** APPROVED and every dependency is DONE. */
+  ready: boolean;
+};
+
+export interface DiscoveryGraphDto {
+  nodes: DiscoveryGraphDtoNodesItem[];
+  topologicalOrder: string[];
+}
+
+export interface DispatchProposalItemDto {
+  specId: string;
+  title: string;
+  specFile: string;
+  /** Higher first; ties keep the dependency order. */
+  priority: number;
+  reason: string;
+}
+
+export interface DiscoveryDispatchRequest {
+  /**
+     * The workflow the spec queue runs for each spec.
+     * @minLength 1
+     * @maxLength 200
+     */
+  workflowId: string;
+}
+
+/**
+ * QUEUED: added to the spec queue. NOT_ON_BASE_BRANCH: the spec branch is not merged yet. REJECTED: the spec queue refused the item (see message). Dispatch stops at the first spec that is not QUEUED.
+ */
+export type DispatchOutcomeDtoResult = typeof DispatchOutcomeDtoResult[keyof typeof DispatchOutcomeDtoResult];
+
+
+export const DispatchOutcomeDtoResult = {
+  QUEUED: 'QUEUED',
+  NOT_ON_BASE_BRANCH: 'NOT_ON_BASE_BRANCH',
+  REJECTED: 'REJECTED',
+} as const;
+
+export interface DispatchOutcomeDto {
+  specId: string;
+  /** QUEUED: added to the spec queue. NOT_ON_BASE_BRANCH: the spec branch is not merged yet. REJECTED: the spec queue refused the item (see message). Dispatch stops at the first spec that is not QUEUED. */
+  result: DispatchOutcomeDtoResult;
+  queueItemId?: string;
+  message?: string;
+}
+
 export interface ApiErrorResponse {
   code?: string;
   message?: string;
@@ -4657,6 +5054,844 @@ export type UpdateSpecQueueSettings400 = {
 };
 
 export type UpdateSpecQueueSettings404 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type ListInterviewTemplates200ItemKind = typeof ListInterviewTemplates200ItemKind[keyof typeof ListInterviewTemplates200ItemKind];
+
+
+export const ListInterviewTemplates200ItemKind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+export type ListInterviewTemplates200ItemQuestionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+  required: boolean;
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  maxFollowUps: number;
+  /** @maxLength 1000 */
+  completionCriteria?: string;
+};
+
+export type ListInterviewTemplates200Item = {
+  id: string;
+  name: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: ListInterviewTemplates200ItemKind;
+  questions: ListInterviewTemplates200ItemQuestionsItem[];
+  /** Seeded templates cannot be edited or deleted. */
+  builtIn: boolean;
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type CreateInterviewTemplateBodyKind = typeof CreateInterviewTemplateBodyKind[keyof typeof CreateInterviewTemplateBodyKind];
+
+
+export const CreateInterviewTemplateBodyKind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+export type CreateInterviewTemplateBodyQuestionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+  required: boolean;
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  maxFollowUps: number;
+  /** @maxLength 1000 */
+  completionCriteria?: string;
+};
+
+export type CreateInterviewTemplateBody = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: CreateInterviewTemplateBodyKind;
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  questions: CreateInterviewTemplateBodyQuestionsItem[];
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type CreateInterviewTemplate201Kind = typeof CreateInterviewTemplate201Kind[keyof typeof CreateInterviewTemplate201Kind];
+
+
+export const CreateInterviewTemplate201Kind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+export type CreateInterviewTemplate201QuestionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+  required: boolean;
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  maxFollowUps: number;
+  /** @maxLength 1000 */
+  completionCriteria?: string;
+};
+
+export type CreateInterviewTemplate201 = {
+  id: string;
+  name: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: CreateInterviewTemplate201Kind;
+  questions: CreateInterviewTemplate201QuestionsItem[];
+  /** Seeded templates cannot be edited or deleted. */
+  builtIn: boolean;
+};
+
+export type CreateInterviewTemplate400 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type UpdateInterviewTemplateBodyKind = typeof UpdateInterviewTemplateBodyKind[keyof typeof UpdateInterviewTemplateBodyKind];
+
+
+export const UpdateInterviewTemplateBodyKind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+export type UpdateInterviewTemplateBodyQuestionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+  required: boolean;
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  maxFollowUps: number;
+  /** @maxLength 1000 */
+  completionCriteria?: string;
+};
+
+export type UpdateInterviewTemplateBody = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: UpdateInterviewTemplateBodyKind;
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  questions: UpdateInterviewTemplateBodyQuestionsItem[];
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type UpdateInterviewTemplate200Kind = typeof UpdateInterviewTemplate200Kind[keyof typeof UpdateInterviewTemplate200Kind];
+
+
+export const UpdateInterviewTemplate200Kind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+export type UpdateInterviewTemplate200QuestionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  text: string;
+  required: boolean;
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  maxFollowUps: number;
+  /** @maxLength 1000 */
+  completionCriteria?: string;
+};
+
+export type UpdateInterviewTemplate200 = {
+  id: string;
+  name: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: UpdateInterviewTemplate200Kind;
+  questions: UpdateInterviewTemplate200QuestionsItem[];
+  /** Seeded templates cannot be edited or deleted. */
+  builtIn: boolean;
+};
+
+export type UpdateInterviewTemplate400 = {
+  code?: string;
+  message?: string;
+};
+
+export type UpdateInterviewTemplate404 = {
+  code?: string;
+  message?: string;
+};
+
+export type UpdateInterviewTemplate409 = {
+  code?: string;
+  message?: string;
+};
+
+export type DeleteInterviewTemplate404 = {
+  code?: string;
+  message?: string;
+};
+
+export type DeleteInterviewTemplate409 = {
+  code?: string;
+  message?: string;
+};
+
+export type ListDiscoverySpecTemplates200Item = {
+  id: string;
+  name: string;
+  /** Markdown with the placeholders {{SPEC_ID}}, {{WORKFLOW_ID}}, {{TITLE}}, {{SUMMARY}}, {{DEPENDENCIES}} and {{ACCEPTANCE_CRITERIA}}. */
+  content: string;
+  defaultTemplate: boolean;
+  builtIn: boolean;
+};
+
+export type CreateDiscoverySpecTemplateBody = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * Must contain {{SPEC_ID}} and {{ACCEPTANCE_CRITERIA}}.
+     * @minLength 1
+     * @maxLength 20000
+     */
+  content: string;
+};
+
+export type CreateDiscoverySpecTemplate201 = {
+  id: string;
+  name: string;
+  /** Markdown with the placeholders {{SPEC_ID}}, {{WORKFLOW_ID}}, {{TITLE}}, {{SUMMARY}}, {{DEPENDENCIES}} and {{ACCEPTANCE_CRITERIA}}. */
+  content: string;
+  defaultTemplate: boolean;
+  builtIn: boolean;
+};
+
+export type CreateDiscoverySpecTemplate400 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type ListInterviews200ItemKind = typeof ListInterviews200ItemKind[keyof typeof ListInterviews200ItemKind];
+
+
+export const ListInterviews200ItemKind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+/**
+ * ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs.
+ */
+export type ListInterviews200ItemStatus = typeof ListInterviews200ItemStatus[keyof typeof ListInterviews200ItemStatus];
+
+
+export const ListInterviews200ItemStatus = {
+  ACTIVE: 'ACTIVE',
+  ASSESSING: 'ASSESSING',
+  COMPLETE: 'COMPLETE',
+  GENERATING: 'GENERATING',
+  GENERATED: 'GENERATED',
+} as const;
+
+export type ListInterviews200ItemAnswersItem = {
+  questionId: string;
+  question: string;
+  answer: string;
+};
+
+export type ListInterviews200Item = {
+  id: string;
+  projectId: string;
+  templateId: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: ListInterviews200ItemKind;
+  title: string;
+  /** ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs. */
+  status: ListInterviews200ItemStatus;
+  answers: ListInterviews200ItemAnswersItem[];
+  questionIndex: number;
+  /** Follow-up questions asked so far for the current question. */
+  followUps: number;
+  /** The question to answer next; empty once the interview is complete. */
+  currentQuestion?: string;
+  /** Why the last assistant run did not succeed, if it did not. */
+  assistantMessage?: string;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type ListInterviews404 = {
+  code?: string;
+  message?: string;
+};
+
+export type StartInterviewBody = {
+  templateId: string;
+  /**
+     * Present for a FEATURE interview; requires a completed PROJECT interview first.
+     * @maxLength 4000
+     */
+  featureRequest?: string;
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type StartInterview201Kind = typeof StartInterview201Kind[keyof typeof StartInterview201Kind];
+
+
+export const StartInterview201Kind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+/**
+ * ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs.
+ */
+export type StartInterview201Status = typeof StartInterview201Status[keyof typeof StartInterview201Status];
+
+
+export const StartInterview201Status = {
+  ACTIVE: 'ACTIVE',
+  ASSESSING: 'ASSESSING',
+  COMPLETE: 'COMPLETE',
+  GENERATING: 'GENERATING',
+  GENERATED: 'GENERATED',
+} as const;
+
+export type StartInterview201AnswersItem = {
+  questionId: string;
+  question: string;
+  answer: string;
+};
+
+export type StartInterview201 = {
+  id: string;
+  projectId: string;
+  templateId: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: StartInterview201Kind;
+  title: string;
+  /** ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs. */
+  status: StartInterview201Status;
+  answers: StartInterview201AnswersItem[];
+  questionIndex: number;
+  /** Follow-up questions asked so far for the current question. */
+  followUps: number;
+  /** The question to answer next; empty once the interview is complete. */
+  currentQuestion?: string;
+  /** Why the last assistant run did not succeed, if it did not. */
+  assistantMessage?: string;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type StartInterview400 = {
+  code?: string;
+  message?: string;
+};
+
+export type StartInterview404 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type GetInterview200Kind = typeof GetInterview200Kind[keyof typeof GetInterview200Kind];
+
+
+export const GetInterview200Kind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+/**
+ * ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs.
+ */
+export type GetInterview200Status = typeof GetInterview200Status[keyof typeof GetInterview200Status];
+
+
+export const GetInterview200Status = {
+  ACTIVE: 'ACTIVE',
+  ASSESSING: 'ASSESSING',
+  COMPLETE: 'COMPLETE',
+  GENERATING: 'GENERATING',
+  GENERATED: 'GENERATED',
+} as const;
+
+export type GetInterview200AnswersItem = {
+  questionId: string;
+  question: string;
+  answer: string;
+};
+
+export type GetInterview200 = {
+  id: string;
+  projectId: string;
+  templateId: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: GetInterview200Kind;
+  title: string;
+  /** ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs. */
+  status: GetInterview200Status;
+  answers: GetInterview200AnswersItem[];
+  questionIndex: number;
+  /** Follow-up questions asked so far for the current question. */
+  followUps: number;
+  /** The question to answer next; empty once the interview is complete. */
+  currentQuestion?: string;
+  /** Why the last assistant run did not succeed, if it did not. */
+  assistantMessage?: string;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type GetInterview404 = {
+  code?: string;
+  message?: string;
+};
+
+export type GetInterview502 = {
+  code?: string;
+  message?: string;
+};
+
+export type AnswerInterviewBody = {
+  /**
+     * @minLength 1
+     * @maxLength 8000
+     */
+  answer: string;
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type AnswerInterview200Kind = typeof AnswerInterview200Kind[keyof typeof AnswerInterview200Kind];
+
+
+export const AnswerInterview200Kind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+/**
+ * ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs.
+ */
+export type AnswerInterview200Status = typeof AnswerInterview200Status[keyof typeof AnswerInterview200Status];
+
+
+export const AnswerInterview200Status = {
+  ACTIVE: 'ACTIVE',
+  ASSESSING: 'ASSESSING',
+  COMPLETE: 'COMPLETE',
+  GENERATING: 'GENERATING',
+  GENERATED: 'GENERATED',
+} as const;
+
+export type AnswerInterview200AnswersItem = {
+  questionId: string;
+  question: string;
+  answer: string;
+};
+
+export type AnswerInterview200 = {
+  id: string;
+  projectId: string;
+  templateId: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: AnswerInterview200Kind;
+  title: string;
+  /** ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs. */
+  status: AnswerInterview200Status;
+  answers: AnswerInterview200AnswersItem[];
+  questionIndex: number;
+  /** Follow-up questions asked so far for the current question. */
+  followUps: number;
+  /** The question to answer next; empty once the interview is complete. */
+  currentQuestion?: string;
+  /** Why the last assistant run did not succeed, if it did not. */
+  assistantMessage?: string;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type AnswerInterview400 = {
+  code?: string;
+  message?: string;
+};
+
+export type AnswerInterview404 = {
+  code?: string;
+  message?: string;
+};
+
+export type AnswerInterview409 = {
+  code?: string;
+  message?: string;
+};
+
+export type AnswerInterview502 = {
+  code?: string;
+  message?: string;
+};
+
+export type GenerateDiscoverySpecsBody = {
+  /** Defaults to the default spec template. */
+  specTemplateId?: string;
+  /**
+     * Workflow written into the specs ({{WORKFLOW_ID}}); defaults to the configured implementation workflow.
+     * @maxLength 200
+     */
+  workflowId?: string;
+};
+
+/**
+ * PROJECT for the initial project discovery, FEATURE for a feature request on top of it.
+ */
+export type GenerateDiscoverySpecs200Kind = typeof GenerateDiscoverySpecs200Kind[keyof typeof GenerateDiscoverySpecs200Kind];
+
+
+export const GenerateDiscoverySpecs200Kind = {
+  PROJECT: 'PROJECT',
+  FEATURE: 'FEATURE',
+} as const;
+
+/**
+ * ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs.
+ */
+export type GenerateDiscoverySpecs200Status = typeof GenerateDiscoverySpecs200Status[keyof typeof GenerateDiscoverySpecs200Status];
+
+
+export const GenerateDiscoverySpecs200Status = {
+  ACTIVE: 'ACTIVE',
+  ASSESSING: 'ASSESSING',
+  COMPLETE: 'COMPLETE',
+  GENERATING: 'GENERATING',
+  GENERATED: 'GENERATED',
+} as const;
+
+export type GenerateDiscoverySpecs200AnswersItem = {
+  questionId: string;
+  question: string;
+  answer: string;
+};
+
+export type GenerateDiscoverySpecs200 = {
+  id: string;
+  projectId: string;
+  templateId: string;
+  /** PROJECT for the initial project discovery, FEATURE for a feature request on top of it. */
+  kind: GenerateDiscoverySpecs200Kind;
+  title: string;
+  /** ACTIVE awaits an answer; ASSESSING and GENERATING wait for an assistant run (read the interview again to pick up its result); COMPLETE is ready for spec generation; GENERATED produced its specs. */
+  status: GenerateDiscoverySpecs200Status;
+  answers: GenerateDiscoverySpecs200AnswersItem[];
+  questionIndex: number;
+  /** Follow-up questions asked so far for the current question. */
+  followUps: number;
+  /** The question to answer next; empty once the interview is complete. */
+  currentQuestion?: string;
+  /** Why the last assistant run did not succeed, if it did not. */
+  assistantMessage?: string;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type GenerateDiscoverySpecs404 = {
+  code?: string;
+  message?: string;
+};
+
+export type GenerateDiscoverySpecs409 = {
+  code?: string;
+  message?: string;
+};
+
+export type GenerateDiscoverySpecs502 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed.
+ */
+export type ListDiscoverySpecs200ItemStatus = typeof ListDiscoverySpecs200ItemStatus[keyof typeof ListDiscoverySpecs200ItemStatus];
+
+
+export const ListDiscoverySpecs200ItemStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  DISPATCHED: 'DISPATCHED',
+  DONE: 'DONE',
+} as const;
+
+export type ListDiscoverySpecs200Item = {
+  id: string;
+  /** 1, 2, 3, ... per project in creation order; lists and the dependency graph keep this order. */
+  ordinal: number;
+  projectId: string;
+  interviewId?: string;
+  title: string;
+  slug: string;
+  /** DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed. */
+  status: ListDiscoverySpecs200ItemStatus;
+  body: string;
+  dependsOn: string[];
+  /** Path relative to specs/ (NNN-slug/spec.md), assigned on approval. */
+  specFile?: string;
+  branch?: string;
+  commitHash?: string;
+  pullRequestUrl?: string;
+  queueItemId?: string;
+  createdBy?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  dispatchedBy?: string;
+  dispatchedAt?: string;
+  createdAt?: string;
+};
+
+export type ListDiscoverySpecs404 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed.
+ */
+export type ApproveDiscoverySpec200Status = typeof ApproveDiscoverySpec200Status[keyof typeof ApproveDiscoverySpec200Status];
+
+
+export const ApproveDiscoverySpec200Status = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  DISPATCHED: 'DISPATCHED',
+  DONE: 'DONE',
+} as const;
+
+export type ApproveDiscoverySpec200 = {
+  id: string;
+  /** 1, 2, 3, ... per project in creation order; lists and the dependency graph keep this order. */
+  ordinal: number;
+  projectId: string;
+  interviewId?: string;
+  title: string;
+  slug: string;
+  /** DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed. */
+  status: ApproveDiscoverySpec200Status;
+  body: string;
+  dependsOn: string[];
+  /** Path relative to specs/ (NNN-slug/spec.md), assigned on approval. */
+  specFile?: string;
+  branch?: string;
+  commitHash?: string;
+  pullRequestUrl?: string;
+  queueItemId?: string;
+  createdBy?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  dispatchedBy?: string;
+  dispatchedAt?: string;
+  createdAt?: string;
+};
+
+export type ApproveDiscoverySpec403 = {
+  code?: string;
+  message?: string;
+};
+
+export type ApproveDiscoverySpec404 = {
+  code?: string;
+  message?: string;
+};
+
+export type ApproveDiscoverySpec409 = {
+  code?: string;
+  message?: string;
+};
+
+export type ApproveDiscoverySpec502 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed.
+ */
+export type GetDiscoveryGraph200NodesItemStatus = typeof GetDiscoveryGraph200NodesItemStatus[keyof typeof GetDiscoveryGraph200NodesItemStatus];
+
+
+export const GetDiscoveryGraph200NodesItemStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  DISPATCHED: 'DISPATCHED',
+  DONE: 'DONE',
+} as const;
+
+export type GetDiscoveryGraph200NodesItem = {
+  id: string;
+  title: string;
+  /** DRAFT until approved; APPROVED is pushed to its spec branch; DISPATCHED is in the spec queue; DONE landed. */
+  status: GetDiscoveryGraph200NodesItemStatus;
+  dependsOn: string[];
+  /** APPROVED and every dependency is DONE. */
+  ready: boolean;
+};
+
+export type GetDiscoveryGraph200 = {
+  nodes: GetDiscoveryGraph200NodesItem[];
+  topologicalOrder: string[];
+};
+
+export type GetDiscoveryGraph404 = {
+  code?: string;
+  message?: string;
+};
+
+export type GetDispatchProposal200Item = {
+  specId: string;
+  title: string;
+  specFile: string;
+  /** Higher first; ties keep the dependency order. */
+  priority: number;
+  reason: string;
+};
+
+export type GetDispatchProposal404 = {
+  code?: string;
+  message?: string;
+};
+
+export type DispatchDiscoverySpecsBody = {
+  /**
+     * The workflow the spec queue runs for each spec.
+     * @minLength 1
+     * @maxLength 200
+     */
+  workflowId: string;
+};
+
+/**
+ * QUEUED: added to the spec queue. NOT_ON_BASE_BRANCH: the spec branch is not merged yet. REJECTED: the spec queue refused the item (see message). Dispatch stops at the first spec that is not QUEUED.
+ */
+export type DispatchDiscoverySpecs200ItemResult = typeof DispatchDiscoverySpecs200ItemResult[keyof typeof DispatchDiscoverySpecs200ItemResult];
+
+
+export const DispatchDiscoverySpecs200ItemResult = {
+  QUEUED: 'QUEUED',
+  NOT_ON_BASE_BRANCH: 'NOT_ON_BASE_BRANCH',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type DispatchDiscoverySpecs200Item = {
+  specId: string;
+  /** QUEUED: added to the spec queue. NOT_ON_BASE_BRANCH: the spec branch is not merged yet. REJECTED: the spec queue refused the item (see message). Dispatch stops at the first spec that is not QUEUED. */
+  result: DispatchDiscoverySpecs200ItemResult;
+  queueItemId?: string;
+  message?: string;
+};
+
+export type DispatchDiscoverySpecs400 = {
+  code?: string;
+  message?: string;
+};
+
+export type DispatchDiscoverySpecs403 = {
+  code?: string;
+  message?: string;
+};
+
+export type DispatchDiscoverySpecs404 = {
+  code?: string;
+  message?: string;
+};
+
+export type DispatchDiscoverySpecs502 = {
   code?: string;
   message?: string;
 };

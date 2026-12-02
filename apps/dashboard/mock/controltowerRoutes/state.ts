@@ -1,31 +1,40 @@
 import { type Rec, findBy, nextId } from '../store';
 import { SEED_ANSWERS, SEED_SPECS, initialSpecTemplates, initialTemplates } from './seedData';
 
-export const repositories: Rec[] = [];
 export const templates: Rec[] = initialTemplates;
 export const specTemplates: Rec[] = initialSpecTemplates;
 export const interviews: Rec[] = [];
 export const specs: Rec[] = [];
 
-/** Fills a new mock repository with interviews and specs in every status, so every page has something to show. */
-export function seedRepository(projectId: string) {
+const seeded = new Set<string>();
+
+/** Fills a project, on first use, with interviews and specs in every status, so every page has something to show. */
+function seedProject(projectId: string) {
+  if (seeded.has(projectId)) return;
+  seeded.add(projectId);
   const ids = new Map<string, string>();
   const kickoffInterviewId = nextId('ct-interview');
   for (const seed of SEED_SPECS) ids.set(seed.key, nextId('ct-spec'));
-  for (const seed of SEED_SPECS) {
+  SEED_SPECS.forEach((seed, index) => {
+    const folder = `${String(index + 1).padStart(3, '0')}-${seed.key}`;
+    const published = seed.status !== 'DRAFT';
     specs.push({
       id: ids.get(seed.key),
+      ordinal: index + 1,
       projectId,
       title: seed.title,
       slug: seed.key,
       status: seed.status,
       body: seed.body,
       dependsOn: seed.dependsOn.map((d) => ids.get(d) ?? d),
-      specPath: `docs/specs/${seed.key}.md`,
-      branch: seed.status === 'DRAFT' ? null : `spec/${seed.key}`,
+      specFile: published ? `${folder}/spec.md` : undefined,
+      branch: published ? `spec/${folder}` : undefined,
+      pullRequestUrl: published
+        ? `https://github.com/example/demo/compare/main...spec/${folder}?expand=1`
+        : undefined,
       interviewId: kickoffInterviewId,
     });
-  }
+  });
   interviews.push(
     {
       id: kickoffInterviewId,
@@ -92,7 +101,11 @@ export const isReady = (s: Rec, own: Rec[]) =>
   s.status === 'APPROVED' &&
   (s.dependsOn as string[]).every((d) => own.find((o) => o.id === d)?.status === 'DONE');
 
-export const byProject = (list: Rec[], projectId: string) =>
-  list.filter((e) => e.projectId === projectId);
-export const interview = (id: string) => findBy(interviews, 'id', id, 'Interview');
-export const spec = (id: string) => findBy(specs, 'id', id, 'Spec');
+export const byProject = (list: Rec[], projectId: string) => {
+  seedProject(projectId);
+  return list.filter((e) => e.projectId === projectId);
+};
+export const interview = (projectId: string, id: string) =>
+  findBy(byProject(interviews, projectId), 'id', id, 'Interview');
+export const spec = (projectId: string, id: string) =>
+  findBy(byProject(specs, projectId), 'id', id, 'Spec');

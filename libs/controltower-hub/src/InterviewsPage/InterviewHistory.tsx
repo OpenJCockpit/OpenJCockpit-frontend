@@ -6,7 +6,7 @@ import { useInterviews } from '../hooks';
 import styles from './InterviewsPage.module.scss';
 
 interface Props {
-  repositoryId: string;
+  projectId: string;
   onSelect: (interview: ControlTowerInterview) => void;
 }
 
@@ -19,9 +19,9 @@ export function newestFirst(rows: ControlTowerInterview[]): ControlTowerIntervie
 }
 
 /** The repository's earlier interviews; picking one reopens it. */
-export function InterviewHistory({ repositoryId, onSelect }: Props) {
+export function InterviewHistory({ projectId, onSelect }: Props) {
   const { t, i18n } = useTranslation('controltower');
-  const interviews = useInterviews(repositoryId);
+  const interviews = useInterviews(projectId);
   return (
     <>
       <ControlTowerQuery

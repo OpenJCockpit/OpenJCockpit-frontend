@@ -1,15 +1,15 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { controltowerRoutes } from '../controltowerRoutes';
-import { ct, renderRoutes } from '../testUtils';
+import { ApiError } from '@openjcockpit/api';
+import { ct, renderRoutes, SPEC_DRAFT } from '../testUtils';
 
 describe('shell chrome', () => {
-  it('names the repository and links to its settings outside the overview', async () => {
+  it('works on the selected project, named in the page title', async () => {
     renderRoutes(controltowerRoutes, { path: '/controltower/queue' });
-    expect(await screen.findByText('demo-repo')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Repository settings' })).toHaveAttribute(
-      'href',
-      '/project-settings/controltower-repository',
+    expect(await screen.findByRole('heading', { name: 'Demo' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(ct.getControlTowerQueueProposal).toHaveBeenCalledWith('cp1', expect.anything()),
     );
   });
 
@@ -38,20 +38,6 @@ describe('routing', () => {
     expect(await screen.findByText('Standard project')).toBeInTheDocument();
   });
 
-  it('offers to connect a repository when none is linked', async () => {
-    ct.getControlTowerProjectByCockpitProject.mockResolvedValue(null);
-    renderRoutes(controltowerRoutes);
-    const link = await screen.findByRole('link', { name: 'Connect a repository' });
-    expect(link).toHaveAttribute('href', '/project-settings/controltower-repository');
-  });
-
-  it('retries a failed repository lookup', async () => {
-    ct.getControlTowerProjectByCockpitProject.mockRejectedValueOnce(new Error('down'));
-    renderRoutes(controltowerRoutes);
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('demo-repo')).toBeInTheDocument();
-  });
-
   it('navigates between the tabs', async () => {
     renderRoutes(controltowerRoutes, {
       path: '/controltower',
@@ -66,7 +52,7 @@ describe('routing', () => {
 
   it('orders the tabs along the workflow', async () => {
     renderRoutes(controltowerRoutes);
-    await screen.findByText('demo-repo');
+    await screen.findByText('How it works');
     const names = screen
       .getAllByRole('link')
       .map((link) => link.textContent ?? '')
@@ -86,7 +72,7 @@ describe('routing', () => {
 
   it('goes back to the dashboard without the host header', async () => {
     const { router } = renderRoutes(controltowerRoutes);
-    await screen.findByText('demo-repo');
+    await screen.findByText('How it works');
     fireEvent.click(screen.getByRole('button', { name: 'Back to dashboard' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
   });
@@ -110,6 +96,17 @@ describe('retrying a failed load', () => {
     ct[request]!.mockResolvedValue(answer);
     fireEvent.click(retry);
     expect(await screen.findByText(shown)).toBeInTheDocument();
+  });
+});
+
+describe('unreachable backend', () => {
+  it('shows one unavailable state with a retry instead of the page error', async () => {
+    ct.listControlTowerSpecs.mockRejectedValue(new ApiError('down', 502, 'SERVICE_UNAVAILABLE'));
+    renderRoutes(controltowerRoutes, { path: '/controltower/specs' });
+    expect(await screen.findByText('Control Tower is not reachable')).toBeInTheDocument();
+    ct.listControlTowerSpecs.mockResolvedValue([SPEC_DRAFT]);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Login page')).toBeInTheDocument();
   });
 });
 

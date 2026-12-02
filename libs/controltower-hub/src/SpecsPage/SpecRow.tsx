@@ -39,7 +39,8 @@ export function SpecRow({
         <span>
           <b>{spec.title}</b>
           <small>
-            {spec.id} · <code>{`specs/${spec.specPath}`}</code>
+            {spec.id} ·{' '}
+            {spec.specFile ? <code>{`specs/${spec.specFile}`}</code> : t('specs.notPublished')}
             {spec.branch && ` · ${t('specs.branch', { branch: spec.branch })}`}
           </small>
         </span>

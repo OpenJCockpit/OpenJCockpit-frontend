@@ -3,9 +3,8 @@
 # This repository is deliberately independent of the backend repository (OpenJCockpit/OpenJCockpit).
 # The two run as separate Compose projects and talk over the ports the backend publishes on the host:
 #
-#   backend  -> http://localhost:9080  ai-control-service (the /api the dashboard proxies to)
+#   backend  -> http://localhost:9080  ai-control-service (the /api the dashboard proxies to; ControlTower included)
 #   backend  -> http://localhost:8080  Keycloak (the browser logs in here)
-#   controltower -> http://localhost:9180  ControlTower backend (the /controltower-api the dashboard proxies to)
 #   frontend -> http://localhost:4000  dashboard; it also serves the five remotes under /remotes/<name>/
 #
 # Start the backend first (`docker compose up -d` in the backend checkout), then `docker compose up -d --build`
@@ -37,8 +36,6 @@ services:
     environment:
       # Server-side: nginx proxies /api here. The backend publishes ai-control-service on host port 9080.
       API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:9080}
-      # Server-side: nginx proxies /controltower-api here (as /api). The ControlTower backend publishes host port 9180.
-      CONTROLTOWER_UPSTREAM: ${CONTROLTOWER_UPSTREAM:-http://host.docker.internal:9180}
       # Browser-side: where the user logs in. The backend publishes Keycloak on host port 8080.
       KEYCLOAK_URL: ${KEYCLOAK_URL:-http://localhost:8080}
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-openjcockpit}

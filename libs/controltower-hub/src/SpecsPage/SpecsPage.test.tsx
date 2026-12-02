@@ -1,8 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { controltowerRoutes } from '../controltowerRoutes';
-import { RECONCILE_INTERVAL_MS } from '../hooks';
-import { ct, renderRoutes, SPEC_DISPATCHED, SPEC_DRAFT } from '../testUtils';
+import { ct, renderRoutes, SPEC_DRAFT } from '../testUtils';
 
 describe('specifications', () => {
   const path = '/controltower/specs';
@@ -18,7 +17,7 @@ describe('specifications', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Approve and push branch' }));
     fireEvent.click(await screen.findByTestId('confirm-action-confirm'));
     expect(await screen.findByText(/pushed to branch spec\/s1/)).toBeInTheDocument();
-    expect(ct.approveControlTowerSpec).toHaveBeenCalledWith('s1');
+    expect(ct.approveControlTowerSpec).toHaveBeenCalledWith('cp1', 's1');
     expect(screen.getByRole('link', { name: 'Go to the dispatch queue' })).toHaveAttribute(
       'href',
       '/controltower/queue',
@@ -42,20 +41,48 @@ describe('specifications', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Policy denied: four eyes');
   });
 
-  it('marks a dispatched spec as done', async () => {
-    ct.completeControlTowerSpec.mockResolvedValue({ ...SPEC_DISPATCHED, status: 'DONE' });
+  it('points a dispatched spec to the spec queue, which decides when it is done', async () => {
     renderRoutes(controltowerRoutes, { path });
     fireEvent.click(await screen.findByText('Logout'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Mark done manually' }));
-    expect(await screen.findByText(/Marked as done/)).toBeInTheDocument();
-    expect(ct.completeControlTowerSpec).toHaveBeenCalledWith('s2');
+    expect(await screen.findByText(/In the spec queue/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open the spec queue' })).toHaveAttribute(
+      'href',
+      '/spec-queue',
+    );
+    expect(screen.getByText('specs/002-logout/spec.md')).toBeInTheDocument();
+  });
+
+  it('links an approved spec to its pull request and asks to merge it', async () => {
+    ct.listControlTowerSpecs.mockResolvedValue([
+      {
+        ...SPEC_DRAFT,
+        status: 'APPROVED',
+        specFile: '001-login/spec.md',
+        branch: 'spec/001-login',
+        pullRequestUrl: 'https://github.com/org/demo/compare/main...spec/001-login',
+      },
+    ]);
+    renderRoutes(controltowerRoutes, { path });
+    fireEvent.click(await screen.findByText('Login page'));
+    expect(await screen.findByRole('link', { name: 'Open pull request' })).toHaveAttribute(
+      'href',
+      'https://github.com/org/demo/compare/main...spec/001-login',
+    );
+    expect(screen.getByText(/Merge the spec branch into the base branch/)).toBeInTheDocument();
+  });
+
+  it('says a draft is not on a branch yet', async () => {
+    renderRoutes(controltowerRoutes, { path });
+    fireEvent.click(await screen.findByText('Login page'));
+    expect(await screen.findByText(/not on a branch yet/)).toBeInTheDocument();
   });
 
   it('reports a non-Error failure as text', async () => {
-    ct.completeControlTowerSpec.mockRejectedValue('plain failure');
+    ct.approveControlTowerSpec.mockRejectedValue('plain failure');
     renderRoutes(controltowerRoutes, { path });
-    fireEvent.click(await screen.findByText('Logout'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Mark done manually' }));
+    fireEvent.click(await screen.findByText('Login page'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve and push branch' }));
+    fireEvent.click(await screen.findByTestId('confirm-action-confirm'));
     expect(await screen.findByRole('alert')).toHaveTextContent('plain failure');
   });
 
@@ -93,9 +120,9 @@ describe('specifications', () => {
   it('lists the newest specification first', async () => {
     const approved = { ...SPEC_DRAFT, status: 'APPROVED' as const };
     ct.listControlTowerSpecs.mockResolvedValue([
-      { ...approved, id: 'a', title: 'First', specPath: '001-first/spec.md' },
-      { ...approved, id: 'b', title: 'Tenth', specPath: '010-tenth/spec.md' },
-      { ...approved, id: 'c', title: 'Second', specPath: '002-second/spec.md' },
+      { ...approved, id: 'a', title: 'First', ordinal: 1 },
+      { ...approved, id: 'b', title: 'Tenth', ordinal: 10 },
+      { ...approved, id: 'c', title: 'Second', ordinal: 2 },
     ]);
     renderRoutes(controltowerRoutes, { path });
     await screen.findByText('Tenth');
@@ -106,10 +133,10 @@ describe('specifications', () => {
 
   it('groups specifications by status: draft, approved, dispatched, done', async () => {
     ct.listControlTowerSpecs.mockResolvedValue([
-      { ...SPEC_DRAFT, id: 'a', title: 'Alpha', status: 'DONE', specPath: '004-a/spec.md' },
-      { ...SPEC_DRAFT, id: 'b', title: 'Bravo', status: 'DISPATCHED', specPath: '003-b/spec.md' },
-      { ...SPEC_DRAFT, id: 'c', title: 'Charlie', status: 'APPROVED', specPath: '002-c/spec.md' },
-      { ...SPEC_DRAFT, id: 'd', title: 'Delta', status: 'DRAFT', specPath: '001-d/spec.md' },
+      { ...SPEC_DRAFT, id: 'a', title: 'Alpha', status: 'DONE', ordinal: 4 },
+      { ...SPEC_DRAFT, id: 'b', title: 'Bravo', status: 'DISPATCHED', ordinal: 3 },
+      { ...SPEC_DRAFT, id: 'c', title: 'Charlie', status: 'APPROVED', ordinal: 2 },
+      { ...SPEC_DRAFT, id: 'd', title: 'Delta', status: 'DRAFT', ordinal: 1 },
     ]);
     renderRoutes(controltowerRoutes, { path });
     await screen.findByText('Delta');
@@ -189,7 +216,7 @@ describe('specifications', () => {
   it('offers the next draft after approving one, and shows unknown relations as plain IDs', async () => {
     ct.listControlTowerSpecs.mockResolvedValue([
       { ...SPEC_DRAFT, interviewId: 'gone', dependsOn: ['ghost'] },
-      { ...SPEC_DRAFT, id: 's9', title: 'Second draft', specPath: 'second.md' },
+      { ...SPEC_DRAFT, id: 's9', title: 'Second draft', ordinal: 9 },
     ]);
     ct.approveControlTowerSpec.mockResolvedValue({ ...SPEC_DRAFT, status: 'APPROVED' });
     renderRoutes(controltowerRoutes, { path });
@@ -210,14 +237,14 @@ describe('specifications', () => {
     renderRoutes(controltowerRoutes, { path });
     fireEvent.click(await screen.findByText('Logout'));
     fireEvent.click(await screen.findByRole('button', { name: 'Copy branch name' }));
-    expect(writeText).toHaveBeenCalledWith('spec/s2');
+    expect(writeText).toHaveBeenCalledWith('spec/002-logout');
     expect(await screen.findAllByText('Copied')).not.toHaveLength(0);
   });
 
   it('lists drafts after the drafts they depend on', async () => {
     ct.listControlTowerSpecs.mockResolvedValue([
-      { ...SPEC_DRAFT, id: 'a', title: 'Alpha', specPath: '001-a/spec.md', dependsOn: ['b'] },
-      { ...SPEC_DRAFT, id: 'b', title: 'Bravo', specPath: '002-b/spec.md', dependsOn: [] },
+      { ...SPEC_DRAFT, id: 'a', title: 'Alpha', ordinal: 1, dependsOn: ['b'] },
+      { ...SPEC_DRAFT, id: 'b', title: 'Bravo', ordinal: 2, dependsOn: [] },
     ]);
     renderRoutes(controltowerRoutes, { path });
     await screen.findByText('Alpha');
@@ -227,8 +254,8 @@ describe('specifications', () => {
 
   describe('bulk approval', () => {
     const drafts = [
-      { ...SPEC_DRAFT, id: 'a', title: 'Alpha', specPath: '001-a/spec.md', dependsOn: ['b'] },
-      { ...SPEC_DRAFT, id: 'b', title: 'Bravo', specPath: '002-b/spec.md', dependsOn: [] },
+      { ...SPEC_DRAFT, id: 'a', title: 'Alpha', ordinal: 1, dependsOn: ['b'] },
+      { ...SPEC_DRAFT, id: 'b', title: 'Bravo', ordinal: 2, dependsOn: [] },
     ];
 
     it('approves the selected drafts in dependency order after one confirmation', async () => {
@@ -239,7 +266,7 @@ describe('specifications', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Approve selected (2)' }));
       fireEvent.click(await screen.findByTestId('confirm-action-confirm'));
       expect(await screen.findByText(/2 specs pushed to Git/)).toBeInTheDocument();
-      expect(ct.approveControlTowerSpec.mock.calls.map(([id]) => id)).toEqual(['b', 'a']);
+      expect(ct.approveControlTowerSpec.mock.calls.map(([, id]) => id)).toEqual(['b', 'a']);
     });
 
     it('unticks a draft and clears the selection again', async () => {
@@ -266,7 +293,7 @@ describe('specifications', () => {
       fireEvent.click(await screen.findByTestId('confirm-action-confirm'));
       expect(await screen.findByText(/1 spec pushed to Git/)).toBeInTheDocument();
       expect(ct.approveControlTowerSpec).toHaveBeenCalledTimes(1);
-      expect(ct.approveControlTowerSpec).toHaveBeenCalledWith('a');
+      expect(ct.approveControlTowerSpec).toHaveBeenCalledWith('cp1', 'a');
     });
 
     it('stops at the first failure and says how far it got', async () => {
@@ -290,47 +317,5 @@ describe('specifications', () => {
       await screen.findByText('Alpha');
       expect(screen.queryByLabelText('Select all drafts')).toBeNull();
     });
-  });
-});
-
-describe('reconciling dispatched specs', () => {
-  it('asks the backend and refreshes the specs when one finished', async () => {
-    ct.reconcileControlTowerSpecs.mockResolvedValue([{ ...SPEC_DISPATCHED, status: 'DONE' }]);
-    renderRoutes(controltowerRoutes, { path: '/controltower/specs' });
-    await vi.waitFor(() => expect(ct.reconcileControlTowerSpecs).toHaveBeenCalledWith('r1'));
-    await vi.waitFor(() => expect(ct.listControlTowerSpecs.mock.calls.length).toBeGreaterThan(1));
-    expect(ct.reconcileControlTowerSpecs).toHaveBeenCalledTimes(1);
-  });
-
-  it('checks again periodically while specs are dispatched', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    try {
-      renderRoutes(controltowerRoutes, { path: '/controltower/specs' });
-      await vi.waitFor(() => expect(ct.reconcileControlTowerSpecs).toHaveBeenCalledTimes(1));
-      await vi.advanceTimersByTimeAsync(RECONCILE_INTERVAL_MS);
-      expect(ct.reconcileControlTowerSpecs).toHaveBeenCalledTimes(2);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('stays quiet when the check fails', async () => {
-    ct.reconcileControlTowerSpecs.mockRejectedValue(new Error('cockpit down'));
-    renderRoutes(controltowerRoutes, { path: '/controltower/specs' });
-    await vi.waitFor(() => expect(ct.reconcileControlTowerSpecs).toHaveBeenCalled());
-    expect(screen.queryByText('cockpit down')).toBeNull();
-  });
-
-  it('skips a check while the previous one is still running', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    try {
-      ct.reconcileControlTowerSpecs.mockReturnValue(new Promise(() => undefined));
-      renderRoutes(controltowerRoutes, { path: '/controltower/specs' });
-      await vi.waitFor(() => expect(ct.reconcileControlTowerSpecs).toHaveBeenCalledTimes(1));
-      await vi.advanceTimersByTimeAsync(RECONCILE_INTERVAL_MS);
-      expect(ct.reconcileControlTowerSpecs).toHaveBeenCalledTimes(1);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });

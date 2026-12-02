@@ -32,13 +32,11 @@ The stacks are separate Compose projects that reach each other through ports pub
 | From | To | How |
 | --- | --- | --- |
 | dashboard container | `ai-control-service` | nginx proxies `/api` to `API_UPSTREAM` (default `http://host.docker.internal:9080`) |
-| dashboard container | ControlTower backend | nginx proxies `/controltower-api/x` to `CONTROLTOWER_UPSTREAM` (default `http://host.docker.internal:9180`) as `/api/x`; the prefix avoids a clash with `/api/projects` |
 | browser | Keycloak | `KEYCLOAK_URL` (default `http://localhost:8080`) |
 | Vite dev server | `ai-control-service` | proxy `/api` to `http://localhost:9080` |
-| Vite dev server | ControlTower backend | proxy `/controltower-api` to `http://localhost:9180`, rewritten to `/api` |
 | browser | dashboard and remotes | `localhost:4000` (remotes under `/remotes/<name>/`, proxied to the remote containers) |
 
-Backend somewhere else? Copy `.env.example` to `.env` and override `API_UPSTREAM` / `CONTROLTOWER_UPSTREAM` / `KEYCLOAK_URL`.
+Backend somewhere else? Copy `.env.example` to `.env` and override `API_UPSTREAM` / `KEYCLOAK_URL`.
 
 ## Running
 
@@ -61,7 +59,7 @@ Port `4000` is a registered Keycloak redirect URI, so only one of 2a/2b can run 
 
 ### Running without ControlTower
 
-ControlTower is optional. The host skips a remote that is not in its manifest, and the Control Tower nav entry, home widget and settings sections disappear with it. A remote that *is* in the manifest but fails to load is named in a dismissible notice on Home.
+ControlTower's API is part of `ai-control-service` (`/api/discovery-templates`, `/api/projects/{projectId}/discovery/...`); only its remote is optional. The host skips a remote that is not in its manifest, and the Control Tower nav entry and home widget disappear with it. A remote that *is* in the manifest but fails to load is named in a dismissible notice on Home.
 
 ```bash
 # containers: put the five-remote FEDERATION_MANIFEST from .env.example in .env, then start all but ControlTower
@@ -71,7 +69,6 @@ docker compose up -d --build dashboard remote-projects remote-skills-hub remote-
 npm run start:hub:core
 ```
 
-`CONTROLTOWER_UPSTREAM` can stay unset in both cases. Contributors without the `OpenJControlTower` checkout cannot run `nx run api:generate-controltower` or its stale check (CI does).
 
 ## Verification
 

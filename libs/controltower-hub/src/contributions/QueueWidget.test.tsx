@@ -14,30 +14,18 @@ describe('queue widget', () => {
     renderRoutes([{ index: true, element: <W /> }]);
     const link = await screen.findByRole('link', { name: /spec ready to dispatch/ });
     expect(link).toHaveAttribute('href', '/controltower/queue');
-    expect(ct.getControlTowerQueueProposal).toHaveBeenCalledWith('r1', expect.anything());
+    expect(ct.getControlTowerQueueProposal).toHaveBeenCalledWith('cp1', expect.anything());
   });
 
   it('asks for a project', async () => {
     const W = await Widget();
     renderWith(<W />, { project: null });
     expect(await screen.findByTestId('controltower-widget-no-project')).toBeInTheDocument();
-    expect(ct.getControlTowerProjectByCockpitProject).not.toHaveBeenCalled();
+    expect(ct.getControlTowerQueueProposal).not.toHaveBeenCalled();
   });
 
-  it('says when the project has no repository', async () => {
+  it('retries a failed load', async () => {
     const W = await Widget();
-    ct.getControlTowerProjectByCockpitProject.mockResolvedValue(null);
-    renderWith(<W />);
-    expect(await screen.findByText('No repository is linked to this project.')).toBeInTheDocument();
-  });
-
-  it('retries a failed load, for either request', async () => {
-    const W = await Widget();
-    ct.getControlTowerProjectByCockpitProject.mockRejectedValueOnce(new Error('x'));
-    const first = renderRoutes([{ index: true, element: <W /> }]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
-    expect(await screen.findByRole('link')).toBeInTheDocument();
-    first.unmount();
     ct.getControlTowerQueueProposal.mockRejectedValueOnce(new Error('x'));
     renderRoutes([{ index: true, element: <W /> }]);
     fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
@@ -46,7 +34,7 @@ describe('queue widget', () => {
 
   it('shows a muted unavailable state, not an error card, when the backend is down', async () => {
     const W = await Widget();
-    ct.getControlTowerProjectByCockpitProject.mockRejectedValue(
+    ct.getControlTowerQueueProposal.mockRejectedValue(
       new ApiError('down', 502, 'SERVICE_UNAVAILABLE'),
     );
     renderRoutes([{ index: true, element: <W /> }]);

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { controltowerRoutes } from '../mock/controltowerRoutes';
 import { MockError, type Rec } from '../mock/store';
 
-function call(method: string, path: string, body: Rec = {}, query = '') {
+function call(method: string, path: string, body: Rec = {}) {
   for (const [m, pattern, handler] of controltowerRoutes) {
-    const match = m === method ? pattern.exec(`/controltower-api${path}`) : null;
+    const match = m === method ? pattern.exec(`/api${path}`) : null;
     if (match) {
       return handler({
         p: match.slice(1).map(decodeURIComponent),
-        query: new URLSearchParams(query),
+        query: new URLSearchParams(),
         body,
       }) as never as Rec & Rec[];
     }
@@ -16,96 +16,96 @@ function call(method: string, path: string, body: Rec = {}, query = '') {
   throw new Error(`no route ${method} ${path}`);
 }
 
-const repoBody = { name: 'Repo', gitUrl: 'https://git.test/r.git', cockpitProjectId: 'p1' };
-
 describe('ControlTower mock routes', () => {
-  it('manages repositories', () => {
-    expect(call('GET', '/projects')).toEqual([]);
-    expect(call('POST', '/projects/connection-check')).toMatchObject({ outcome: 'OK' });
-    const created = call('POST', '/projects', {
-      ...repoBody,
-      credentialType: 'HTTPS_TOKEN',
-      gitUsername: 'u',
-      secret: 's',
-      defaultBranch: 'dev',
-      workflowId: 'w',
+  it('manages templates and protects built-in ones', () => {
+    const templates = call('GET', '/discovery-templates');
+    expect(templates.length).toBeGreaterThan(0);
+    const created = call('POST', '/discovery-templates', {
+      name: 'T',
+      kind: 'FEATURE',
+      questions: [],
     });
-    expect(created).toMatchObject({ hasSecret: true, defaultBranch: 'dev', gitUsername: 'u' });
-    expect(() => call('POST', '/projects', repoBody)).toThrow(MockError);
-    expect(call('GET', '/projects', {}, 'cockpitProjectId=p1')).toHaveLength(1);
-    // A project without a repository gets a linked mock one on first lookup, once.
-    const linked = call('GET', '/projects', {}, 'cockpitProjectId=zzz');
-    expect(linked).toHaveLength(1);
-    expect(linked[0]).toMatchObject({ name: 'zzz-repo', cockpitProjectId: 'zzz' });
-    expect(call('GET', '/projects', {}, 'cockpitProjectId=zzz')).toHaveLength(1);
-    const updated = call('PUT', `/projects/${String(created.id)}`, { name: 'Renamed', gitUrl: '' });
-    expect(updated).toMatchObject({
-      name: 'Renamed',
-      gitUrl: null,
-      defaultBranch: 'main',
-      hasSecret: false,
-    });
-    expect(() => call('PUT', '/projects/nope', {})).toThrow(MockError);
-  });
-
-  it('manages templates', () => {
-    expect(call('GET', '/templates').length).toBeGreaterThan(0);
-    expect(call('POST', '/templates', { name: 'T', kind: 'FEATURE', questions: [] })).toMatchObject(
-      { name: 'T' },
-    );
-    expect(call('GET', '/spec-templates')[0]).toMatchObject({ defaultTemplate: true });
-    expect(call('POST', '/spec-templates', { name: 'S', content: 'c' })).toMatchObject({
+    expect(created).toMatchObject({ name: 'T' });
+    expect(
+      call('PUT', `/discovery-templates/${String(created.id)}`, { name: 'U', questions: [] }),
+    ).toMatchObject({ name: 'U', builtIn: false });
+    expect(call('DELETE', `/discovery-templates/${String(created.id)}`)).toBeNull();
+    const builtIn = { ...(templates[0] as Rec) };
+    (templates[0] as Rec).builtIn = true;
+    expect(() => call('PUT', `/discovery-templates/${String(builtIn.id)}`, {})).toThrow(MockError);
+    expect(() => call('DELETE', `/discovery-templates/${String(builtIn.id)}`)).toThrow(MockError);
+    (templates[0] as Rec).builtIn = builtIn.builtIn;
+    expect(call('GET', '/discovery-spec-templates')[0]).toMatchObject({ defaultTemplate: true });
+    expect(call('POST', '/discovery-spec-templates', { name: 'S', content: 'c' })).toMatchObject({
       defaultTemplate: false,
+      builtIn: false,
     });
   });
 
-  it('runs an interview through to approved, dispatched and done specs', () => {
-    const started = call('POST', '/interviews', {
-      projectId: 'p1',
+  it('seeds a project on first use with specs in every status', () => {
+    const specs = call('GET', '/projects/seeded/discovery/specs');
+    expect(new Set(specs.map((s: Rec) => s.status))).toEqual(
+      new Set(['DRAFT', 'APPROVED', 'DISPATCHED', 'DONE']),
+    );
+    expect(specs.find((s: Rec) => s.status === 'DRAFT')?.specFile).toBeUndefined();
+    expect(call('GET', '/projects/seeded/discovery/interviews')).toHaveLength(3);
+    // A second read does not seed again.
+    expect(call('GET', '/projects/seeded/discovery/specs')).toHaveLength(specs.length);
+    // The webhooks spec stands for a branch that is not merged yet: dispatch stops there.
+    const outcomes = call('POST', '/projects/seeded/discovery/dispatch', { workflowId: 'wf' });
+    expect(outcomes.at(-1)).toMatchObject({ result: 'NOT_ON_BASE_BRANCH' });
+  });
+
+  it('runs an interview through to an approved and dispatched spec', () => {
+    const project = '/projects/p1/discovery';
+    const started = call('POST', `${project}/interviews`, {
       templateId: 'tpl-project',
       featureRequest: 'F',
     });
-    expect(started).toMatchObject({ status: 'ACTIVE', title: 'F' });
-    expect(
-      call('POST', '/interviews', { projectId: 'p1', templateId: 'tpl-project' }),
-    ).toMatchObject({
+    expect(started).toMatchObject({ status: 'ACTIVE', title: 'F', projectId: 'p1' });
+    expect(call('POST', `${project}/interviews`, { templateId: 'tpl-project' })).toMatchObject({
       title: 'New project',
     });
-    expect(() => call('POST', '/interviews', { templateId: 'missing' })).toThrow(MockError);
+    expect(() => call('POST', `${project}/interviews`, { templateId: 'missing' })).toThrow(
+      MockError,
+    );
     const id = String(started.id);
-    expect(call('GET', `/interviews/${id}`)).toMatchObject({ id });
-    expect(call('GET', '/projects/p1/interviews')).toHaveLength(2);
+    expect(call('GET', `${project}/interviews/${id}`)).toMatchObject({ id });
+    expect(() => call('GET', `/projects/other/discovery/interviews/${id}`)).toThrow(MockError);
 
-    // The template has several questions: the interview stays ACTIVE until the last one is answered.
-    const questionCount = (call('GET', '/templates') as Rec[]).find((t) => t.id === 'tpl-project')
-      ?.questions as unknown[];
-    let done = call('POST', `/interviews/${id}/answers`, { answer: 'a' });
+    const questionCount = (call('GET', '/discovery-templates') as Rec[]).find(
+      (t) => t.id === 'tpl-project',
+    )?.questions as unknown[];
+    let done = call('POST', `${project}/interviews/${id}/answers`, { answer: 'a' });
     expect(done).toMatchObject({ status: 'ACTIVE' });
     for (let i = 1; i < questionCount.length; i += 1) {
-      done = call('POST', `/interviews/${id}/answers`, { answer: 'a' });
+      done = call('POST', `${project}/interviews/${id}/answers`, { answer: 'a' });
     }
     expect(done).toMatchObject({ status: 'COMPLETE', currentQuestion: '' });
-    expect(done.answers).toHaveLength(questionCount.length);
 
-    const [spec] = call('POST', `/interviews/${id}/generate`) as unknown as Rec[];
-    const specId = String(spec?.id);
-    expect(call('GET', '/projects/p1/specs')).toHaveLength(1);
-    expect(call('GET', '/projects/p1/queue/proposal')).toEqual([]);
-    expect(call('GET', '/projects/p1/graph')).toMatchObject({ nodes: [{ ready: false }] });
-
-    expect(call('POST', `/specs/${specId}/approve`)).toMatchObject({ status: 'APPROVED' });
-    expect(call('GET', '/projects/p1/graph')).toMatchObject({ nodes: [{ ready: true }] });
-    expect(call('GET', '/projects/p1/queue/proposal')).toHaveLength(1);
-    expect(call('POST', '/projects/p1/queue/dispatch')).toEqual([{ specId, result: 'DISPATCHED' }]);
-    expect(call('POST', `/specs/${specId}/complete`)).toMatchObject({ status: 'DONE' });
-    expect(() => call('POST', '/specs/nope/approve')).toThrow(MockError);
-  });
-
-  it('reads, saves and tests the policy settings', () => {
-    expect(call('GET', '/settings')).toMatchObject({ editable: true, policy: { enabled: false } });
-    expect(call('PUT', '/settings/policy', { enabled: true })).toMatchObject({
-      policy: { enabled: true },
+    expect(call('POST', `${project}/interviews/${id}/generate`)).toMatchObject({
+      status: 'GENERATED',
     });
-    expect(call('POST', '/settings/policy/test')).toMatchObject({ reachable: true });
+    const generated = call('GET', `${project}/specs`).find((s: Rec) => s.interviewId === id) as Rec;
+    const specId = String(generated.id);
+    expect(call('GET', `${project}/graph`).nodes).toContainEqual(
+      expect.objectContaining({ id: specId, ready: false }),
+    );
+
+    const approved = call('POST', `${project}/specs/${specId}/approve`);
+    expect(approved).toMatchObject({ status: 'APPROVED' });
+    expect(String(approved.specFile)).toMatch(/^\d{3}-.+\/spec\.md$/);
+    expect(String(approved.pullRequestUrl)).toContain(String(approved.branch));
+    expect(call('GET', `${project}/dispatch-proposal`)).toContainEqual(
+      expect.objectContaining({ specId, specFile: approved.specFile }),
+    );
+    // Let the seeded spec that simulates an unmerged branch through, so dispatch reaches the new one.
+    for (const seeded of call('GET', `${project}/specs`) as Rec[]) {
+      if (seeded.slug === 'webhooks') seeded.status = 'DONE';
+    }
+    expect(call('POST', `${project}/dispatch`, { workflowId: 'wf' })).toContainEqual(
+      expect.objectContaining({ specId, result: 'QUEUED' }),
+    );
+    expect(() => call('POST', `${project}/specs/nope/approve`)).toThrow(MockError);
   });
 });

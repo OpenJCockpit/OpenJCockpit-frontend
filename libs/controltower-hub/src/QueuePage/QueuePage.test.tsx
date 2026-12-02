@@ -1,15 +1,16 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import * as api from '@openjcockpit/api';
+import { chooseOption, optionLabels } from '@openjcockpit/ui/testing';
 import { controltowerRoutes } from '../controltowerRoutes';
 import { ct, renderRoutes, SPEC_DISPATCHED, SPEC_DRAFT } from '../testUtils';
 
 describe('dispatch queue', () => {
   const path = '/controltower/queue';
 
-  /** Ticks the merged checkbox and confirms the dialog. */
+  /** Waits for the workflows, then confirms the dialog. */
   async function dispatchThroughDialog() {
-    fireEvent.click(await screen.findByRole('checkbox'));
-    const button = screen.getByRole('button', { name: 'Dispatch ready specs' });
+    const button = await screen.findByRole('button', { name: 'Dispatch ready specs' });
     await waitFor(() => expect(button).toBeEnabled());
     fireEvent.click(button);
     const dialog = await screen.findByRole('dialog');
@@ -17,24 +18,41 @@ describe('dispatch queue', () => {
     return dialog;
   }
 
-  it('names the branches to merge before dispatch', async () => {
-    renderRoutes(controltowerRoutes, { path });
-    expect(await screen.findByText(/Branches to merge first:/)).toHaveTextContent('spec/s2');
-    expect(screen.getByText(/Approving only pushes a branch/)).toBeInTheDocument();
-  });
+  const workflowSelect = () => screen.findByRole('combobox', { name: /Workflow/ });
 
-  it('dispatches only after the branches are confirmed as merged', async () => {
-    ct.dispatchControlTowerSpecs.mockResolvedValue([{ specId: 's2', result: 'DISPATCHED' }]);
+  it('dispatches to the spec queue with the implementation workflow by default', async () => {
+    ct.dispatchControlTowerSpecs.mockResolvedValue([
+      { specId: 's2', result: 'QUEUED', queueItemId: 'q1' },
+    ]);
     renderRoutes(controltowerRoutes, { path });
-    const button = await screen.findByRole('button', { name: 'Dispatch ready specs' });
-    expect(button).toBeDisabled();
+    await waitFor(async () => expect(await workflowSelect()).toHaveTextContent('Implement spec'));
+    expect(optionLabels(await workflowSelect())).toEqual(['Other workflow', 'Implement spec']);
     await dispatchThroughDialog();
-    expect(await screen.findByText('Dispatched')).toBeInTheDocument();
-    expect(ct.dispatchControlTowerSpecs).toHaveBeenCalledWith('r1', true);
+    expect(await screen.findByText('Queued')).toBeInTheDocument();
+    expect(ct.dispatchControlTowerSpecs).toHaveBeenCalledWith('cp1', 'wf-spec-implement');
     expect(screen.getByRole('link', { name: 'Open the spec queue' })).toHaveAttribute(
       'href',
       '/spec-queue',
     );
+  });
+
+  it('dispatches with the workflow the user picks', async () => {
+    ct.dispatchControlTowerSpecs.mockResolvedValue([]);
+    renderRoutes(controltowerRoutes, { path });
+    await waitFor(async () => expect(await workflowSelect()).toHaveTextContent('Implement spec'));
+    chooseOption(await workflowSelect(), 'Other workflow');
+    await dispatchThroughDialog();
+    await waitFor(() =>
+      expect(ct.dispatchControlTowerSpecs).toHaveBeenCalledWith('cp1', 'wf-other'),
+    );
+  });
+
+  it('falls back to the first workflow without the implementation workflow', async () => {
+    vi.mocked(api.listWorkflows).mockResolvedValue([
+      { id: 'wf-only', name: 'Only', projectName: '', promptRequired: false },
+    ] as unknown as api.WorkflowDefinition[]);
+    renderRoutes(controltowerRoutes, { path });
+    await waitFor(async () => expect(await workflowSelect()).toHaveTextContent('Only'));
   });
 
   it('shows why a dispatch failed', async () => {
@@ -61,14 +79,14 @@ describe('dispatch queue', () => {
   });
 
   it('explains why the dispatch is disabled', async () => {
-    renderRoutes(controltowerRoutes, { path });
-    expect(
-      await screen.findByText(/Confirm that the spec branches are merged/),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox'));
-    await waitFor(() =>
-      expect(screen.queryByText(/Confirm that the spec branches are merged/)).toBeNull(),
-    );
+    vi.mocked(api.listWorkflows).mockResolvedValue([]);
+    const first = renderRoutes(controltowerRoutes, { path });
+    expect(await screen.findByText(/No workflow can run specs/)).toBeInTheDocument();
+    first.unmount();
+    vi.mocked(api.listWorkflowGroups).mockRejectedValue(new Error('down'));
+    const second = renderRoutes(controltowerRoutes, { path });
+    expect(await screen.findByText('Failed to load the workflows.')).toBeInTheDocument();
+    second.unmount();
     ct.getControlTowerQueueProposal.mockResolvedValue([]);
     renderRoutes(controltowerRoutes, { path });
     expect((await screen.findAllByText(/no spec is ready yet/))[0]).toBeInTheDocument();
@@ -76,24 +94,26 @@ describe('dispatch queue', () => {
 
   it('lists the specs that will be sent in the confirmation', async () => {
     renderRoutes(controltowerRoutes, { path });
-    fireEvent.click(await screen.findByRole('checkbox'));
-    const button = screen.getByRole('button', { name: 'Dispatch ready specs' });
+    const button = await screen.findByRole('button', { name: 'Dispatch ready specs' });
     await waitFor(() => expect(button).toBeEnabled());
     fireEvent.click(button);
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Logout')).toBeInTheDocument();
-    expect(within(dialog).getByText(/sends 1 spec/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/adds 1 spec to the spec queue/)).toBeInTheDocument();
     expect(ct.dispatchControlTowerSpecs).not.toHaveBeenCalled();
   });
 
-  it('shows one row per spec and warns only about UNKNOWN outcomes', async () => {
+  it('shows one row per spec with the result and its reason', async () => {
     ct.listControlTowerSpecs.mockResolvedValue([SPEC_DRAFT, SPEC_DISPATCHED]);
     ct.dispatchControlTowerSpecs.mockResolvedValue([
-      { specId: 's2', result: 'DISPATCHED' },
-      { specId: 's1', result: 'UNKNOWN' },
+      { specId: 's2', result: 'QUEUED', queueItemId: 'q1' },
+      {
+        specId: 's1',
+        result: 'NOT_ON_BASE_BRANCH',
+        message: 'merge branch spec/001-login first',
+      },
     ]);
     renderRoutes(controltowerRoutes, { path });
-    expect(screen.queryByText(/never automatically retried/)).toBeNull();
     await dispatchThroughDialog();
     const status = await waitFor(() => {
       const found = screen.getAllByRole('status').find((el) => el.querySelector('li'));
@@ -103,15 +123,15 @@ describe('dispatch queue', () => {
     const rows = within(status).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent('Logout');
-    expect(rows[0]).toHaveTextContent('Dispatched');
+    expect(rows[0]).toHaveTextContent('Queued');
     expect(rows[1]).toHaveTextContent('Login page');
-    expect(rows[1]).toHaveTextContent('Unknown');
-    expect(screen.getByText(/never automatically retried/)).toBeInTheDocument();
+    expect(rows[1]).toHaveTextContent('Not merged yet');
+    expect(rows[1]).toHaveTextContent('merge branch spec/001-login first');
   });
 
   it('keeps the last outcomes after leaving the page and links each to its spec', async () => {
     ct.listControlTowerSpecs.mockResolvedValue([SPEC_DRAFT, SPEC_DISPATCHED]);
-    ct.dispatchControlTowerSpecs.mockResolvedValue([{ specId: 's2', result: 'DISPATCHED' }]);
+    ct.dispatchControlTowerSpecs.mockResolvedValue([{ specId: 's2', result: 'QUEUED' }]);
     const first = renderRoutes(controltowerRoutes, { path });
     await dispatchThroughDialog();
     const link = await screen.findByRole('link', { name: 'Logout' });
@@ -120,7 +140,7 @@ describe('dispatch queue', () => {
 
     renderRoutes(controltowerRoutes, { path });
     expect(await screen.findByRole('link', { name: 'Logout' })).toBeInTheDocument();
-    expect(screen.getByText('Dispatched')).toBeInTheDocument();
+    expect(screen.getByText('Queued')).toBeInTheDocument();
   });
 
   it('lists approved specs that wait on a predecessor', async () => {
@@ -156,24 +176,19 @@ describe('dispatch queue', () => {
     expect(within(section).getByRole('link', { name: 'ghost' })).toBeInTheDocument();
   });
 
-  it('lists every branch to merge and any other outcome as neutral', async () => {
+  it('shows a refused spec as neutral and an unknown result by its code', async () => {
     ct.getControlTowerQueueProposal.mockResolvedValue([
-      { specId: 's2', title: 'Logout', path: 'specs/logout.md', priority: 1, reason: 'ok' },
-      { specId: 's1', title: 'Login page', path: 'specs/login.md', priority: 2, reason: 'ok' },
-      { specId: 's4', title: 'Other', path: 'specs/other.md', priority: 3, reason: 'ok' },
+      { specId: 's2', title: 'Logout', specFile: '002-logout/spec.md', priority: 1, reason: 'ok' },
     ]);
-    ct.listControlTowerSpecs.mockResolvedValue([
-      SPEC_DRAFT,
-      SPEC_DISPATCHED,
-      { ...SPEC_DRAFT, id: 's4', title: 'Other', branch: 'spec/s4' },
+    ct.dispatchControlTowerSpecs.mockResolvedValue([
+      { specId: 's2', result: 'REJECTED', message: 'WORKFLOW_NOT_FOUND: Workflow not found' },
+      { specId: 's9', result: 'SOMETHING_NEW' },
     ]);
-    ct.dispatchControlTowerSpecs.mockResolvedValue([{ specId: 's2', result: 'REJECTED' }]);
     renderRoutes(controltowerRoutes, { path });
-    expect(await screen.findByText(/Branches to merge first:/)).toHaveTextContent(
-      'spec/s2, spec/s4',
-    );
     await dispatchThroughDialog();
-    expect(await screen.findByText('REJECTED')).toBeInTheDocument();
+    expect(await screen.findByText('Refused')).toBeInTheDocument();
+    expect(screen.getByText('SOMETHING_NEW')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 's9' })).toBeInTheDocument();
   });
 
   it('shows no earlier outcomes when the browser storage cannot be read', async () => {

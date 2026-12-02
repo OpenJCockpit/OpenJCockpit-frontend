@@ -143,6 +143,18 @@ describe('templates', () => {
     );
   });
 
+  it('edits a question that has no completion criteria', async () => {
+    ct.listControlTowerTemplates.mockResolvedValue([
+      {
+        ...FEATURE_TEMPLATE,
+        questions: [{ id: 'q1', text: 'Why?', required: true, maxFollowUps: 1 }],
+      },
+    ]);
+    renderRoutes(controltowerRoutes, { path });
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Feature' }));
+    expect(await screen.findByRole('textbox', { name: /Completion criteria/ })).toHaveValue('');
+  });
+
   it('resets the form when the template being edited is deleted', async () => {
     ct.listControlTowerTemplates.mockResolvedValue([
       { ...FEATURE_TEMPLATE, questions: sampleQuestions('FEATURE') },

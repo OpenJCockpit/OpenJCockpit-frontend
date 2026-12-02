@@ -1,26 +1,24 @@
 import { Suspense } from 'react';
-import { Link, NavLink, Outlet, useMatch, useNavigate } from 'react-router';
+import { NavLink, Outlet, useMatch, useNavigate } from 'react-router';
 import { DASHBOARD_PATH, useHubHeader, useHubProject } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import {
   HubPage,
   Skeleton,
-  StatusChip,
   StatusMessage,
   TabNav,
   cx,
   tabActiveClass,
   tabClass,
 } from '@openjcockpit/ui';
-import { useOptionalControlTowerRepository } from '../hooks';
 import { pageUrl, pages } from '../pages';
-import { CONTROLTOWER_REPOSITORY_SETTINGS_PATH, CONTROLTOWER_ROUTE } from '../routePaths';
+import { CONTROLTOWER_ROUTE } from '../routePaths';
 import { ToastProvider } from '../ToastContext';
 import { useWriteAccess } from '../useWriteAccess';
 import { PageTabBadge } from './PageTabBadge';
 import styles from './ControlTowerShell.module.scss';
 
-/** Stands in for a lazy page or the repository lookup, shaped like a panel so the layout does not jump. */
+/** Stands in for a lazy page, shaped like a panel so the layout does not jump. */
 function PageSkeleton() {
   const { t } = useTranslation('controltower');
   return (
@@ -40,8 +38,7 @@ export function ControlTowerShell() {
   const header = useHubHeader();
   const project = useHubProject().selected;
   const onOverview = useMatch(CONTROLTOWER_ROUTE) !== null;
-  const repository = useOptionalControlTowerRepository().data;
-  const repositoryId = repository?.id;
+  const projectId = project?.id;
   const canWrite = useWriteAccess();
 
   return (
@@ -67,18 +64,12 @@ export function ControlTowerShell() {
               }
             >
               {t(`tabs.${page.tabKey}`)}
-              {repositoryId && <PageTabBadge tabKey={page.tabKey} repositoryId={repositoryId} />}
+              {projectId && <PageTabBadge tabKey={page.tabKey} projectId={projectId} />}
             </NavLink>
           ))}
         </TabNav>
       }
     >
-      {repository && !onOverview && (
-        <div className={styles.repository}>
-          <StatusChip label={repository.name} kind="neutral" />
-          <Link to={CONTROLTOWER_REPOSITORY_SETTINGS_PATH}>{t('repositorySettings')}</Link>
-        </div>
-      )}
       {!canWrite && !onOverview && <StatusMessage>{t('readOnly')}</StatusMessage>}
       <ToastProvider>
         <Suspense fallback={<PageSkeleton />}>

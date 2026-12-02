@@ -2,10 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   answerControlTowerInterview,
   approveControlTowerSpec,
-  checkControlTowerConnection,
-  completeControlTowerSpec,
-  CONTROLTOWER_API_PREFIX,
-  createControlTowerProject,
   createControlTowerSpecTemplate,
   createControlTowerTemplate,
   deleteControlTowerTemplate,
@@ -13,22 +9,14 @@ import {
   generateControlTowerSpecs,
   getControlTowerGraph,
   getControlTowerInterview,
-  getControlTowerProjectByCockpitProject,
   getControlTowerQueueProposal,
-  getControlTowerSettings,
   listControlTowerInterviews,
-  reconcileControlTowerSpecs,
-  listControlTowerProjects,
   listControlTowerSpecs,
   listControlTowerSpecTemplates,
   listControlTowerTemplates,
-  saveControlTowerPolicy,
   startControlTowerInterview,
-  testControlTowerPolicy,
-  updateControlTowerProject,
   updateControlTowerTemplate,
 } from './controltowerApi';
-import type { ControlTowerPolicySettings, ControlTowerProjectRequest } from './controltowerTypes';
 
 const mockFetch = vi.fn();
 
@@ -43,24 +31,12 @@ function fail(status: number, body?: unknown) {
   };
 }
 
-const projectRequest: ControlTowerProjectRequest = {
-  name: 'Shop',
-  gitUrl: 'https://git.example/shop.git',
-  credentialType: 'NONE',
-  cockpitProjectId: 'c1',
-  workflowId: 'w1',
-};
-const policy: ControlTowerPolicySettings = {
-  enabled: true,
-  url: 'http://opa:8181',
-  decisionPath: 'openjcontroltower/decision',
-  failOpen: false,
-};
-
 function lastCall() {
   const [url, init] = mockFetch.mock.calls.at(-1)!;
   return { url: url as string, init };
 }
+
+const discovery = '/api/projects/p%201/discovery';
 
 describe('controltowerApi', () => {
   beforeEach(() => {
@@ -70,20 +46,19 @@ describe('controltowerApi', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ['listProjects', () => listControlTowerProjects(), '/projects'],
-    ['listTemplates', () => listControlTowerTemplates(), '/templates'],
-    ['listSpecTemplates', () => listControlTowerSpecTemplates(), '/spec-templates'],
-    ['listInterviews', () => listControlTowerInterviews('p 1'), '/projects/p%201/interviews'],
-    ['getInterview', () => getControlTowerInterview('i/1'), '/interviews/i%2F1'],
-    ['listSpecs', () => listControlTowerSpecs('p1'), '/projects/p1/specs'],
-    ['getGraph', () => getControlTowerGraph('p1'), '/projects/p1/graph'],
-    ['proposal', () => getControlTowerQueueProposal('p1'), '/projects/p1/queue/proposal'],
-    ['settings', () => getControlTowerSettings(), '/settings'],
-  ])('GETs %s through the ControlTower prefix without a body', async (_name, call, path) => {
+    ['listTemplates', () => listControlTowerTemplates(), '/api/discovery-templates'],
+    ['listSpecTemplates', () => listControlTowerSpecTemplates(), '/api/discovery-spec-templates'],
+    ['listInterviews', () => listControlTowerInterviews('p 1'), `${discovery}/interviews`],
+    ['getInterview', () => getControlTowerInterview('p 1', 'i/1'), `${discovery}/interviews/i%2F1`],
+    ['listSpecs', () => listControlTowerSpecs('p 1'), `${discovery}/specs`],
+    ['getGraph', () => getControlTowerGraph('p 1'), `${discovery}/graph`],
+    ['proposal', () => getControlTowerQueueProposal('p 1'), `${discovery}/dispatch-proposal`],
+  ])('GETs %s without a body', async (_name, call, path) => {
     mockFetch.mockResolvedValueOnce(ok([]));
     await call();
     const { url, init } = lastCall();
-    expect(url).toContain(`${CONTROLTOWER_API_PREFIX}${path}`);
+    expect(url).toContain(path);
+    expect(url).not.toContain('controltower-api');
     expect(init.method).toBe('GET');
     expect(init.body).toBeUndefined();
     expect(init.headers['Content-Type']).toBeUndefined();
@@ -96,152 +71,100 @@ describe('controltowerApi', () => {
     expect(lastCall().init.signal).toBe(controller.signal);
   });
 
-  it('returns the repository linked to a Cockpit project, or null', async () => {
-    mockFetch.mockResolvedValueOnce(ok([{ id: 'r1' }]));
-    expect(await getControlTowerProjectByCockpitProject('c 1')).toEqual({ id: 'r1' });
-    expect(lastCall().url).toContain('/controltower-api/projects?cockpitProjectId=c%201');
-    mockFetch.mockResolvedValueOnce(ok([]));
-    expect(await getControlTowerProjectByCockpitProject('c2')).toBeNull();
-  });
-
   it.each([
-    ['createProject', () => createControlTowerProject(projectRequest), 'POST', '/projects'],
-    [
-      'updateProject',
-      () => updateControlTowerProject('r 1', projectRequest),
-      'PUT',
-      '/projects/r%201',
-    ],
-    [
-      'connectionCheck',
-      () => checkControlTowerConnection({ gitUrl: 'https://x', credentialType: 'NONE' }),
-      'POST',
-      '/projects/connection-check',
-    ],
     [
       'createTemplate',
       () => createControlTowerTemplate({ name: 'T', kind: 'FEATURE', questions: [] }),
       'POST',
-      '/templates',
+      '/api/discovery-templates',
     ],
     [
       'updateTemplate',
       () => updateControlTowerTemplate('t 1', { name: 'T', kind: 'FEATURE', questions: [] }),
       'PUT',
-      '/templates/t%201',
+      '/api/discovery-templates/t%201',
     ],
     [
       'createSpecTemplate',
       () => createControlTowerSpecTemplate({ name: 'S', content: '# S' }),
       'POST',
-      '/spec-templates',
+      '/api/discovery-spec-templates',
     ],
     [
       'startInterview',
-      () => startControlTowerInterview({ projectId: 'p1', templateId: 't1' }),
+      () => startControlTowerInterview('p 1', { templateId: 't1' }),
       'POST',
-      '/interviews',
+      `${discovery}/interviews`,
     ],
-    ['answer', () => answerControlTowerInterview('i1', 'yes'), 'POST', '/interviews/i1/answers'],
+    [
+      'answer',
+      () => answerControlTowerInterview('p 1', 'i1', 'yes'),
+      'POST',
+      `${discovery}/interviews/i1/answers`,
+    ],
     [
       'generate',
-      () => generateControlTowerSpecs('i1', { specTemplateId: 's1' }),
+      () => generateControlTowerSpecs('p 1', 'i1', { specTemplateId: 's1' }),
       'POST',
-      '/interviews/i1/generate',
+      `${discovery}/interviews/i1/generate`,
     ],
-    [
-      'dispatch',
-      () => dispatchControlTowerSpecs('p1', true),
-      'POST',
-      '/projects/p1/queue/dispatch',
-    ],
-    ['savePolicy', () => saveControlTowerPolicy(policy), 'PUT', '/settings/policy'],
-    ['testPolicy', () => testControlTowerPolicy(policy), 'POST', '/settings/policy/test'],
+    ['dispatch', () => dispatchControlTowerSpecs('p 1', 'wf-1'), 'POST', `${discovery}/dispatch`],
   ])('sends %s as JSON', async (_name, call, method, path) => {
     mockFetch.mockResolvedValueOnce(ok({}));
     await call();
     const { url, init } = lastCall();
-    expect(url).toContain(`${CONTROLTOWER_API_PREFIX}${path}`);
+    expect(url).toContain(path);
     expect(init.method).toBe(method);
     expect(init.headers['Content-Type']).toBe('application/json');
   });
 
-  it('posts the reconcile request without a body', async () => {
-    mockFetch.mockResolvedValueOnce(ok([]));
-    await reconcileControlTowerSpecs('p1');
-    const { url, init } = lastCall();
-    expect(url).toContain(`${CONTROLTOWER_API_PREFIX}/projects/p1/queue/reconcile`);
-    expect(init.method).toBe('POST');
-    expect(init.body).toBeUndefined();
-  });
-
-  it('sends the answer and the dispatch flag as the body', async () => {
+  it('sends the answer and the dispatch workflow as the body', async () => {
     mockFetch.mockResolvedValueOnce(ok({}));
-    await answerControlTowerInterview('i1', 'yes');
+    await answerControlTowerInterview('p1', 'i1', 'yes');
     expect(JSON.parse(lastCall().init.body)).toEqual({ answer: 'yes' });
     mockFetch.mockResolvedValueOnce(ok([]));
-    await dispatchControlTowerSpecs('p1', false);
-    expect(JSON.parse(lastCall().init.body)).toEqual({ repositoryPublished: false });
+    await dispatchControlTowerSpecs('p1', 'wf-1');
+    expect(JSON.parse(lastCall().init.body)).toEqual({ workflowId: 'wf-1' });
   });
 
   it('generates specs without a body when no template is chosen', async () => {
-    mockFetch.mockResolvedValueOnce(ok([]));
-    await generateControlTowerSpecs('i1');
+    mockFetch.mockResolvedValueOnce(ok({}));
+    await generateControlTowerSpecs('p1', 'i1');
     expect(lastCall().init.body).toBeUndefined();
   });
 
   it('DELETEs a template by its encoded id', async () => {
     mockFetch.mockResolvedValue({ ok: true, status: 204 });
     await deleteControlTowerTemplate('t 1');
-    expect(lastCall().url).toContain('/controltower-api/templates/t%201');
+    expect(lastCall().url).toContain('/api/discovery-templates/t%201');
     expect(lastCall().init.method).toBe('DELETE');
   });
 
-  it('POSTs approve and complete without a body', async () => {
+  it('POSTs an approval without a body', async () => {
     mockFetch.mockResolvedValue(ok({}));
-    await approveControlTowerSpec('s 1');
-    expect(lastCall().url).toContain('/controltower-api/specs/s%201/approve');
+    await approveControlTowerSpec('p 1', 's 1');
+    expect(lastCall().url).toContain(`${discovery}/specs/s%201/approve`);
     expect(lastCall().init.body).toBeUndefined();
-    await completeControlTowerSpec('s1');
-    expect(lastCall().url).toContain('/controltower-api/specs/s1/complete');
   });
 
-  it('keeps the readable reasons of an OPA denial', async () => {
+  it('keeps the code and readable reasons of a policy denial', async () => {
     mockFetch.mockResolvedValueOnce(
-      fail(403, { error: 'Denied by policy: repository not published' }),
+      fail(403, { code: 'POLICY_DENIED', message: 'Denied by policy: too few criteria' }),
     );
-    await expect(approveControlTowerSpec('s1')).rejects.toMatchObject({
-      status: 403,
-      message: 'Denied by policy: repository not published',
-    });
-  });
-
-  it('maps a conflict from the Git job onto an ApiError', async () => {
-    mockFetch.mockResolvedValueOnce(fail(409, { error: 'Branch already exists' }));
-    await expect(approveControlTowerSpec('s1')).rejects.toMatchObject({
+    await expect(approveControlTowerSpec('p1', 's1')).rejects.toMatchObject({
       name: 'ApiError',
-      status: 409,
-      message: 'Branch already exists',
+      status: 403,
+      code: 'POLICY_DENIED',
+      message: 'Denied by policy: too few criteria',
     });
   });
 
   it.each([
-    [
-      'createProject',
-      () => createControlTowerProject(projectRequest),
-      'Failed to add the repository',
-    ],
-    [
-      'updateProject',
-      () => updateControlTowerProject('r1', projectRequest),
-      'Failed to save the repository',
-    ],
-    ['approve', () => approveControlTowerSpec('s1'), 'Failed to approve the spec'],
-    ['dispatch', () => dispatchControlTowerSpecs('p1', true), 'Failed to dispatch'],
-    ['savePolicy', () => saveControlTowerPolicy(policy), 'Failed to save the policy settings'],
-    ['testPolicy', () => testControlTowerPolicy(policy), 'Failed to test the policy settings'],
+    ['approve', () => approveControlTowerSpec('p1', 's1'), 'Failed to approve the spec'],
+    ['dispatch', () => dispatchControlTowerSpecs('p1', 'wf'), 'Failed to dispatch'],
+    ['answer', () => answerControlTowerInterview('p1', 'i1', 'x'), 'Failed to send the answer'],
   ])('%s falls back to a status message when the body has none', async (_n, call, fallback) => {
-    mockFetch.mockResolvedValueOnce(fail(403));
-    await expect(call()).rejects.toMatchObject({ message: `${fallback}: 403`, status: 403 });
+    mockFetch.mockResolvedValueOnce(fail(502));
+    await expect(call()).rejects.toMatchObject({ message: `${fallback}: 502`, status: 502 });
   });
 });

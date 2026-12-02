@@ -18,10 +18,11 @@ import {
 import {
   answerControlTowerInterview,
   generateControlTowerSpecs,
+  listControlTowerSpecs,
   type ControlTowerInterview,
   type ControlTowerQuestion,
 } from '@openjcockpit/api';
-import { useRepositoryMutation, useSpecTemplates, useTemplates } from '../hooks';
+import { useProjectMutation, useSpecTemplates, useTemplates } from '../hooks';
 import { CONTROLTOWER_SPECS_PATH } from '../routePaths';
 import type { SpecsHandoff } from '../SpecsPage/handoff';
 import type { RunAction } from '../useAction';
@@ -29,7 +30,7 @@ import { useWriteAccess } from '../useWriteAccess';
 import styles from './InterviewsPage.module.scss';
 
 interface Props {
-  repositoryId: string;
+  projectId: string;
   interview: ControlTowerInterview;
   run: RunAction;
   onChange: (interview: ControlTowerInterview) => void;
@@ -100,7 +101,7 @@ function InterviewProgress({
 }
 
 /** One interview: the current question with its answer form, or, once complete, the spec generation step. */
-export function InterviewSession({ repositoryId, interview, run, onChange, onClose }: Props) {
+export function InterviewSession({ projectId, interview, run, onChange, onClose }: Props) {
   const { t } = useTranslation('controltower');
   const navigate = useNavigate();
   const canWrite = useWriteAccess();
@@ -108,15 +109,18 @@ export function InterviewSession({ repositoryId, interview, run, onChange, onClo
   const questions = useTemplates().data?.find((c) => c.id === interview.templateId)?.questions;
   const [answer, setAnswer] = useState(() => readDraft(interview.id));
   const [specTemplateId, setSpecTemplateId] = useState('');
-  const send = useRepositoryMutation(repositoryId, (body: { id: string; answer: string }) =>
-    answerControlTowerInterview(body.id, body.answer),
+  const send = useProjectMutation(projectId, (body: { id: string; answer: string }) =>
+    answerControlTowerInterview(projectId, body.id, body.answer),
   );
-  const generate = useRepositoryMutation(repositoryId, (id: string) =>
-    generateControlTowerSpecs(id, specTemplateId ? { specTemplateId } : undefined),
+  const generate = useProjectMutation(projectId, (id: string) =>
+    generateControlTowerSpecs(projectId, id, specTemplateId ? { specTemplateId } : undefined),
   );
-  const busy = send.isPending || generate.isPending;
-  const active = interview.status === 'ACTIVE';
+  const assessing = interview.status === 'ASSESSING';
+  const generating = interview.status === 'GENERATING';
+  const busy = send.isPending || generate.isPending || assessing || generating;
+  const active = interview.status === 'ACTIVE' || assessing;
   const generated = interview.status === 'GENERATED';
+  const specsOfInterview = `${CONTROLTOWER_SPECS_PATH}?interview=${encodeURIComponent(interview.id)}`;
 
   useEffect(() => writeDraft(interview.id, answer), [interview.id, answer]);
 
@@ -137,12 +141,18 @@ export function InterviewSession({ repositoryId, interview, run, onChange, onClo
 
   function onGenerate() {
     void run(async () => {
-      const created = await generate.mutateAsync(interview.id);
+      const next = await generate.mutateAsync(interview.id);
+      onChange(next);
+      // Generated at once (no assistant run to wait for): continue with the new drafts.
+      if (next.status !== 'GENERATED') return;
+      const created = (await listControlTowerSpecs(projectId)).filter(
+        (spec) => spec.interviewId === next.id,
+      );
       const state: SpecsHandoff = {
         draftsCreated: created.length,
         specIds: created.map((spec) => spec.id),
       };
-      void navigate(CONTROLTOWER_SPECS_PATH, { state });
+      void navigate(specsOfInterview, { state });
     });
   }
 
@@ -150,8 +160,19 @@ export function InterviewSession({ repositoryId, interview, run, onChange, onClo
     <div className={styles.session}>
       <StatusChip
         label={`${t(`interviews.status.${interview.status}`)} · ${t(`kind.${interview.kind}`)} · ${t('interviews.answered', { count: interview.answers.length })}`}
-        kind={active ? 'active' : 'done'}
+        kind={active || generating ? 'active' : 'done'}
       />
+      {interview.assistantMessage && (
+        <StatusMessage variant="error" role="alert">
+          {t('interviews.assistantFailed', { reason: interview.assistantMessage })}
+        </StatusMessage>
+      )}
+      {(assessing || generating) && (
+        <StatusMessage role="status">
+          <Icon name="spinner" />{' '}
+          {t(assessing ? 'interviews.assessing' : 'interviews.generatingRun')}
+        </StatusMessage>
+      )}
       {active && questions && <InterviewProgress interview={interview} questions={questions} />}
       <h3>{active ? interview.currentQuestion : t('interviews.completed')}</h3>
       {interview.answers.length > 0 && (
@@ -179,7 +200,7 @@ export function InterviewSession({ repositoryId, interview, run, onChange, onClo
             placeholder={t('interviews.answerPlaceholder')}
           />
           <SpeechInputButtons
-            text={interview.currentQuestion}
+            text={interview.currentQuestion ?? ''}
             labels={{
               speak: t('speech.speak'),
               listening: t('speech.listening'),
@@ -191,7 +212,7 @@ export function InterviewSession({ repositoryId, interview, run, onChange, onClo
           <StatusMessage>{t('interviews.privacy')}</StatusMessage>
           <ActionRow>
             <Button variant="primary" type="submit" disabled={busy || !canWrite}>
-              {send.isPending ? t('interviews.submitting') : t('interviews.submit')}
+              {send.isPending || assessing ? t('interviews.submitting') : t('interviews.submit')}
             </Button>
             <small className={styles.shortcutHint}>
               <Shortcut
@@ -224,15 +245,14 @@ export function InterviewSession({ repositoryId, interview, run, onChange, onClo
           <ActionRow>
             {!generated && (
               <Button variant="primary" disabled={busy || !canWrite} onClick={onGenerate}>
-                <Icon name={generate.isPending ? 'spinner' : 'sparkle'} />{' '}
-                {generate.isPending ? t('interviews.generating') : t('interviews.generate')}
+                <Icon name={generate.isPending || generating ? 'spinner' : 'sparkle'} />{' '}
+                {generate.isPending || generating
+                  ? t('interviews.generating')
+                  : t('interviews.generate')}
               </Button>
             )}
             {generated && (
-              <Link
-                className={buttonClass({ variant: 'primary' })}
-                to={`${CONTROLTOWER_SPECS_PATH}?interview=${encodeURIComponent(interview.id)}`}
-              >
+              <Link className={buttonClass({ variant: 'primary' })} to={specsOfInterview}>
                 {t('interviews.viewSpecs')}
               </Link>
             )}

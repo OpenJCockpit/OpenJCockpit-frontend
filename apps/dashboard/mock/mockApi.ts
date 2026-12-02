@@ -6,7 +6,7 @@ import { routes, type Ctx } from './routes';
 import { MockFile } from './routes/router';
 import { MockError } from './store';
 
-// Dev-only: answers /api/* and /controltower-api/* from an in-memory store so the UI runs without the backend. Enabled by
+// Dev-only: answers /api/* (ControlTower included) from an in-memory store so the UI runs without the backend. Enabled by
 // MOCK_API=1 in vite.config.ts (`npm run start:hub:mock` starts the whole hub that way) and never
 // registered for builds. Endpoints live in routes.ts, state and seed data in store.ts.
 async function readBody(req: IncomingMessage): Promise<Ctx['body']> {
@@ -27,12 +27,7 @@ export function mockApi(): Plugin {
       server.middlewares.use(async (req, res, next) => {
         const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
         const isControl = pathname.startsWith('/__mock/');
-        if (
-          !isControl &&
-          !pathname.startsWith('/api/') &&
-          !pathname.startsWith('/controltower-api/')
-        )
-          return next();
+        if (!isControl && !pathname.startsWith('/api/')) return next();
         res.setHeader('Content-Type', 'application/json');
         const send = (status: number, body: unknown) => {
           res.statusCode = status;

@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router';
+import { useSelectedProject } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import { Panel, PanelBody, PanelHeader, PanelTitle, TwoColumn } from '@openjcockpit/ui';
 import type { ControlTowerInterview } from '@openjcockpit/api';
-import { useRepository } from '../RepositoryGate/RepositoryGate';
 import { ActionFeedback } from '../ActionFeedback';
 import { interviewPath } from '../routePaths';
 import { useAction } from '../useAction';
@@ -12,7 +12,7 @@ import { StartInterviewForm } from './StartInterviewForm';
 /** Adaptive discovery interviews, typed or dictated: start one or open an earlier one on its own screen. */
 export function InterviewsPage() {
   const { t } = useTranslation('controltower');
-  const repository = useRepository();
+  const project = useSelectedProject();
   const navigate = useNavigate();
   const { run, feedback, clear } = useAction();
   const open = (interview: ControlTowerInterview) => void navigate(interviewPath(interview.id));
@@ -25,7 +25,7 @@ export function InterviewsPage() {
         </PanelHeader>
         <PanelBody>
           <ActionFeedback feedback={feedback} onDismiss={clear} />
-          <StartInterviewForm repositoryId={repository.id} run={run} onStarted={open} />
+          <StartInterviewForm projectId={project.id} run={run} onStarted={open} />
         </PanelBody>
       </Panel>
       <Panel>
@@ -33,7 +33,7 @@ export function InterviewsPage() {
           <PanelTitle>{t('interviews.previous')}</PanelTitle>
         </PanelHeader>
         <PanelBody>
-          <InterviewHistory repositoryId={repository.id} onSelect={open} />
+          <InterviewHistory projectId={project.id} onSelect={open} />
         </PanelBody>
       </Panel>
     </TwoColumn>
