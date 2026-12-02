@@ -1,0 +1,11 @@
+.stack {
+  display: grid;
+  gap: 20px;
+}
+
+.accountId {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}

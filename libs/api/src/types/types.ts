@@ -5,6 +5,8 @@ export type {
   ProjectGitCredentialRequest,
   ProjectGitCredentialDto,
   ProjectGitStatusDto,
+  ProjectAccountLinkDto as ProjectAccountLink,
+  ProjectAccountLinkRequest,
   GitConnectionCheckRequest,
   GitConnectionCheckResult,
   AgentEventDto as AgentEvent,

@@ -268,6 +268,10 @@
           "title": "Repository",
           "description": "Git-URL, Branch, Verbindungsstatus und Git-Zugangsdaten des ausgewählten Projekts."
         },
+        "access": {
+          "title": "Zugriff",
+          "description": "Die Keycloak-Konten, die das ausgewählte Projekt öffnen dürfen."
+        },
         "overview": {
           "title": "Einrichtungs-Checkliste des Projekts",
           "description": "Einrichtungs-Checkliste des ausgewählten Projekts."

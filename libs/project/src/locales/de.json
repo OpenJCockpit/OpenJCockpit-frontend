@@ -222,6 +222,37 @@
         "complete": "Eingerichtet",
         "progress": "Einrichtung {{done}}/{{total}}"
       }
+    },
+    "access": {
+      "loading": "Verknüpfte Konten werden geladen…",
+      "empty": "Noch keine Konten verknüpft. Solange kein Konto verknüpft ist, können nur Administratoren dieses Projekt öffnen.",
+      "assignTitle": "Konto verknüpfen",
+      "assignDescription": "Ein verknüpftes Konto kann dieses Projekt mit seinen Rollen aus dem Identity Provider öffnen. Administratoren haben immer Zugriff.",
+      "accountId": "Konto-ID",
+      "accountIdPlaceholder": "z. B. 3f2b8c1e-5d4a-4b6f-9e2d-1a7c8b9d0e1f",
+      "accountIdHint": "Die ID des Benutzers im Identity Provider (Users → Benutzer → ID).",
+      "displayName": "Anzeigename",
+      "displayNamePlaceholder": "Optional, z. B. Koen de Vries",
+      "assign": "Konto verknüpfen",
+      "assigning": "Wird verknüpft…",
+      "linkedTitle": "Verknüpfte Konten",
+      "assignedBy": "Von {{user}} am {{date}}",
+      "revoke": "Zugriff für {{account}} entziehen",
+      "columns": {
+        "account": "Konto",
+        "assigned": "Verknüpft",
+        "actions": "Aktionen"
+      },
+      "confirmRevoke": {
+        "title": "Zugriff für {{account}} entziehen?",
+        "message": "Das Konto kann {{name}} nicht mehr öffnen. Administratoren behalten ihren Zugriff.",
+        "confirm": "Zugriff entziehen"
+      },
+      "errors": {
+        "loadFailed": "Verknüpfte Konten konnten nicht geladen werden.",
+        "assignFailed": "Das Konto konnte nicht verknüpft werden.",
+        "revokeFailed": "Das verknüpfte Konto konnte nicht entfernt werden."
+      }
     }
   }
 }

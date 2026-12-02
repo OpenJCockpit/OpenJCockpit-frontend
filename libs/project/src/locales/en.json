@@ -222,6 +222,37 @@
         "complete": "Set up",
         "progress": "Setup {{done}}/{{total}}"
       }
+    },
+    "access": {
+      "loading": "Loading linked accounts…",
+      "empty": "No accounts are linked yet. Until an account is linked, only administrators can open this project.",
+      "assignTitle": "Link an account",
+      "assignDescription": "A linked account can open this project with the roles it holds in the identity provider. Administrators always have access.",
+      "accountId": "Account ID",
+      "accountIdPlaceholder": "e.g. 3f2b8c1e-5d4a-4b6f-9e2d-1a7c8b9d0e1f",
+      "accountIdHint": "The user's ID in the identity provider (Users → user → ID).",
+      "displayName": "Display name",
+      "displayNamePlaceholder": "Optional, e.g. Koen de Vries",
+      "assign": "Link account",
+      "assigning": "Linking…",
+      "linkedTitle": "Linked accounts",
+      "assignedBy": "By {{user}} on {{date}}",
+      "revoke": "Remove access for {{account}}",
+      "columns": {
+        "account": "Account",
+        "assigned": "Linked",
+        "actions": "Actions"
+      },
+      "confirmRevoke": {
+        "title": "Remove access for {{account}}?",
+        "message": "The account can no longer open {{name}}. Administrators keep their access.",
+        "confirm": "Remove access"
+      },
+      "errors": {
+        "loadFailed": "Failed to load linked accounts.",
+        "assignFailed": "Failed to link the account.",
+        "revokeFailed": "Failed to remove the linked account."
+      }
     }
   }
 }

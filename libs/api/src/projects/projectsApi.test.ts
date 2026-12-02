@@ -2,15 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, setAuthToken } from '../core/http';
 import {
   activateProject,
+  assignProjectAccount,
   checkGitConnection,
   createProject,
   deactivateProject,
   deleteGitCredentials,
   getGitCredentials,
   getGitStatus,
+  listProjectAccountLinks,
   loadAllProjects,
   loadProjects,
   patchNewProject,
+  revokeProjectAccount,
   saveGitCredentials,
   triggerGitCheck,
   updateProject,
@@ -109,6 +112,24 @@ describe('projectsApi', () => {
         method: 'POST',
       },
       { name: 'getGitStatus', call: () => getGitStatus('p1'), url: '/api/projects/p1/git-status' },
+      {
+        name: 'listProjectAccountLinks',
+        call: () => listProjectAccountLinks('p1'),
+        url: '/api/projects/p1/account-links',
+      },
+      {
+        name: 'assignProjectAccount',
+        call: () => assignProjectAccount('p1', { accountId: 'sub-1', displayName: 'Koen' }),
+        url: '/api/projects/p1/account-links',
+        method: 'POST',
+        body: { accountId: 'sub-1', displayName: 'Koen' },
+      },
+      {
+        name: 'revokeProjectAccount',
+        call: () => revokeProjectAccount('p1', 'sub/1'),
+        url: '/api/projects/p1/account-links/sub%2F1',
+        method: 'DELETE',
+      },
       {
         name: 'checkGitConnection',
         call: () => checkGitConnection({ gitUrl: 'https://git.example.com/o/r' }),

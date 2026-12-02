@@ -52,5 +52,17 @@ export const projectsApp: AppDefinition = {
       requiresProject: true,
       component: () => import('./RepositorySettings/RepositorySettings'),
     },
+    {
+      id: 'access',
+      sourceAppId: 'projects',
+      titleKey: 'settings.sections.access.title',
+      descriptionKey: 'settings.sections.access.description',
+      requiredPermissions: [ADMIN_PERMISSION],
+      order: 7,
+      screen: 'project',
+      groupKey: 'settings.groups.project',
+      requiresProject: true,
+      component: () => import('./AccountAccessSettings/AccountAccessSettings'),
+    },
   ],
 };

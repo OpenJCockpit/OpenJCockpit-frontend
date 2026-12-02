@@ -24,6 +24,8 @@ export interface E2eEnv {
   apiBaseUrl: string;
   username: string;
   password: string;
+  adminUsername: string;
+  adminPassword: string;
   readinessTimeoutMs: number;
   litellmBaseUrl: string;
   embabelBaseUrl: string;
@@ -138,6 +140,10 @@ function resolveEnv(): E2eEnv {
     // Local-only seed credential, fixed and documented (CLAUDE.md permits this for seed
     // users). Deliberately different from the shared tony/koen/ricky password (BR-15).
     password: readString('E2E_PASSWORD', 'E2eRunner01!'),
+    // Used only by globalSetup to link the e2e account to the seeded project; no spec runs as
+    // admin. Local-only seed credential of `tony`, documented in the backend repository README.
+    adminUsername: readString('E2E_ADMIN_USERNAME', 'tony'),
+    adminPassword: readString('E2E_ADMIN_PASSWORD', 'Welkom01!'),
     readinessTimeoutMs: readTimeoutMs('E2E_READINESS_TIMEOUT_MS', 120_000),
     litellmBaseUrl,
     embabelBaseUrl,

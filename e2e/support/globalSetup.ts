@@ -11,6 +11,7 @@
 import { env } from './env.js';
 import { waitForHealthUp, waitForHttpStatus } from './readiness.js';
 import { discoveryUrl, requestDirectAccessGrant } from './keycloak.js';
+import { linkE2eAccountToSeededProject } from './projectAccess.js';
 
 /**
  * BR-21 guard: the Vite dev server and the containerised (nginx) app both
@@ -77,10 +78,15 @@ export default async function globalSetup(): Promise<void> {
     );
   }
 
+  // 4. Project access: the e2e user is not an admin, so it only reaches projects
+  //    linked to its account. Link it to the seeded project the specs use.
+  await linkE2eAccountToSeededProject();
+
   banner.push(
     'keycloak-discovery=ready',
     'ai-control-service=UP',
     `identity(${env.username})=verified`,
+    `project-access(${env.username})=linked`,
   );
   console.log(banner.join(' | '));
 }

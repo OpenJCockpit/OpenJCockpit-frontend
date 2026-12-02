@@ -222,6 +222,37 @@
         "complete": "Ingericht",
         "progress": "Inrichting {{done}}/{{total}}"
       }
+    },
+    "access": {
+      "loading": "Gekoppelde accounts laden…",
+      "empty": "Er zijn nog geen accounts gekoppeld. Zolang er geen account is gekoppeld, kunnen alleen beheerders dit project openen.",
+      "assignTitle": "Account koppelen",
+      "assignDescription": "Een gekoppeld account kan dit project openen met de rollen die het in de identity provider heeft. Beheerders hebben altijd toegang.",
+      "accountId": "Account-ID",
+      "accountIdPlaceholder": "bijv. 3f2b8c1e-5d4a-4b6f-9e2d-1a7c8b9d0e1f",
+      "accountIdHint": "De ID van de gebruiker in de identity provider (Users → gebruiker → ID).",
+      "displayName": "Weergavenaam",
+      "displayNamePlaceholder": "Optioneel, bijv. Koen de Vries",
+      "assign": "Account koppelen",
+      "assigning": "Koppelen…",
+      "linkedTitle": "Gekoppelde accounts",
+      "assignedBy": "Door {{user}} op {{date}}",
+      "revoke": "Toegang intrekken voor {{account}}",
+      "columns": {
+        "account": "Account",
+        "assigned": "Gekoppeld",
+        "actions": "Acties"
+      },
+      "confirmRevoke": {
+        "title": "Toegang intrekken voor {{account}}?",
+        "message": "Het account kan {{name}} niet meer openen. Beheerders houden hun toegang.",
+        "confirm": "Toegang intrekken"
+      },
+      "errors": {
+        "loadFailed": "Gekoppelde accounts laden is mislukt.",
+        "assignFailed": "Account koppelen is mislukt.",
+        "revokeFailed": "Gekoppeld account verwijderen is mislukt."
+      }
     }
   }
 }
