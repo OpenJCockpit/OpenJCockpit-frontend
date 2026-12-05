@@ -129,7 +129,13 @@ export function WorkflowOverview({ project, onWorkflowStarted, onViewExecutionTa
               <div>
                 <dt>{t('overview.agents')}</dt>
                 <dd>
-                  {agentSummary(workflow.agentIds, agentIndex, catalogueError !== null, t, tApi)}
+                  {agentSummary(
+                    workflow.agentIds ?? [],
+                    agentIndex,
+                    catalogueError !== null,
+                    t,
+                    tApi,
+                  )}
                 </dd>
               </div>
               <div>

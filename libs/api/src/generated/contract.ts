@@ -1681,11 +1681,8 @@ export interface WorkflowDefinitionDto {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: WorkflowDefinitionDtoMcpToolsItem[];
@@ -1930,11 +1927,8 @@ export type WorkflowExportBundleDtoWorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: WorkflowExportBundleDtoWorkflowsItemMcpToolsItem[];
@@ -7084,11 +7078,8 @@ export type List200Item = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: List200ItemMcpToolsItem[];
@@ -7173,11 +7164,8 @@ export type Create5Body = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Create5BodyMcpToolsItem[];
@@ -7257,11 +7245,8 @@ export type Create5201 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Create5201McpToolsItem[];
@@ -7353,11 +7338,8 @@ export type _Export200WorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: _Export200WorkflowsItemMcpToolsItem[];
@@ -7449,11 +7431,8 @@ export type ImportBundleBodyWorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: ImportBundleBodyWorkflowsItemMcpToolsItem[];
@@ -7580,11 +7559,8 @@ export type Get4200 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Get4200McpToolsItem[];
@@ -7664,11 +7640,8 @@ export type Update5Body = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Update5BodyMcpToolsItem[];
@@ -7748,11 +7721,8 @@ export type Update5200 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
+  /** Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. */
+  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Update5200McpToolsItem[];

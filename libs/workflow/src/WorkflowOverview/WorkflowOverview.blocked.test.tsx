@@ -158,14 +158,17 @@ describe('WorkflowOverview — BLOCKED start outcomes and agent visibility (work
     expect(screen.getByText('Requirement Agent, unknown-agent (unrecognised)')).toBeInTheDocument();
   });
 
-  it('T-F6: still renders None for a workflow with no agents configured', async () => {
-    const workflow: WorkflowDefinition = { ...WORKFLOW, agentIds: [] };
-    vi.mocked(workflowApi.listWorkflows).mockResolvedValue([workflow]);
+  it.each([[[]], [undefined]])(
+    'T-F6: renders None for a workflow whose graph projects no agents (%j)',
+    async (agentIds) => {
+      const workflow: WorkflowDefinition = { ...WORKFLOW, agentIds };
+      vi.mocked(workflowApi.listWorkflows).mockResolvedValue([workflow]);
 
-    await renderAsync(<WorkflowOverview project={null} />);
-    await screen.findByText('Customer Onboarding');
+      await renderAsync(<WorkflowOverview project={null} />);
+      await screen.findByText('Customer Onboarding');
 
-    const agentsRow = screen.getByText('Agents').closest('div')!;
-    expect(within(agentsRow).getByText('None')).toBeInTheDocument();
-  });
+      const agentsRow = screen.getByText('Agents').closest('div')!;
+      expect(within(agentsRow).getByText('None')).toBeInTheDocument();
+    },
+  );
 });

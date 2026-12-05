@@ -3,19 +3,16 @@ import { candidateOrbTargets } from '@openjcockpit/api';
 import type { AgentDefinition, WorkflowDefinition, WorkflowGroup } from '@openjcockpit/api';
 import { useTranslation } from '@openjcockpit/i18n';
 import { selectedStagesInOrder } from '../../../utils';
-import { AgentPicker } from './AgentPicker';
 import {
   CheckboxField,
   SelectField,
   TextAreaField,
   TextField,
   fieldHintClass,
-  cx,
 } from '@openjcockpit/ui';
 import { EditorForm } from '../../shared/EditorForm';
 import { OrbEditor } from './OrbEditor';
 import type { WorkflowDraft } from './OrbEditor';
-import WorkflowDesignStyles from '../../../WorkflowDesign.module.scss';
 
 interface WorkflowEditorProps {
   isNew: boolean;
@@ -46,11 +43,6 @@ export function WorkflowEditor({
 }: WorkflowEditorProps) {
   const { t } = useTranslation('workflow');
   const { t: tApi } = useTranslation('api');
-  function defaultGatePlacement(agentIds: string[]): string {
-    const ordered = selectedStagesInOrder(availableAgents, agentIds, tApi);
-    return ordered[ordered.length - 1]?.id ?? '';
-  }
-
   const orbCandidates = candidateOrbTargets(form, items, groups);
 
   return (
@@ -104,57 +96,11 @@ export function WorkflowEditor({
         value={form.description}
         onChange={(v) => setForm((f) => ({ ...f, description: v }))}
       />
-      <AgentPicker
-        availableAgents={availableAgents}
-        agentIds={form.agentIds}
-        onChange={(agentIds) => setForm((f) => ({ ...f, agentIds }))}
-      />
-      <CheckboxField
-        label={t('workflowEditor.approvalGate')}
-        hint={t('workflowEditor.approvalGateHint')}
-        checked={form.approvalGate?.enabled ?? false}
-        onChange={(enabled) =>
-          setForm((f) => ({
-            ...f,
-            approvalGate: {
-              enabled,
-              placementStage: enabled
-                ? f.approvalGate?.placementStage || defaultGatePlacement(f.agentIds)
-                : (f.approvalGate?.placementStage ?? ''),
-            },
-          }))
-        }
-      />
-      {form.approvalGate?.enabled && (
-        <div className={WorkflowDesignStyles.workflowDesignFieldFull}>
-          <SelectField
-            id="approval-gate-placement"
-            label={t('workflowEditor.gatePlacement')}
-            aria-describedby="approval-gate-note"
-            value={form.approvalGate.placementStage}
-            onChange={(v) =>
-              setForm((f) => ({
-                ...f,
-                approvalGate: { enabled: true, placementStage: v },
-              }))
-            }
-            options={selectedStagesInOrder(availableAgents, form.agentIds, tApi).map((agent) => ({
-              value: agent.id,
-              label: agent.name,
-            }))}
-          />
-          <p
-            id="approval-gate-note"
-            className={cx(fieldHintClass, WorkflowDesignStyles.approvalGateNote)}
-          >
-            {t('workflowEditor.gateNote')}
-          </p>
-        </div>
-      )}
+      <p className={fieldHintClass}>{t('workflowEditor.graphHint')}</p>
       <OrbEditor
         orbs={form.workflowOrbs ?? []}
         candidates={orbCandidates}
-        stages={selectedStagesInOrder(availableAgents, form.agentIds, tApi)}
+        stages={selectedStagesInOrder(availableAgents, form.agentIds ?? [], tApi)}
         error={orbError}
         onChange={(workflowOrbs) => setForm((f) => ({ ...f, workflowOrbs }))}
       />

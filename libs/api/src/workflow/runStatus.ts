@@ -97,7 +97,7 @@ export function buildAgentCards(
   t: TFunction<'api'>,
 ): AgentCard[] {
   if (!workflow) return [];
-  return workflow.agentIds.map((id) => {
+  return (workflow.agentIds ?? []).map((id) => {
     const definition = definitions.find((d) => d.id === id);
     const event = latestEvents[id];
     const isActive = event?.status === 'RUNNING';

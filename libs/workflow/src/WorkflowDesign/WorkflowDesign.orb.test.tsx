@@ -77,10 +77,6 @@ describe('workflow orb authoring', () => {
     fireEvent.change(screen.getByLabelText(/^Project name/), {
       target: { value: 'Test Project' },
     });
-    const requirementCheckbox = screen.getByRole('checkbox', { name: /Requirement Agent/ });
-    await act(async () => {
-      fireEvent.click(requirementCheckbox);
-    });
   }
 
   it('shows no execution mode pre-selected for a new orb (AC-02)', async () => {

@@ -1,13 +1,6 @@
-import type { ReactElement } from 'react';
-import { fireEvent, screen, within } from '@testing-library/react';
-import { renderWithI18n } from '@openjcockpit/i18n/testing';
-import { apiResources } from '@openjcockpit/api';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { linkableAgents } from './linkableAgents';
-import { AgentPicker } from './WorkflowDesign/panels/workflows/WorkflowEditor/AgentPicker';
 import type { AgentCatalog } from '@openjcockpit/api';
-
-const render = (ui: ReactElement) => renderWithI18n(ui, { resources: apiResources });
 
 const CATALOG: AgentCatalog = {
   local: {
@@ -69,30 +62,5 @@ describe('linkable agents', () => {
       ],
     };
     expect(linkableAgents(catalog).map((a) => a.description)).toEqual(['', '']);
-  });
-
-  it('groups the picker by catalog section and appends linked agents to the execution order', () => {
-    const onChange = vi.fn();
-    render(
-      <AgentPicker
-        availableAgents={linkableAgents(CATALOG)}
-        agentIds={['a2a:litellm:qa-engineer', 'local:gone']}
-        onChange={onChange}
-      />,
-    );
-    expect(
-      within(screen.getByRole('group', { name: 'Local' })).getByText('Triage'),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('group', { name: 'LiteLLM' })).getByText('qa-engineer'),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/gone \(Local\)/)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('checkbox', { name: /Triage/ }));
-    expect(onChange).toHaveBeenCalledWith([
-      'a2a:litellm:qa-engineer',
-      'local:gone',
-      'local:triage',
-    ]);
   });
 });

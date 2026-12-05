@@ -359,16 +359,6 @@
       "deleteFailed": "No se pudo eliminar la definición del subagente.",
       "intro": "Los subagentes son ayudantes a los que un agente principal encarga tareas concretas. Cada uno tiene sus propias instrucciones y skills."
     },
-    "agentPicker": {
-      "agents": "Agentes",
-      "empty": "No hay agentes disponibles. Añade agentes a la carpeta /agents o regístralos en un proveedor A2A — consulta Diseño de workflows → Agentes.",
-      "order": "Orden de ejecución",
-      "missing": " — no está en el catálogo",
-      "moveUp": "Subir {{name}}",
-      "moveDown": "Bajar {{name}}",
-      "removeAgent": "Quitar {{name}}",
-      "hint": "El workflow ejecuta los agentes vinculados en este orden; cada agente recibe la entrada del workflow y las salidas de los agentes anteriores."
-    },
     "orbEditor": {
       "title": "Orbes de workflow",
       "referenced": "Workflow referenciado",
@@ -397,17 +387,14 @@
       "noGroup": "Sin grupo",
       "status": "Estado",
       "description": "Descripción",
-      "approvalGate": "Puerta de aprobación humana",
-      "approvalGateHint": "Pausa la ejecución tras el agente elegido para una decisión humana: Aceptar, Denegar o Aceptar con comentarios para volver a ejecutar ese agente con los comentarios.",
-      "gatePlacement": "Ubicación de la puerta",
-      "gateNote": "En esta puerta hay disponibles hasta 3 iteraciones de comentarios: el agente elegido se vuelve a ejecutar con los comentarios del revisor y su salida anterior.",
       "promptRequired": "Pedir un prompt al iniciar",
       "promptRequiredHint": "Muestra un cuadro de diálogo de prompt temático al iniciar este workflow (p. ej. creación de especificaciones a partir de prompt + RAG).",
       "promptInstructions": "Instrucciones del prompt (prefijo)",
       "promptInstructionsPlaceholder": "Instrucciones que se anteponen al prompt del usuario, p. ej. crear una rama, crear la especificación a partir de la plantilla y subirla para un pull request.",
       "promptInstructionsHint": "Se antepone al prompt del usuario cuando se inicia el workflow.",
       "dashboardTrigger": "Activador por botón del panel",
-      "customerId": "ID de cliente (ejecución)"
+      "customerId": "ID de cliente (ejecución)",
+      "graphHint": "Los agentes y la puerta de aprobación se editan en la pestaña Grafo."
     },
     "workflows": {
       "loading": "Cargando workflows…",
@@ -425,7 +412,6 @@
       "importFailed": "No se pudieron importar los workflows desde el JSON.",
       "imported": "Se importaron {{workflows}} workflow(s) y {{groups}} grupo(s).",
       "groupOrProjectRequired": "Vincule el workflow a un grupo o introduzca un nombre de proyecto — sin grupo, el proyecto es obligatorio.",
-      "agentRequired": "Vincule al menos un agente — un workflow sin agentes no puede ejecutarse.",
       "orbModeRequired": "Orbe de workflow {{index}}: elija un modo de ejecución (Secuencial o Paralelo) antes de guardar.",
       "catalogFailed": "No se pudo cargar el catálogo de agentes.",
       "intro": "Los workflows encadenan agentes en un proceso repetible. Un workflow pertenece a un grupo o a un proyecto y se inicia desde el panel, con una señal de Hermes o con la entrega de un archivo."

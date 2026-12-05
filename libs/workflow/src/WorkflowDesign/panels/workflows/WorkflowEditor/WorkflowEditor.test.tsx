@@ -147,48 +147,15 @@ describe('WorkflowEditor', () => {
     });
   });
 
-  it('enables the approval gate on the last selected agent', () => {
-    render(<Harness />);
-    expect(screen.queryByLabelText('Gate placement')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText(/Human approval gate/));
-    expect(latest.approvalGate).toEqual({ enabled: true, placementStage: 'b' });
-    expect(field('Gate placement')).toHaveTextContent('Beta');
-  });
-
-  it('keeps an existing gate placement, moves it, and preserves it when disabled', () => {
-    render(
-      <Harness initial={{ ...baseForm, approvalGate: { enabled: true, placementStage: 'a' } }} />,
-    );
-    chooseOption(field('Gate placement'), 'Beta');
-    expect(latest.approvalGate).toEqual({ enabled: true, placementStage: 'b' });
-    fireEvent.click(screen.getByLabelText(/Human approval gate/));
-    expect(latest.approvalGate).toEqual({ enabled: false, placementStage: 'b' });
-  });
-
-  it('disables a gate that has no placement yet with an empty placement', () => {
-    render(<Harness initial={{ ...baseForm, approvalGate: { enabled: true } as never }} />);
-    fireEvent.click(screen.getByLabelText(/Human approval gate/));
-    expect(latest.approvalGate).toEqual({ enabled: false, placementStage: '' });
-  });
-
   it('edits the workflow id of a new workflow', () => {
     render(<Harness isNew />);
     fireEvent.change(field('Workflow ID'), { target: { value: 'wf-custom' } });
     expect(latest.id).toBe('wf-custom');
   });
 
-  it('falls back to an empty gate placement with no agents', () => {
-    render(<Harness initial={{ ...baseForm, agentIds: [] }} />);
-    fireEvent.click(screen.getByLabelText(/Human approval gate/));
-    expect(latest.approvalGate).toEqual({ enabled: true, placementStage: '' });
-  });
-
-  it('forwards agent and orb edits into the form', () => {
-    render(<Harness />);
-    fireEvent.click(screen.getByRole('checkbox', { name: /Alpha/ }));
-    expect(latest.agentIds).toEqual(['b']);
-    fireEvent.click(screen.getByRole('button', { name: '+ Add orb' }));
-    expect(latest.workflowOrbs).toHaveLength(1);
+  it('renders a workflow whose graph projects no agents', () => {
+    render(<Harness initial={{ ...baseForm, agentIds: undefined }} />);
+    expect(field('Workflow name')).toHaveValue('Flow');
   });
 
   it('offers only legal orb targets', () => {
