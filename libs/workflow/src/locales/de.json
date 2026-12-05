@@ -223,10 +223,6 @@
       "workflowLoadFailed": "Der Workflow konnte nicht geladen werden."
     },
     "graph": {
-      "title": "Grafischer Workflow-Designer",
-      "intro": "Zeichnen Sie einen Workflow als Graph aus Agents, Tools, Bedingungen und Freigaben. Er öffnet sich im Vollbild. Entwürfe leben nur in diesem Browser-Tab und werden noch nicht gespeichert; mit Export sichern Sie einen.",
-      "open": "Designer öffnen",
-      "close": "Schließen",
       "editor": {
         "workflow": "Workflow",
         "choose": "Workflow auswählen …",
@@ -237,7 +233,9 @@
         "noGraph": "Dieser Workflow hat noch keinen Graphen.",
         "invalid": "Der gespeicherte Graph konnte nicht geöffnet werden.",
         "fixErrors": "Behebe die Fehler im Graphen vor dem Speichern."
-      }
+      },
+      "needsAttention": "Prüfung nötig",
+      "needsAttentionHint": "Die Graph-Umwandlung hat Warnungen erzeugt; öffne den Workflow und prüfe den Graphen."
     },
     "design": {
       "tabsLabel": "Design-Bereiche",

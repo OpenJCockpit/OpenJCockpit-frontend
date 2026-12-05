@@ -223,10 +223,6 @@
       "workflowLoadFailed": "Failed to load the workflow."
     },
     "graph": {
-      "title": "Graph workflow designer",
-      "intro": "Draw a workflow as a graph of agents, tools, conditions and approvals. It opens full screen. Drafts live in this browser tab only and are not saved yet; use Export to keep one.",
-      "open": "Open designer",
-      "close": "Close",
       "editor": {
         "workflow": "Workflow",
         "choose": "Choose a workflow…",
@@ -237,7 +233,9 @@
         "noGraph": "This workflow has no graph yet.",
         "invalid": "The stored graph could not be opened.",
         "fixErrors": "Fix the errors in the graph before saving."
-      }
+      },
+      "needsAttention": "Needs attention",
+      "needsAttentionHint": "The graph conversion produced warnings; open the workflow and check its graph."
     },
     "design": {
       "tabsLabel": "Design sections",

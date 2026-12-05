@@ -16,7 +16,6 @@ import {
 } from '@openjcockpit/hub-contract';
 import { useTranslation } from '@openjcockpit/i18n';
 import { StatusMessage } from '@openjcockpit/ui';
-import { isGraphDesignerEnabled } from './graphDesignerFlag';
 import { workflowRunPath } from './routePaths';
 
 // Lazy so React Flow and ELK stay out of the remote's main chunk.
@@ -100,7 +99,7 @@ function WorkflowPage() {
       initialExecution={workflowId && runId ? { workflowId, runId } : undefined}
       onBack={useBack()}
       header={useHubHeader()}
-      renderGraphDesigner={isGraphDesignerEnabled() ? () => <GraphDesigner /> : undefined}
+      renderGraphDesigner={() => <GraphDesigner />}
     />
   );
 }
