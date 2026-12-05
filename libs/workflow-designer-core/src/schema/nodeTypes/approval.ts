@@ -7,6 +7,7 @@ const configSchema = z.object({
   assignedTo: z.string().optional(), // templated
   timeoutMs: z.number().optional(),
   timeoutBehavior: z.enum(['reject', 'proceed']).optional(), // only meaningful with timeoutMs
+  maxIterations: z.number().optional(), // feedback rounds; setting it adds the `changes` port
 });
 
 export const approvalType = defineNodeType({
@@ -16,10 +17,15 @@ export const approvalType = defineNodeType({
   defaultConfig: { prompt: '' },
   // Exactly one branch fires per run, same invariant condition and jev choice questions already follow.
   // A timeout counts as rejected unless timeoutBehavior is 'proceed' — no separate timeout port.
-  ports: () => [
+  // The third branch, `changes` (approve with comments), exists only when maxIterations is set, so graphs
+  // without feedback gain no new dead-branch warnings. It is meant to loop back to the reviewed node.
+  ports: (config) => [
     IN_PORT,
     { id: 'approved', direction: 'out', label: 'approved', branch: true },
     { id: 'rejected', direction: 'out', label: 'rejected', branch: true },
+    ...(config.maxIterations === undefined
+      ? []
+      : [{ id: 'changes', direction: 'out' as const, label: 'changes', branch: true }]),
   ],
   templatedFields(config) {
     const fields: TemplatedField[] = [{ path: 'prompt', value: config.prompt }];
@@ -58,6 +64,16 @@ export const approvalType = defineNodeType({
         message: 'timeoutBehavior has no effect without timeoutMs.',
         path: 'timeoutBehavior',
         level: 'warning',
+      });
+    }
+    if (
+      config.maxIterations !== undefined &&
+      !(Number.isInteger(config.maxIterations) && config.maxIterations > 0)
+    ) {
+      issues.push({
+        code: 'approval-max-iterations',
+        message: 'maxIterations must be a positive integer.',
+        path: 'maxIterations',
       });
     }
     return issues;

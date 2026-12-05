@@ -19,6 +19,22 @@ describe('approval', () => {
     expect(ports.filter((p) => p.branch).map((p) => p.id)).toEqual(['approved', 'rejected']);
   });
 
+  it('ports: a changes branch appears only when maxIterations is set', () => {
+    const ports = approvalType.ports({ ...base, maxIterations: 3 });
+    expect(ports.map((p) => p.id)).toEqual(['in', 'approved', 'rejected', 'changes']);
+    expect(ports.filter((p) => p.branch).map((p) => p.id)).toEqual([
+      'approved',
+      'rejected',
+      'changes',
+    ]);
+  });
+
+  it('approval-max-iterations', () => {
+    expect(codes({ ...base, maxIterations: 0 })).toEqual(['approval-max-iterations']);
+    expect(codes({ ...base, maxIterations: 1.5 })).toEqual(['approval-max-iterations']);
+    expect(codes({ ...base, maxIterations: 3 })).toEqual([]);
+  });
+
   it('outputPaths', () => {
     expect(approvalType.outputPaths(base as never)).toEqual([
       { path: 'decision', type: 'string' },
