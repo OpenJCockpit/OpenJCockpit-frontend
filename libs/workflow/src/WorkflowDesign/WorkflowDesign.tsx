@@ -6,7 +6,7 @@ import { SkillsPanel } from './panels/skills/SkillsPanel';
 import { SubagentsPanel } from './panels/subagents/SubagentsPanel';
 import { WorkflowsPanel } from './panels/workflows/WorkflowsPanel';
 import { Tab, TabNav } from '@openjcockpit/ui';
-import { GraphDesignerLauncher } from './GraphDesignerLauncher';
+import styles from './GraphEditorFrame.module.scss';
 
 type DesignTab = 'workflows' | 'graph' | 'groups' | 'agents' | 'subagents' | 'skills';
 
@@ -49,7 +49,7 @@ export function WorkflowDesign({ renderGraphDesigner }: Props) {
 
       {tab === 'workflows' && <WorkflowsPanel />}
       {tab === 'graph' && renderGraphDesigner && (
-        <GraphDesignerLauncher renderGraphDesigner={renderGraphDesigner} />
+        <div className={styles.frame}>{renderGraphDesigner()}</div>
       )}
       {tab === 'groups' && <GroupsPanel />}
       {tab === 'agents' && <AgentsPanel />}

@@ -124,7 +124,6 @@ describe('WorkflowDashboard', () => {
 
     await clickAsync(screen.getByText('Design'));
     await clickAsync(screen.getByRole('button', { name: 'Graph' }));
-    await clickAsync(screen.getByRole('button', { name: 'Open designer' }));
 
     expect(screen.getByText('graph designer')).toBeInTheDocument();
   });
