@@ -24,6 +24,7 @@
       "type": "agent",
       "label": "Researcher",
       "config": {
+        "agentRef": "local:researcher",
         "provider": "anthropic",
         "model": "claude-sonnet-5",
         "systemPrompt": "You answer questions using the knowledge base. Cite the articles you used.",
