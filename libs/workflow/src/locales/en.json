@@ -226,7 +226,18 @@
       "title": "Graph workflow designer",
       "intro": "Draw a workflow as a graph of agents, tools, conditions and approvals. It opens full screen. Drafts live in this browser tab only and are not saved yet; use Export to keep one.",
       "open": "Open designer",
-      "close": "Close"
+      "close": "Close",
+      "editor": {
+        "workflow": "Workflow",
+        "choose": "Choose a workflow…",
+        "save": "Save graph",
+        "saved": "Graph saved.",
+        "saveFailed": "Failed to save the graph.",
+        "loadFailed": "Failed to load the graph.",
+        "noGraph": "This workflow has no graph yet.",
+        "invalid": "The stored graph could not be opened.",
+        "fixErrors": "Fix the errors in the graph before saving."
+      }
     },
     "design": {
       "tabsLabel": "Design sections",

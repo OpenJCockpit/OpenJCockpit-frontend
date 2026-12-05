@@ -226,7 +226,18 @@
       "title": "Diseñador gráfico de workflows",
       "intro": "Dibuja un workflow como un grafo de agentes, herramientas, condiciones y aprobaciones. Se abre a pantalla completa. Los borradores solo viven en esta pestaña del navegador y aún no se guardan; usa Exportar para conservar uno.",
       "open": "Abrir diseñador",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "editor": {
+        "workflow": "Flujo de trabajo",
+        "choose": "Elige un flujo de trabajo…",
+        "save": "Guardar grafo",
+        "saved": "Grafo guardado.",
+        "saveFailed": "No se pudo guardar el grafo.",
+        "loadFailed": "No se pudo cargar el grafo.",
+        "noGraph": "Este flujo de trabajo aún no tiene grafo.",
+        "invalid": "No se pudo abrir el grafo guardado.",
+        "fixErrors": "Corrige los errores del grafo antes de guardar."
+      }
     },
     "design": {
       "tabsLabel": "Secciones de diseño",

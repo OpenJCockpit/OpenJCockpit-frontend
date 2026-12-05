@@ -41,6 +41,9 @@ export type {
   ApprovalDecisionAuditEntryDto as ApprovalDecisionAuditEntry,
   WorkflowExecutionSummaryDto as WorkflowExecutionSummary,
   WorkflowExecutionPageDto as WorkflowExecutionPage,
+  WorkflowDefinitionDtoGraphStatus as WorkflowGraphStatus,
+  GetGraph200 as WorkflowGraph,
+  ConvertToGraph200Item as WorkflowGraphConversionReport,
 } from '../generated/contract';
 import type {
   AgentCatalogLocalSectionDto,

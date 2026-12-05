@@ -226,7 +226,18 @@
       "title": "Grafische workflowontwerper",
       "intro": "Teken een workflow als graaf van agents, tools, voorwaarden en goedkeuringen. Opent op volledig scherm. Concepten leven alleen in dit browsertabblad en worden nog niet opgeslagen; gebruik Exporteren om er een te bewaren.",
       "open": "Ontwerper openen",
-      "close": "Sluiten"
+      "close": "Sluiten",
+      "editor": {
+        "workflow": "Workflow",
+        "choose": "Kies een workflow…",
+        "save": "Graaf opslaan",
+        "saved": "Graaf opgeslagen.",
+        "saveFailed": "Opslaan van de graaf mislukt.",
+        "loadFailed": "Laden van de graaf mislukt.",
+        "noGraph": "Deze workflow heeft nog geen graaf.",
+        "invalid": "De opgeslagen graaf kon niet worden geopend.",
+        "fixErrors": "Los de fouten in de graaf op voordat je opslaat."
+      }
     },
     "design": {
       "tabsLabel": "Ontwerpsecties",
