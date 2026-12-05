@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { describeSourceOutcome, downloadWorkflowBundle, readFileText, toList } from './utils';
-import type { SkillCatalogSourceStatus } from '@openjcockpit/api';
+import {
+  describeSourceOutcome,
+  downloadWorkflowBundle,
+  readFileText,
+  selectedStagesInOrder,
+  toList,
+} from './utils';
+import { apiResources } from '@openjcockpit/api';
+import type { AgentDefinition, SkillCatalogSourceStatus } from '@openjcockpit/api';
 import { fixedT } from '@openjcockpit/i18n/testing';
 import { workflowResources } from '../i18n';
 
@@ -16,6 +23,20 @@ describe('toList', () => {
   it('returns an empty list for blank input', () => {
     expect(toList('')).toEqual([]);
     expect(toList('  ')).toEqual([]);
+  });
+});
+
+describe('selectedStagesInOrder', () => {
+  it('keeps the catalogue entry of a linked agent and labels one the catalogue no longer has by its reference', () => {
+    const known = { id: 'local:a', name: 'A' } as AgentDefinition;
+    const stages = selectedStagesInOrder(
+      [known],
+      ['local:a', 'local:gone'],
+      fixedT('api', apiResources),
+    );
+    expect(stages[0]).toBe(known);
+    expect(stages[1]).toMatchObject({ id: 'local:gone', sequenceOrder: 1 });
+    expect(stages[1]!.name).toContain('gone');
   });
 });
 

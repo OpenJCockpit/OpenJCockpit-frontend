@@ -143,8 +143,14 @@ describe('buildAgentCards / buildSequencerNodes', () => {
     id: 'wf',
     name: 'WF',
     agentIds: ['a', 'b'],
-  } as WorkflowDefinition;
+  } as unknown as WorkflowDefinition;
   const event = (agentId: string, status: string) => ({ agentId, status }) as AgentEvent;
+
+  it('has no agent cards for a workflow whose graph projects no agents', () => {
+    expect(
+      buildAgentCards({ ...workflow, agentIds: undefined }, [], {}, ((k: string) => k) as never),
+    ).toEqual([]);
+  });
 
   it('derives agent card status from the latest events', () => {
     const cards = buildAgentCards(

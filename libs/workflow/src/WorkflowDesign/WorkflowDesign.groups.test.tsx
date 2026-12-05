@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkflowDesign } from './WorkflowDesign';
 import { withQueryClient } from '../testUtils/queryClient';
 import * as workflowApi from '@openjcockpit/api';
-import { GROUPS, WORKFLOWS, renderWorkflowsTab } from '../testUtils/designFixtures';
+import { GROUPS, renderWorkflowsTab } from '../testUtils/designFixtures';
 
 // The designer and overview load linkable agents from the agent catalog; these tests stub that
 // catalog with agent-definition fixtures (ids act as agent references).
@@ -145,39 +145,6 @@ describe('workflow groups in the design tab', () => {
       screen.getByText(/Link the workflow to a group or enter a project name/),
     ).toBeInTheDocument();
     expect(workflowApi.createWorkflow).not.toHaveBeenCalled();
-  });
-
-  it('offers the available pipeline agents as checkboxes and saves selected ids', async () => {
-    vi.mocked(workflowApi.createWorkflow).mockResolvedValue({
-      ...WORKFLOWS[0]!,
-      id: 'wf-new',
-      name: 'Standalone workflow',
-      agentIds: ['realisation'],
-    });
-    await renderWorkflowsTab();
-
-    await act(async () => {
-      screen.getByText('+ New workflow').click();
-    });
-    expect(screen.getByText('Realisation Agent')).toBeInTheDocument();
-    expect(screen.getByText('Apply implementation in the repository')).toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText('Workflow name'), {
-      target: { value: 'Standalone workflow' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Project name/), { target: { value: 'Test Project' } });
-    await act(async () => {
-      fireEvent.click(screen.getByRole('checkbox', { name: /Realisation Agent/ }));
-    });
-    await act(async () => {
-      screen.getByText('Save').click();
-    });
-
-    await waitFor(() => {
-      expect(workflowApi.createWorkflow).toHaveBeenCalledWith(
-        expect.objectContaining({ agentIds: ['realisation'] }),
-      );
-    });
   });
 
   it('deletes a group from the Groups tab', async () => {

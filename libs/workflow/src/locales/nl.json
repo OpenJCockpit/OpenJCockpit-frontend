@@ -359,16 +359,6 @@
       "deleteFailed": "De subagentdefinitie kon niet worden verwijderd.",
       "intro": "Subagents zijn helpers aan wie een bovenliggende agent gerichte taken overdraagt. Elk heeft eigen instructies en skills."
     },
-    "agentPicker": {
-      "agents": "Agents",
-      "empty": "Geen agents beschikbaar. Voeg agents toe aan de map /agents of registreer ze bij een A2A-provider — zie Workflowontwerp → Agents.",
-      "order": "Uitvoeringsvolgorde",
-      "missing": " — niet in de catalogus",
-      "moveUp": "{{name}} omhoog verplaatsen",
-      "moveDown": "{{name}} omlaag verplaatsen",
-      "removeAgent": "{{name}} verwijderen",
-      "hint": "De workflow voert de gekoppelde agents in deze volgorde uit; elke agent ontvangt de workflowinvoer en de uitvoer van de agents ervoor."
-    },
     "orbEditor": {
       "title": "Workflow-orbs",
       "referenced": "Gekoppelde workflow",
@@ -397,17 +387,14 @@
       "noGroup": "Geen groep",
       "status": "Status",
       "description": "Beschrijving",
-      "approvalGate": "Menselijke goedkeuringspoort",
-      "approvalGateHint": "Pauzeert de run na de gekozen agent voor een menselijke beslissing: Accepteren, Weigeren of Accepteren met opmerkingen om die agent opnieuw uit te voeren met de feedback.",
-      "gatePlacement": "Plaatsing van de poort",
-      "gateNote": "Bij deze poort zijn maximaal 3 feedbackrondes beschikbaar: de gekozen agent wordt opnieuw uitgevoerd met de opmerkingen van de reviewer en zijn vorige uitvoer.",
       "promptRequired": "Om prompt vragen bij start",
       "promptRequiredHint": "Toont een prompt-dialoog in thema wanneer deze workflow wordt gestart (bijv. spec maken op basis van prompt + RAG).",
       "promptInstructions": "Promptinstructies (voorvoegsel)",
       "promptInstructionsPlaceholder": "Instructies die vóór de prompt van de gebruiker worden geplaatst, bijv. maak een branch, maak de spec op basis van de template en push deze voor een pull request.",
       "promptInstructionsHint": "Wordt vóór de prompt van de gebruiker geplaatst wanneer de workflow start.",
       "dashboardTrigger": "Trigger via dashboardknop",
-      "customerId": "Klant-ID (uitvoering)"
+      "customerId": "Klant-ID (uitvoering)",
+      "graphHint": "Agents en de goedkeuringspoort bewerk je in het tabblad Graaf."
     },
     "workflows": {
       "loading": "Workflows laden…",
@@ -425,7 +412,6 @@
       "importFailed": "De workflows konden niet uit de JSON worden geïmporteerd.",
       "imported": "{{workflows}} workflow(s) en {{groups}} groep(en) geïmporteerd.",
       "groupOrProjectRequired": "Koppel de workflow aan een groep of voer een projectnaam in — zonder groep is een project verplicht.",
-      "agentRequired": "Koppel minstens één agent — een workflow zonder agents kan niet draaien.",
       "orbModeRequired": "Workflow-orb {{index}}: kies een uitvoeringsmodus (Sequentieel of Parallel) voordat je opslaat.",
       "catalogFailed": "De agentcatalogus kon niet worden geladen.",
       "intro": "Workflows koppelen agents aan elkaar tot een herhaalbaar proces. Een workflow hoort bij een groep of een project en start vanuit het dashboard, een Hermes-signaal of een bestandsaanlevering."

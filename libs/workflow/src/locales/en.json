@@ -359,16 +359,6 @@
       "deleteFailed": "Failed to delete the subagent definition.",
       "intro": "Subagents are helpers that a parent agent hands focused tasks to. Each has its own instructions and skills."
     },
-    "agentPicker": {
-      "agents": "Agents",
-      "empty": "No agents available. Add agents to the /agents folder or register them at an A2A provider — see Workflow design → Agents.",
-      "order": "Execution order",
-      "missing": " — not in the catalog",
-      "moveUp": "Move {{name}} up",
-      "moveDown": "Move {{name}} down",
-      "removeAgent": "Remove {{name}}",
-      "hint": "The workflow runs the linked agents in this order; each agent receives the workflow input and the outputs of the agents before it."
-    },
     "orbEditor": {
       "title": "Workflow orbs",
       "referenced": "Referenced workflow",
@@ -397,17 +387,14 @@
       "noGroup": "No group",
       "status": "Status",
       "description": "Description",
-      "approvalGate": "Human approval gate",
-      "approvalGateHint": "Pauses the run after the chosen agent for a human decision: Accept, Deny, or Accept with comments to re-run that agent with the feedback.",
-      "gatePlacement": "Gate placement",
-      "gateNote": "Up to 3 feedback iterations are available at this gate: the chosen agent re-runs with the reviewer's comments and its previous output.",
       "promptRequired": "Ask for prompt on start",
       "promptRequiredHint": "Shows a themed prompt dialog when this workflow is started (e.g. spec creation from prompt + RAG).",
       "promptInstructions": "Prompt instructions (prefix)",
       "promptInstructionsPlaceholder": "Instructions prepended to the user's prompt, e.g. create a branch, create the spec from the template and push it for a pull request.",
       "promptInstructionsHint": "Prepended to the user's prompt when the workflow starts.",
       "dashboardTrigger": "Dashboard button trigger",
-      "customerId": "Customer ID (execution)"
+      "customerId": "Customer ID (execution)",
+      "graphHint": "Agents and the approval gate are edited in the Graph tab."
     },
     "workflows": {
       "loading": "Loading workflows…",
@@ -425,7 +412,6 @@
       "importFailed": "Failed to import the workflows from JSON.",
       "imported": "Imported {{workflows}} workflow(s) and {{groups}} group(s).",
       "groupOrProjectRequired": "Link the workflow to a group or enter a project name — without a group, a project is required.",
-      "agentRequired": "Link at least one agent — a workflow without agents cannot run.",
       "orbModeRequired": "Workflow orb {{index}}: choose an execution mode (Sequential or Parallel) before saving.",
       "catalogFailed": "Failed to load the agent catalog.",
       "intro": "Workflows chain agents into a repeatable process. A workflow belongs to a group or a project, and starts from the dashboard, a Hermes signal or a file delivery."

@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { chooseOption } from '@openjcockpit/ui/testing';
 import { render } from '../testUtils/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -112,6 +112,64 @@ describe('workflows panel actions', () => {
       screen.getByText('Save').click();
     });
     expect((await screen.findAllByText('Failed to save the workflow.')).length).toBeGreaterThan(0);
+  });
+
+  it('shows the server message when saving or deleting fails with an Error, and the raw group id when the group is unknown', async () => {
+    vi.mocked(workflowApi.listWorkflows).mockResolvedValue([
+      { ...LINKED[0]!, groupId: 'ghost-group' },
+    ]);
+    vi.mocked(workflowApi.listWorkflowGroups).mockResolvedValue(GROUPS);
+    vi.mocked(linkable.fetchLinkableAgents).mockResolvedValue(AVAILABLE_AGENTS);
+    vi.mocked(workflowApi.updateWorkflow).mockRejectedValue(
+      new Error('Orb anchor is not an agent'),
+    );
+    vi.mocked(workflowApi.deleteWorkflow).mockRejectedValue(
+      new Error('Still referenced by an orb'),
+    );
+    await act(async () => {
+      render(withQueryClient(<WorkflowDesign />));
+    });
+    await screen.findByText('ghost-group');
+    await act(async () => {
+      within(screen.getByText('Customer Onboarding').closest('tr')!).getByLabelText('Edit').click();
+    });
+    await act(async () => {
+      screen.getByText('Save').click();
+    });
+    expect((await screen.findAllByText('Orb anchor is not an agent')).length).toBeGreaterThan(0);
+    await act(async () => {
+      screen.getByText('Cancel').click();
+    });
+    await act(async () => {
+      within(screen.getByText('Customer Onboarding').closest('tr')!)
+        .getByLabelText('Delete')
+        .click();
+    });
+    await act(async () => {
+      screen.getByTestId('confirm-action-confirm').click();
+    });
+    expect(await screen.findByText('Still referenced by an orb')).toBeInTheDocument();
+  });
+
+  it('adds a newly created workflow to the list', async () => {
+    vi.mocked(workflowApi.createWorkflow).mockImplementation((request) =>
+      Promise.resolve({ ...request, id: 'wf-new' }),
+    );
+    await renderWorkflowsTab();
+    await act(async () => {
+      screen.getByText('+ New workflow').click();
+    });
+    fireEvent.change(screen.getByLabelText('Workflow name'), {
+      target: { value: 'Brand new flow' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Project name/), { target: { value: 'Test Project' } });
+    await act(async () => {
+      screen.getByText('Save').click();
+    });
+    expect(await screen.findByText('Brand new flow')).toBeInTheDocument();
+    expect(workflowApi.createWorkflow).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Brand new flow', agentIds: [] }),
+    );
   });
 
   it('removes a deleted workflow from the list', async () => {

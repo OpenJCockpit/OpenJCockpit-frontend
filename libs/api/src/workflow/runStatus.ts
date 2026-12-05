@@ -97,7 +97,7 @@ export function buildAgentCards(
   t: TFunction<'api'>,
 ): AgentCard[] {
   if (!workflow) return [];
-  return workflow.agentIds.map((id) => {
+  return (workflow.agentIds ?? []).map((id) => {
     const definition = definitions.find((d) => d.id === id);
     const event = latestEvents[id];
     // STOPPING: the run was stopped (or the agent's runtime shuts down) but the agent is still finishing
