@@ -1659,6 +1659,22 @@ export type WorkflowDefinitionDtoWorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type WorkflowDefinitionDtoGraphStatus = typeof WorkflowDefinitionDtoGraphStatus[keyof typeof WorkflowDefinitionDtoGraphStatus];
+
+
+export const WorkflowDefinitionDtoGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type WorkflowDefinitionDtoGraph = { [key: string]: unknown };
+
 export interface WorkflowDefinitionDto {
   id: string;
   name: string;
@@ -1682,6 +1698,10 @@ export interface WorkflowDefinitionDto {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: WorkflowDefinitionDtoGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: WorkflowDefinitionDtoGraph;
 }
 
 export interface ApprovalGateConfigDto {
@@ -1888,6 +1908,22 @@ export type WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type WorkflowExportBundleDtoWorkflowsItemGraphStatus = typeof WorkflowExportBundleDtoWorkflowsItemGraphStatus[keyof typeof WorkflowExportBundleDtoWorkflowsItemGraphStatus];
+
+
+export const WorkflowExportBundleDtoWorkflowsItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type WorkflowExportBundleDtoWorkflowsItemGraph = { [key: string]: unknown };
+
 export type WorkflowExportBundleDtoWorkflowsItem = {
   id: string;
   name: string;
@@ -1911,6 +1947,10 @@ export type WorkflowExportBundleDtoWorkflowsItem = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: WorkflowExportBundleDtoWorkflowsItemGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: WorkflowExportBundleDtoWorkflowsItemGraph;
 };
 
 export interface WorkflowExportBundleDto {
@@ -7022,6 +7062,22 @@ export type List200ItemWorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type List200ItemGraphStatus = typeof List200ItemGraphStatus[keyof typeof List200ItemGraphStatus];
+
+
+export const List200ItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type List200ItemGraph = { [key: string]: unknown };
+
 export type List200Item = {
   id: string;
   name: string;
@@ -7045,6 +7101,10 @@ export type List200Item = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: List200ItemGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: List200ItemGraph;
 };
 
 export type List502 = {
@@ -7091,6 +7151,22 @@ export type Create5BodyWorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Create5BodyGraphStatus = typeof Create5BodyGraphStatus[keyof typeof Create5BodyGraphStatus];
+
+
+export const Create5BodyGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Create5BodyGraph = { [key: string]: unknown };
+
 export type Create5Body = {
   id: string;
   name: string;
@@ -7114,6 +7190,10 @@ export type Create5Body = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Create5BodyGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Create5BodyGraph;
 };
 
 export type Create5201McpToolsItem = {
@@ -7155,6 +7235,22 @@ export type Create5201WorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Create5201GraphStatus = typeof Create5201GraphStatus[keyof typeof Create5201GraphStatus];
+
+
+export const Create5201GraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Create5201Graph = { [key: string]: unknown };
+
 export type Create5201 = {
   id: string;
   name: string;
@@ -7178,6 +7274,10 @@ export type Create5201 = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Create5201GraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Create5201Graph;
 };
 
 export type Create5400 = {
@@ -7231,6 +7331,22 @@ export type _Export200WorkflowsItemWorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type _Export200WorkflowsItemGraphStatus = typeof _Export200WorkflowsItemGraphStatus[keyof typeof _Export200WorkflowsItemGraphStatus];
+
+
+export const _Export200WorkflowsItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type _Export200WorkflowsItemGraph = { [key: string]: unknown };
+
 export type _Export200WorkflowsItem = {
   id: string;
   name: string;
@@ -7254,6 +7370,10 @@ export type _Export200WorkflowsItem = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: _Export200WorkflowsItemGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: _Export200WorkflowsItemGraph;
 };
 
 export type _Export200 = {
@@ -7307,6 +7427,22 @@ export type ImportBundleBodyWorkflowsItemWorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type ImportBundleBodyWorkflowsItemGraphStatus = typeof ImportBundleBodyWorkflowsItemGraphStatus[keyof typeof ImportBundleBodyWorkflowsItemGraphStatus];
+
+
+export const ImportBundleBodyWorkflowsItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type ImportBundleBodyWorkflowsItemGraph = { [key: string]: unknown };
+
 export type ImportBundleBodyWorkflowsItem = {
   id: string;
   name: string;
@@ -7330,6 +7466,10 @@ export type ImportBundleBodyWorkflowsItem = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: ImportBundleBodyWorkflowsItemGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: ImportBundleBodyWorkflowsItemGraph;
 };
 
 export type ImportBundleBody = {
@@ -7346,6 +7486,37 @@ export type ImportBundle200 = {
 export type ImportBundle400 = {
   code?: string;
   message?: string;
+};
+
+export type ConvertToGraphParams = {
+  dryRun?: boolean;
+};
+
+export type ConvertToGraph200ItemOutcome = typeof ConvertToGraph200ItemOutcome[keyof typeof ConvertToGraph200ItemOutcome];
+
+
+export const ConvertToGraph200ItemOutcome = {
+  CONVERTED: 'CONVERTED',
+  ALREADY_CONVERTED: 'ALREADY_CONVERTED',
+} as const;
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type ConvertToGraph200ItemGraphStatus = typeof ConvertToGraph200ItemGraphStatus[keyof typeof ConvertToGraph200ItemGraphStatus];
+
+
+export const ConvertToGraph200ItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+export type ConvertToGraph200Item = {
+  workflowId: string;
+  outcome: ConvertToGraph200ItemOutcome;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: ConvertToGraph200ItemGraphStatus;
+  warnings?: string[];
 };
 
 export type Get4200McpToolsItem = {
@@ -7387,6 +7558,22 @@ export type Get4200WorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Get4200GraphStatus = typeof Get4200GraphStatus[keyof typeof Get4200GraphStatus];
+
+
+export const Get4200GraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Get4200Graph = { [key: string]: unknown };
+
 export type Get4200 = {
   id: string;
   name: string;
@@ -7410,6 +7597,10 @@ export type Get4200 = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Get4200GraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Get4200Graph;
 };
 
 export type Update5BodyMcpToolsItem = {
@@ -7451,6 +7642,22 @@ export type Update5BodyWorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Update5BodyGraphStatus = typeof Update5BodyGraphStatus[keyof typeof Update5BodyGraphStatus];
+
+
+export const Update5BodyGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Update5BodyGraph = { [key: string]: unknown };
+
 export type Update5Body = {
   id: string;
   name: string;
@@ -7474,6 +7681,10 @@ export type Update5Body = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Update5BodyGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Update5BodyGraph;
 };
 
 export type Update5200McpToolsItem = {
@@ -7515,6 +7726,22 @@ export type Update5200WorkflowOrbsItem = {
   placementStage?: string;
 };
 
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Update5200GraphStatus = typeof Update5200GraphStatus[keyof typeof Update5200GraphStatus];
+
+
+export const Update5200GraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Update5200Graph = { [key: string]: unknown };
+
 export type Update5200 = {
   id: string;
   name: string;
@@ -7538,9 +7765,38 @@ export type Update5200 = {
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Update5200GraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Update5200Graph;
 };
 
 export type Update5400 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type GetGraph200 = { [key: string]: unknown };
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type PutGraphBody = { [key: string]: unknown };
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type PutGraph200 = { [key: string]: unknown };
+
+export type PutGraph400 = {
+  code?: string;
+  message?: string;
+};
+
+export type PutGraph404 = {
   code?: string;
   message?: string;
 };

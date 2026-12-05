@@ -29,6 +29,20 @@ interface Case {
 
 const cases: Case[] = [
   {
+    name: 'getWorkflowGraph',
+    call: () => api.getWorkflowGraph('w1'),
+    url: '/api/workflows/w1/graph',
+    error: 'Failed to load workflow graph',
+  },
+  {
+    name: 'putWorkflowGraph',
+    call: () => api.putWorkflowGraph('w1', payload),
+    url: '/api/workflows/w1/graph',
+    method: 'PUT',
+    body: payload,
+    error: 'Failed to save workflow graph',
+  },
+  {
     name: 'getWorkflow',
     call: () => api.getWorkflow('w1'),
     url: '/api/workflows/w1',
