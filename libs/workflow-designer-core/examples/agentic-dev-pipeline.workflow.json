@@ -133,6 +133,7 @@
       "type": "agent",
       "label": "Planner",
       "config": {
+        "agentRef": "local:planner",
         "provider": "anthropic",
         "model": "claude-opus-5-5",
         "systemPrompt": "You are a staff engineer. Break the issue into small, independently implementable tasks. Reply with ONLY a JSON array of task strings, ordered by dependency. Each task names the files to touch and the tests to add.",
@@ -170,6 +171,7 @@
       "type": "agent",
       "label": "Implementer",
       "config": {
+        "agentRef": "local:implementer",
         "provider": "anthropic",
         "model": "claude-sonnet-5",
         "systemPrompt": "You are a careful software engineer. Implement exactly one task with the smallest change that works, include tests, and keep the diff focused. Reply with a unified diff.",
@@ -218,6 +220,7 @@
       "type": "agent",
       "label": "Fixer",
       "config": {
+        "agentRef": "local:fixer",
         "provider": "anthropic",
         "model": "claude-sonnet-5",
         "systemPrompt": "You are a debugging specialist. Fix exactly what CI or the reviewer reports, nothing else. Reply with a unified diff on top of the existing patch.",
