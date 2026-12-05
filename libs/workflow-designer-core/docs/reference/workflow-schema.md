@@ -348,13 +348,14 @@ A human-in-the-loop gate: routes on one of two outcomes, like `condition` with e
   "prompt": "Approve refund of {{jev1.refund_amount}} for {{input1.ticket_id}}?",  // templated
   "assignedTo": "{{$vars.team}}",              // templated, optional
   "timeoutMs": 3600000,                         // optional, positive integer
-  "timeoutBehavior": "reject"                   // 'reject' | 'proceed', only meaningful with timeoutMs
+  "timeoutBehavior": "reject",                  // 'reject' | 'proceed', only meaningful with timeoutMs
+  "maxIterations": 3                            // optional, positive integer; enables the `changes` port
 }
 ```
 
-- Ports: `in`; `approved` and `rejected`, both branch ports — exactly one fires per run. A timeout counts as `rejected` unless `timeoutBehavior: 'proceed'`.
+- Ports: `in`; `approved` and `rejected`, both branch ports — exactly one fires per run. A timeout counts as `rejected` unless `timeoutBehavior: 'proceed'`. When `maxIterations` is set, a third branch port `changes` (approve with comments) exists too; wire it back to the reviewed node to re-run it with the reviewer's comment, at most `maxIterations` times.
 - Output: `{ decision: 'approved' | 'rejected', respondedBy: string, comment: string }`.
-- Validation: `node.approval-prompt-empty` (error), `node.approval-timeout-ms` (error), `node.approval-timeout-behavior-unused` (warning).
+- Validation: `node.approval-prompt-empty` (error), `node.approval-timeout-ms` (error), `node.approval-timeout-behavior-unused` (warning), `node.approval-max-iterations` (error).
 
 ### `map`
 
