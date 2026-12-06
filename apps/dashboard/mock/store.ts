@@ -187,3 +187,56 @@ export function remove(list: Rec[], key: string, value: string, what: string): v
   if (index === -1) throw notFound(what);
   list.splice(index, 1);
 }
+
+/** Designer documents per workflow id. Seeded workflows get a graph; others answer 404 until saved. */
+export const graphs = new Map<string, Rec>();
+function seedGraph(id: string, name: string, agentRefs: string[]): Rec {
+  const ids = ['input1', ...agentRefs.map((_, i) => `agent${i + 1}`), 'approval1', 'output1'];
+  const nodes: Rec[] = [
+    {
+      id: 'input1',
+      type: 'input',
+      config: { fields: [{ name: 'spec', type: 'string', required: true }] },
+    },
+    ...agentRefs.map((ref, i) => ({
+      id: `agent${i + 1}`,
+      type: 'agent',
+      label: ref,
+      config: {
+        agentRef: `local:${ref}`,
+        prompt: 'Work on {{input1.spec}}',
+        tools: [],
+        maxSteps: 10,
+      },
+    })),
+    {
+      id: 'approval1',
+      type: 'approval',
+      config: { prompt: 'Approve the result?', maxIterations: 3 },
+    },
+    { id: 'output1', type: 'output', config: { value: `{{agent${agentRefs.length}.text}}` } },
+  ];
+  const edges: Rec[] = [];
+  for (let i = 0; i < ids.length - 2; i++) {
+    edges.push({ id: `e${i + 1}`, source: { node: ids[i] }, target: { node: ids[i + 1] } });
+  }
+  edges.push({
+    id: `e${ids.length}`,
+    source: { node: 'approval1', port: 'approved' },
+    target: { node: 'output1' },
+  });
+  return {
+    schemaVersion: 2,
+    id,
+    name,
+    settings: { maxIterations: 50 },
+    variables: [],
+    nodes,
+    edges,
+    ui: { positions: Object.fromEntries(ids.map((n, i) => [n, { x: 200, y: i * 140 }])) },
+  };
+}
+for (const wf of db.workflows) {
+  const refs = Array.isArray(wf.agentIds) ? (wf.agentIds as string[]) : [];
+  if (refs.length > 0) graphs.set(String(wf.id), seedGraph(String(wf.id), String(wf.name), refs));
+}
