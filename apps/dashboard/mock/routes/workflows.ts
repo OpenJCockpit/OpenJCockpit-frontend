@@ -1,5 +1,17 @@
-import { type Rec, db, findBy, nextId, notFound, now, remove, slug, upsert } from '../store';
+import {
+  type Rec,
+  db,
+  graphs,
+  findBy,
+  nextId,
+  notFound,
+  now,
+  remove,
+  slug,
+  upsert,
+} from '../store';
 import { del, get, post, put, str, without } from './router';
+import { MockError } from '../store';
 
 // ── Workflows, groups, runs ──────────────────────────────────────────────
 const workflow = (id: string) => findBy(db.workflows, 'id', id, 'Workflow');
@@ -18,6 +30,34 @@ post('/api/workflows', ({ body }) => {
   const created = { ...body, id: str(body.id) || `wf-${slug(str(body.name))}` };
   db.workflows.push(created);
   return created;
+});
+
+// ── Workflow graph (designer document) ───────────────────────────────────
+get('/api/workflows/:id/graph', ({ p }) => {
+  workflow(p[0]);
+  const graph = graphs.get(p[0]);
+  if (!graph) throw notFound('Workflow graph');
+  return graph;
+});
+put('/api/workflows/:id/graph', ({ p, body }) => {
+  workflow(p[0]);
+  if (!Array.isArray(body.nodes) || body.nodes.length === 0) {
+    throw new MockError(400, 'INVALID_GRAPH', 'Graph must contain at least one node');
+  }
+  const missing = (body.nodes as Rec[]).find(
+    (n) => n.type === 'agent' && str((n.config as Rec | undefined)?.agentRef).includes('missing'),
+  );
+  if (missing) {
+    throw new MockError(
+      400,
+      'UNKNOWN_AGENT',
+      `Agent ${str((missing.config as Rec).agentRef)} is not in the catalog`,
+    );
+  }
+  graphs.set(p[0], body);
+  const wf = workflow(p[0]);
+  if (wf.graphStatus === 'NEEDS_ATTENTION') wf.graphStatus = 'OK';
+  return body;
 });
 put('/api/workflows/:id', ({ p, body }) => {
   const updated = { ...workflow(p[0]), ...body, id: p[0] };
