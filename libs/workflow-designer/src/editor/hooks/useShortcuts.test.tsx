@@ -9,6 +9,7 @@ import ShortcutsDialog from '../dialogs/ShortcutsDialog';
 import { useUiStore } from '../uiStore';
 import { useShortcuts } from './useShortcuts';
 import { renderWithStore, workflowStore } from '../editorTestUtils';
+import { FIT_VIEW_OPTIONS } from '../canvas/fitView';
 
 const fitView = vi.fn();
 const screenToFlowPosition = vi.fn((p: { x: number; y: number }) => p);
@@ -100,7 +101,7 @@ describe('keyboard shortcuts', () => {
     extra = <ShortcutsDialog />;
     const view = mount();
     key('f');
-    expect(fitView).toHaveBeenCalledWith({ padding: 0.2, duration: 200 });
+    expect(fitView).toHaveBeenCalledWith({ ...FIT_VIEW_OPTIONS, duration: 200 });
     key('?', { shiftKey: true });
     expect(view.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
     expect(view.getByText('Ctrl+Z')).toBeInTheDocument();

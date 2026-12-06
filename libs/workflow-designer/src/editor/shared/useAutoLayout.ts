@@ -9,6 +9,7 @@ import {
 } from '@openjcockpit/workflow-designer-core/layout';
 import { registry } from '../../registry';
 import { useWorkflowStoreApi, type WorkflowStoreApi } from '../../store';
+import { FIT_VIEW_OPTIONS } from '../canvas/fitView';
 import { snapPosition } from '../canvas/grid';
 import { useUiStore } from '../uiStore';
 import { tr } from '../../labels';
@@ -79,7 +80,7 @@ export function useAutoLayout() {
         placed[id] = snapPosition({ x: p.x + anchor.x, y: p.y + anchor.y }, snap);
       }
       after.applyLayout(placed);
-      requestAnimationFrame(() => void fitView({ padding: 0.2, duration: 0 }));
+      requestAnimationFrame(() => void fitView({ ...FIT_VIEW_OPTIONS, duration: 0 }));
       return true;
     } catch {
       useUiStore

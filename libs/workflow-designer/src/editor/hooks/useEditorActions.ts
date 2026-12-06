@@ -6,6 +6,7 @@ import {
   isGroupNode,
   isWorkflowNode,
 } from '@openjcockpit/workflow-designer-core';
+import { FIT_VIEW_OPTIONS } from '../canvas/fitView';
 import { registry } from '../../registry';
 import {
   selectSelectedFragment,
@@ -156,7 +157,7 @@ export function useEditorActions(): EditorActions {
         }
       },
       selectAll: () => workflowStore.getState().selectAllNodes(),
-      fitView: () => void fitView({ padding: 0.2, duration: 200 }),
+      fitView: () => void fitView({ ...FIT_VIEW_OPTIONS, duration: 200 }),
       // Only this user-invoked call announces: the import flow's own silent fallback layout (for a
       // file with no saved positions) uses `useAutoLayout` directly and should stay quiet. Nothing to
       // lay out is a no-op, not worth an announcement.

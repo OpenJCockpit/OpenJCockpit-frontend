@@ -235,7 +235,7 @@
         "fixErrors": "Behebe die Fehler im Graphen vor dem Speichern."
       },
       "needsAttention": "Prüfung nötig",
-      "needsAttentionHint": "Die Graph-Umwandlung hat Warnungen erzeugt; öffne den Workflow und prüfe den Graphen."
+      "needsAttentionHint": "Der Graph dieses Workflows braucht Aufmerksamkeit (zum Beispiel hat er noch keine Agenten); öffne den Tab „Graph“ und prüfe ihn."
     },
     "design": {
       "tabsLabel": "Design-Bereiche",

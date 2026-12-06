@@ -25,7 +25,7 @@ import { shallow } from 'zustand/shallow';
 
 import '@xyflow/react/dist/style.css';
 
-import { isGroupNode, type AppNode } from '@openjcockpit/workflow-designer-core';
+import { isGroupNode, isWorkflowNode, type AppNode } from '@openjcockpit/workflow-designer-core';
 import {
   NodeActionsContext,
   explainConnection,
@@ -43,10 +43,12 @@ import {
 import { ariaLabelForEdge, ariaLabelForNode } from './canvas/accessibleLabels';
 import { addEntry } from './canvas/addEntry';
 import { NODE_TYPE_MIME, getDraggedEntry } from './canvas/dnd';
+import { FIT_VIEW_OPTIONS } from './canvas/fitView';
 import { GRID_SIZE, snapPosition } from './canvas/grid';
 import ContextMenu from './canvas/ContextMenu';
 import Notice from './dialogs/Notice';
 import ProblemsPanel from './problems/ProblemsPanel';
+import { useAutoLayout } from './shared/useAutoLayout';
 import { useFocusNode } from './shared/useFocusNode';
 import { useImportFlow } from './persistence/useImportFlow';
 import { MINIMAP_POSITIONS, useUiStore } from './uiStore';
@@ -116,8 +118,33 @@ export default function Editor({ children }: { children?: ReactNode }) {
   useEffect(() => {
     if (lastWorkflowId.current === workflowId) return;
     lastWorkflowId.current = workflowId;
-    if (workflowStore.getState().viewport === undefined) void fitView({ padding: 0.2 });
+    if (workflowStore.getState().viewport === undefined) void fitView(FIT_VIEW_OPTIONS);
   }, [workflowStore, workflowId, fitView]);
+
+  // A graph that arrives without stored positions (the server builds some) puts every node at the
+  // origin. Arrange it once on open; graphs with a layout are left alone. React Flow measures the
+  // nodes while the layout is computing, and `runAutoLayout` drops a result that was overtaken by an
+  // edit, so try again (now with measured sizes) until the nodes are spread out.
+  const { runAutoLayout } = useAutoLayout();
+  const layoutCheckedFor = useRef<unknown>(undefined);
+  useEffect(() => {
+    if (layoutCheckedFor.current === workflowStore) return;
+    layoutCheckedFor.current = workflowStore;
+    const isStacked = () => {
+      const placed = workflowStore.getState().nodes.filter(isWorkflowNode);
+      const [first] = placed;
+      return (
+        first !== undefined &&
+        placed.length > 1 &&
+        placed.every((n) => n.position.x === first.position.x && n.position.y === first.position.y)
+      );
+    };
+    void (async () => {
+      for (let attempt = 0; attempt < 3 && isStacked(); attempt++) {
+        if (!(await runAutoLayout())) return;
+      }
+    })();
+  }, [workflowStore, runAutoLayout]);
 
   // React Flow deletes a group's children with it. Only the group goes, unless the children are selected too.
   const onBeforeDelete = useCallback<OnBeforeDelete<AppNode, Edge>>(
@@ -301,6 +328,7 @@ export default function Editor({ children }: { children?: ReactNode }) {
               snapToGrid={snapToGrid}
               snapGrid={SNAP_GRID}
               fitView
+              fitViewOptions={FIT_VIEW_OPTIONS}
             >
               <Background gap={GRID_SIZE} />
               {/* The controls take the corner the minimap doesn't, so they stay reachable. */}
