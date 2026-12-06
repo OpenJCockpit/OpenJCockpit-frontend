@@ -18,6 +18,7 @@ import {
 } from '@openjcockpit/workflow-designer';
 import { useTranslation } from '@openjcockpit/i18n';
 import { Button, StatusMessage } from '@openjcockpit/ui';
+import styles from './GraphDesignerPanel.module.scss';
 
 // One store per workflow, kept for the page's lifetime so unsaved edits survive switching tabs.
 const stores = new Map<string, WorkflowStoreApi>();
@@ -94,10 +95,15 @@ export default function GraphDesignerPanel() {
 
   return (
     <WithWorkflowDesignerTranslations>
-      <div>
-        <label>
+      <div className={styles.toolbar}>
+        <label className={styles.picker}>
           {t('graph.editor.workflow')}
-          <select value={selectedId} onChange={(e) => void select(e.target.value)} disabled={busy}>
+          <select
+            className={styles.select}
+            value={selectedId}
+            onChange={(e) => void select(e.target.value)}
+            disabled={busy}
+          >
             <option value="">{t('graph.editor.choose')}</option>
             {(workflows.data ?? []).map((w) => (
               <option key={w.id} value={w.id}>

@@ -6,6 +6,7 @@ import { loadFixture } from '../inspector/inspectorTestUtils';
 import { useUiStore } from '../uiStore';
 import { useAutoLayout } from './useAutoLayout';
 import { renderWithStore, workflowStore } from '../editorTestUtils';
+import { FIT_VIEW_OPTIONS } from '../canvas/fitView';
 
 const fitView = vi.fn();
 vi.mock('@xyflow/react', async (importOriginal) => {
@@ -60,7 +61,7 @@ describe('useAutoLayout', () => {
     expect(position('llm1').x % 16).toBe(0);
     expect(position('llm1').y % 16).toBe(0);
     await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
-    expect(fitView).toHaveBeenCalledWith({ padding: 0.2, duration: 0 });
+    expect(fitView).toHaveBeenCalledWith({ ...FIT_VIEW_OPTIONS, duration: 0 });
     expect(layout.isLaying).toBe(false);
   });
 

@@ -1,11 +1,12 @@
 import { useContext, useEffect, type ReactNode } from 'react';
-import { act, createEvent, fireEvent, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, screen, waitFor } from '@testing-library/react';
 
 import { NodeActionsContext, type NodeActions } from '../registry';
 import Editor from './Editor';
 import { useUiStore } from './uiStore';
 import { loadFixture } from './inspector/inspectorTestUtils';
 import { renderWithStore, workflowStore } from './editorTestUtils';
+import { FIT_VIEW_OPTIONS } from './canvas/fitView';
 
 // React Flow is replaced by a stub that publishes its props, so the editor's own handlers can be
 // driven directly. jsdom cannot produce the pointer gestures that make React Flow call them.
@@ -117,11 +118,39 @@ describe('node actions', () => {
   });
 });
 
+describe('layout on open', () => {
+  const positions = () =>
+    new Set(
+      workflowStore
+        .getState()
+        .nodes.filter((n) => n.type !== 'note' && n.type !== 'group')
+        .map((n) => `${n.position.x},${n.position.y}`),
+    );
+
+  it('arranges a graph whose nodes all sit at one point (no stored layout)', async () => {
+    act(() =>
+      workflowStore.setState({
+        nodes: workflowStore.getState().nodes.map((n) => ({ ...n, position: { x: 0, y: 0 } })),
+      }),
+    );
+    expect(positions().size).toBe(1);
+    mount();
+    await waitFor(() => expect(positions().size).toBeGreaterThan(1));
+  });
+
+  it('leaves a graph that already has a layout alone', async () => {
+    const before = positions();
+    mount();
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(positions()).toEqual(before);
+  });
+});
+
 describe('viewport on workflow change', () => {
   it('fits the view when another workflow without a saved viewport opens', () => {
     mount();
     act(() => workflowStore.setState({ id: 'wf_other', viewport: undefined }));
-    expect(h.fitView).toHaveBeenCalledWith({ padding: 0.2 });
+    expect(h.fitView).toHaveBeenCalledWith(FIT_VIEW_OPTIONS);
   });
 
   it('keeps a saved viewport, and does nothing while the id is unchanged', () => {

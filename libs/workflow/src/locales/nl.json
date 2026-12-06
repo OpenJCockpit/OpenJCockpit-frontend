@@ -235,7 +235,7 @@
         "fixErrors": "Los de fouten in de graaf op voordat je opslaat."
       },
       "needsAttention": "Aandacht nodig",
-      "needsAttentionHint": "De graafconversie gaf waarschuwingen; open de workflow en controleer de graaf."
+      "needsAttentionHint": "De graaf van deze workflow vraagt aandacht (bijvoorbeeld omdat er nog geen agents in zitten); open het tabblad Graaf en controleer hem."
     },
     "design": {
       "tabsLabel": "Ontwerpsecties",

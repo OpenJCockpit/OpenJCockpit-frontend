@@ -235,7 +235,7 @@
         "fixErrors": "Fix the errors in the graph before saving."
       },
       "needsAttention": "Needs attention",
-      "needsAttentionHint": "The graph conversion produced warnings; open the workflow and check its graph."
+      "needsAttentionHint": "This workflow's graph needs attention (for example it has no agents yet); open the Graph tab and check it."
     },
     "design": {
       "tabsLabel": "Design sections",

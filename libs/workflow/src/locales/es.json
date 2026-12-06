@@ -235,7 +235,7 @@
         "fixErrors": "Corrige los errores del grafo antes de guardar."
       },
       "needsAttention": "Requiere atención",
-      "needsAttentionHint": "La conversión a grafo generó avisos; abre el flujo de trabajo y revisa su grafo."
+      "needsAttentionHint": "El grafo de este flujo de trabajo necesita atención (por ejemplo, aún no tiene agentes); abre la pestaña Grafo y revísalo."
     },
     "design": {
       "tabsLabel": "Secciones de diseño",
