@@ -15,8 +15,7 @@ import { TextAreaField } from './TextAreaField';
 import { TextField, type TextFieldProps } from './TextField';
 import styles from '../forms.module.scss';
 import { cssVars } from '@openjcockpit/ui';
-
-const DEFAULT_HINT = 'Use {{node.field}} to insert a value from an earlier node.';
+import { useTranslation } from '@openjcockpit/i18n';
 
 /** A text field that allows {{ }} references, with autocomplete when a ReferenceContext is provided. */
 export function TemplatedInput({
@@ -24,6 +23,7 @@ export function TemplatedInput({
   hint,
   ...props
 }: TextFieldProps & { multiline?: boolean }) {
+  const { t } = useTranslation('workflowDesigner');
   const Field = multiline ? TextAreaField : TextField;
   const autocomplete = useReferenceAutocomplete(
     props.value,
@@ -35,7 +35,7 @@ export function TemplatedInput({
     <Field
       {...props}
       {...autocomplete}
-      hint={hint ?? DEFAULT_HINT}
+      hint={hint ?? t('forms.templatedHint', { reference: '{{node.field}}' })}
       className={styles.mono}
       spellCheck={false}
     />

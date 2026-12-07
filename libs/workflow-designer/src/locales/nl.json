@@ -296,6 +296,7 @@
       "removeItem": "{{noun}} {{index}} verwijderen"
     },
     "forms": {
+      "templatedHint": "Gebruik {{reference}} om een waarde van een eerder knooppunt in te voegen.",
       "unknownRef": "{{id}} (onbekend)",
       "prompt": "Prompt",
       "name": "Naam",

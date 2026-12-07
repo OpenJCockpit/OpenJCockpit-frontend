@@ -296,6 +296,7 @@
       "removeItem": "{{noun}} {{index}} entfernen"
     },
     "forms": {
+      "templatedHint": "Mit {{reference}} fügst du einen Wert aus einem früheren Knoten ein.",
       "unknownRef": "{{id}} (unbekannt)",
       "prompt": "Prompt",
       "name": "Name",

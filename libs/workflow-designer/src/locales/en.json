@@ -296,6 +296,7 @@
       "removeItem": "Remove {{noun}} {{index}}"
     },
     "forms": {
+      "templatedHint": "Use {{reference}} to insert a value from an earlier node.",
       "unknownRef": "{{id}} (unknown)",
       "prompt": "Prompt",
       "name": "Name",
