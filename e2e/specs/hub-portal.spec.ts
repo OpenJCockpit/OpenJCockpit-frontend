@@ -25,7 +25,7 @@ import { enterHub } from '../support/enterDashboard.js';
 import { tabUntilFocused } from '../support/keyboard.js';
 import { testIds, PORTAL_ORB_IDS, portalOrbTestId } from '../support/testIds.js';
 
-const PROJECT_SELECTION = `[data-testid="${testIds.projectCard}"], [data-testid="${testIds.projectSelectionEmpty}"]`;
+const PROJECT_SELECTION = `[data-testid="${testIds.projectsEmpty}"], tbody tr`;
 
 test.describe('hub portal orbs (authenticated, keyboard-only)', () => {
   test('AC-21 / AC-22: both portal orbs are reachable via Tab with real DOM focus, located by data-testid', async ({

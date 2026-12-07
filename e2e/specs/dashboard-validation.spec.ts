@@ -22,31 +22,33 @@
  */
 
 import { test, expect } from '../support/fixtures.js';
-import { enterDashboard } from '../support/enterDashboard.js';
+import { env } from '../support/env.js';
+
+// Creating a project is admin-only, and the shared storage state is a non-admin
+// user, so this spec starts from a clean profile and signs in as the admin.
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe('AC-11: rejected empty submission on ProjectSettings is accessible', () => {
   test('empty required name field renders an accessible, associated error and keeps focus on the invalid input', async ({
     page,
   }) => {
-    await enterDashboard(page);
-
-    // Navigate from the project-selection grid into project settings. The
-    // footer control's accessible name is "Manage projects" — matched
-    // by substring so the glyph prefix is not part of the locator (AC-22).
-    await page.getByRole('button', { name: /Manage projects/ }).click();
-
-    // Open the "new project" form to reach the name input.
-    await page.getByRole('button', { name: '+ New project' }).click();
+    // The "new project" wizard lives at /projects/new. Its first step is the
+    // name field; "Next" validates the step before going on.
+    await page.goto(`${env.dashboardBaseUrl}/projects/new`);
+    await expect(page.locator('#mf-login-title')).toBeVisible();
+    await page.locator('#username').fill(env.adminUsername);
+    await page.locator('#password').fill(env.adminPassword);
+    await page.locator('#kc-login').click();
 
     const nameInput = page.getByLabel('Name *');
     await expect(nameInput).toBeVisible();
     await expect(nameInput).toHaveValue('');
 
-    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     const errorMessage = page.getByRole('alert');
     await expect(errorMessage).toBeVisible();
-    await expect(errorMessage).toHaveText('Name is required');
+    await expect(errorMessage).toHaveText('Name is required.');
     await expect(errorMessage).toHaveAttribute('id', 'project-name-error');
 
     await expect(nameInput).toHaveAttribute('aria-invalid', 'true');

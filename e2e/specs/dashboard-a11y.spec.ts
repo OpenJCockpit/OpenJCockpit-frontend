@@ -23,6 +23,7 @@
 
 import { test, expect } from '../support/fixtures.js';
 import { enterDashboard } from '../support/enterDashboard.js';
+import { projectSelectButton } from '../support/projects.js';
 import { tabUntilFocused } from '../support/keyboard.js';
 import { testIds } from '../support/testIds.js';
 
@@ -32,11 +33,11 @@ test.describe('dashboard keyboard-only core flow', () => {
   }) => {
     await enterDashboard(page);
 
-    const projectCard = page.getByTestId(testIds.projectCard).first();
-    await expect(projectCard).toBeVisible();
+    const selectButton = projectSelectButton(page);
+    await expect(selectButton).toBeVisible();
 
-    await tabUntilFocused(page, projectCard, 'the first project card');
-    await expect(projectCard).toBeFocused();
+    await tabUntilFocused(page, selectButton, 'the first project Select button');
+    await expect(selectButton).toBeFocused();
 
     await page.keyboard.press('Enter');
 
@@ -50,23 +51,20 @@ test.describe('dashboard keyboard-only core flow', () => {
   }) => {
     await enterDashboard(page);
 
-    const projectCard = page.getByTestId(testIds.projectCard).first();
-    await expect(projectCard).toBeVisible();
-    await tabUntilFocused(page, projectCard, 'the first project card');
+    const selectButton = projectSelectButton(page);
+    await expect(selectButton).toBeVisible();
+    await tabUntilFocused(page, selectButton, 'the first project Select button');
     await page.keyboard.press('Enter');
 
     const navWorkflow = page.getByTestId(testIds.navWorkflow);
     const navSpecFiles = page.getByTestId(testIds.navSpecFiles);
     const navSkillsHub = page.getByTestId(testIds.navSkillsHub);
-    const navHub = page.getByTestId(testIds.navHub);
-
     await expect(navWorkflow).toBeVisible();
 
     // Forward-only Tab presses, asserted in the same order the controls
     // appear in the DOM (SiteHeader's primary nav, then its header actions):
-    // nav-workflow, nav-spec-files, nav-skills-hub, then nav-hub (which may have
-    // the project dropdown and the settings button as intervening tab stops —
-    // tabUntilFocused tolerates that without asserting on them).
+    // nav-workflow, nav-spec-files, nav-skills-hub (other remote entries and the
+    // group labels may sit between them — tabUntilFocused tolerates that).
     await tabUntilFocused(page, navWorkflow, 'nav-workflow');
     await expect(navWorkflow).toBeFocused();
 
@@ -75,9 +73,6 @@ test.describe('dashboard keyboard-only core flow', () => {
 
     await tabUntilFocused(page, navSkillsHub, 'nav-skills-hub');
     await expect(navSkillsHub).toBeFocused();
-
-    await tabUntilFocused(page, navHub, 'nav-hub');
-    await expect(navHub).toBeFocused();
   });
 
   test('AC-21: activating nav-workflow with the keyboard (Enter) opens the workflow view, and its keyboard-operable back control returns to the dashboard', async ({
@@ -85,9 +80,9 @@ test.describe('dashboard keyboard-only core flow', () => {
   }) => {
     await enterDashboard(page);
 
-    const projectCard = page.getByTestId(testIds.projectCard).first();
-    await expect(projectCard).toBeVisible();
-    await tabUntilFocused(page, projectCard, 'the first project card');
+    const selectButton = projectSelectButton(page);
+    await expect(selectButton).toBeVisible();
+    await tabUntilFocused(page, selectButton, 'the first project Select button');
     await page.keyboard.press('Enter');
 
     const navWorkflow = page.getByTestId(testIds.navWorkflow);
@@ -95,11 +90,11 @@ test.describe('dashboard keyboard-only core flow', () => {
     await tabUntilFocused(page, navWorkflow, 'nav-workflow');
     await page.keyboard.press('Enter');
 
-    // The workflow view shares the dashboard's top menu; its "Platform" item
+    // The workflow view shares the dashboard's top menu; its "Home" item
     // (role + name, not an emoji glyph alone — AC-22) is the way back.
     await expect(navWorkflow).toHaveAttribute('aria-current', 'page');
     const navPlatform = page.getByTestId(testIds.navPlatform);
-    await expect(navPlatform).toHaveAccessibleName('Platform');
+    await expect(navPlatform).toHaveAccessibleName('Home');
 
     await navPlatform.focus();
     await expect(navPlatform).toBeFocused();
@@ -108,23 +103,24 @@ test.describe('dashboard keyboard-only core flow', () => {
     await expect(navPlatform).toHaveAttribute('aria-current', 'page');
   });
 
-  test('AC-21: activating nav-hub with the keyboard (Space) returns to the hub', async ({
+  test('AC-21: activating the brand button with the keyboard (Space) returns to the home page', async ({
     page,
   }) => {
     await enterDashboard(page);
 
-    const projectCard = page.getByTestId(testIds.projectCard).first();
-    await expect(projectCard).toBeVisible();
-    await tabUntilFocused(page, projectCard, 'the first project card');
+    const selectButton = projectSelectButton(page);
+    await expect(selectButton).toBeVisible();
+    await tabUntilFocused(page, selectButton, 'the first project Select button');
     await page.keyboard.press('Enter');
 
-    const navHub = page.getByTestId(testIds.navHub);
-    await expect(navHub).toBeVisible();
+    // The sidebar brand has no test id; its accessible name is the logo's alt text.
+    const brand = page.getByRole('button', { name: 'OpenJCockpit' });
+    await expect(brand).toBeVisible();
 
-    await tabUntilFocused(page, navHub, 'nav-hub');
-    await expect(navHub).toBeFocused();
+    await tabUntilFocused(page, brand, 'the brand button');
+    await expect(brand).toBeFocused();
     await page.keyboard.press('Space');
 
-    await expect(page.getByTestId(testIds.landingHero)).toBeVisible();
+    await expect(page.getByTestId(testIds.navPlatform)).toHaveAttribute('aria-current', 'page');
   });
 });

@@ -46,6 +46,7 @@
 
 import { test, expect } from '../support/fixtures.js';
 import { enterDashboard } from '../support/enterDashboard.js';
+import { projectSelectButton } from '../support/projects.js';
 import { testIds } from '../support/testIds.js';
 import { SEEDED_PROJECT_NAME } from '../support/seedData.js';
 import type { Page } from '@playwright/test';
@@ -82,11 +83,7 @@ test.describe('workflow-trigger-workflow-orb: chained-workflow authoring end to 
     // Enter the workspace via the seeded project, then into Workflow Design
     // & Execution → Design (the same navigation `dashboard-workspace.spec.ts`
     // proves is genuinely backend-derived).
-    await page
-      .getByTestId(testIds.projectCard)
-      .filter({ hasText: SEEDED_PROJECT_NAME })
-      .first()
-      .click();
+    await projectSelectButton(page, SEEDED_PROJECT_NAME).click();
     await page.getByTestId(testIds.navWorkflow).click();
     await page.getByRole('button', { name: 'Design', exact: true }).click();
 

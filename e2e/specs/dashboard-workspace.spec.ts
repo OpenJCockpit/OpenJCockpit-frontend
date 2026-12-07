@@ -10,7 +10,7 @@
  *     assertion against the workspace header would pass even with the
  *     mock fallback rendering and `ai-control-service` fully down (F2).
  *     The only anchor used here is the project-selection grid
- *     (`[data-testid="project-card"]`), which is fed exclusively by
+ *     (the projects table rows), which is fed exclusively by
  *     `loadProjects()` — that function returns `[]` on any failure, so a
  *     card genuinely cannot render without a live backend response.
  *   - NEVER asserts a card count or "the first card". The live
@@ -29,23 +29,22 @@
 
 import { test, expect } from '../support/fixtures.js';
 import { enterDashboard } from '../support/enterDashboard.js';
+import { projectSelectButton } from '../support/projects.js';
 import { testIds } from '../support/testIds.js';
 import { SEEDED_PROJECT_NAME } from '../support/seedData.js';
 
 test.describe('AC-10: dashboard project grid is genuinely backend-derived', () => {
-  test('positive proof: the Flyway-seeded "Noordzee Logistics" project card is visible (presence only, no count assertion)', async ({
+  test('positive proof: the Flyway-seeded "Noordzee Logistics" project row is visible (presence only, no count assertion)', async ({
     page,
   }) => {
     await enterDashboard(page);
 
-    const seededCard = page
-      .getByTestId(testIds.projectCard)
-      .filter({ hasText: SEEDED_PROJECT_NAME });
+    const seededRow = page.getByRole('row').filter({ hasText: SEEDED_PROJECT_NAME });
 
-    await expect(seededCard.first()).toBeVisible();
+    await expect(seededRow.first()).toBeVisible();
   });
 
-  test('negative proof: with the /api/projects call failing, the empty state renders and no project card appears', async ({
+  test('negative proof: with the /api/projects call failing, the empty state renders and no project row appears', async ({
     page,
   }) => {
     // loadProjects() (api.ts) swallows any failure into [] via its
@@ -75,7 +74,7 @@ test.describe('AC-10: dashboard project grid is genuinely backend-derived', () =
 
     await enterDashboard(page);
 
-    await expect(page.getByTestId(testIds.projectSelectionEmpty)).toBeVisible();
-    await expect(page.getByTestId(testIds.projectCard)).toHaveCount(0);
+    await expect(page.getByTestId(testIds.projectsEmpty)).toBeVisible();
+    await expect(projectSelectButton(page)).toHaveCount(0);
   });
 });
