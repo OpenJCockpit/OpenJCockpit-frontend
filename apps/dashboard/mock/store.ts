@@ -236,7 +236,13 @@ function seedGraph(id: string, name: string, agentRefs: string[]): Rec {
     ui: { positions: Object.fromEntries(ids.map((n, i) => [n, { x: 200, y: i * 140 }])) },
   };
 }
+// The real server builds graphs from legacy agent lists without `ui.positions`. Every second seeded
+// graph does the same, so the designer's lay-out-on-open path runs against the mock too.
+let seeded = 0;
 for (const wf of db.workflows) {
   const refs = Array.isArray(wf.agentIds) ? (wf.agentIds as string[]) : [];
-  if (refs.length > 0) graphs.set(String(wf.id), seedGraph(String(wf.id), String(wf.name), refs));
+  if (refs.length === 0) continue;
+  const graph = seedGraph(String(wf.id), String(wf.name), refs);
+  if (seeded++ % 2 === 1) delete graph.ui;
+  graphs.set(String(wf.id), graph);
 }
