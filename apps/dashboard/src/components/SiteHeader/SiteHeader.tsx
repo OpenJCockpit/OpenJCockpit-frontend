@@ -47,7 +47,7 @@ function storeCollapsed(collapsed: boolean) {
 }
 
 /** A nav entry for an app a remote contributed; the badge re-renders only this entry. */
-function RemoteNavItem({ app }: { app: AppDefinition }) {
+function RemoteNavItem({ app, collapsed }: { app: AppDefinition; collapsed: boolean }) {
   const { t } = useTranslation('dashboard');
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -61,7 +61,8 @@ function RemoteNavItem({ app }: { app: AppDefinition }) {
       type="button"
       className={cx(styles.item, active && styles.active)}
       aria-current={active ? 'page' : undefined}
-      aria-label={label}
+      // Expanded, the name comes from the visible text (label and badge). Collapsed, both are hidden.
+      aria-label={collapsed ? label : undefined}
       title={label}
       onClick={() => void navigate(app.route)}
       data-testid={`nav-app-${app.id}`}
@@ -182,7 +183,7 @@ export function SiteHeader({
         {navItem(HOME_ITEM)}
         <p className={styles.group}>{t('siteHeader.groups.work')}</p>
         {navApps.map((app) => (
-          <RemoteNavItem key={app.id} app={app} />
+          <RemoteNavItem key={app.id} app={app} collapsed={collapsed} />
         ))}
         <p className={styles.group}>{t('siteHeader.groups.account')}</p>
         {hasProjectSettings && accountItem(projectSettingsLabel, PROJECT_SETTINGS_ITEM)}
