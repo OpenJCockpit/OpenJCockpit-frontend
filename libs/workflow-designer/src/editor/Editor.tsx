@@ -319,6 +319,7 @@ export default function Editor({ children }: { children?: ReactNode }) {
               onSelectionContextMenu={(e) => openMenu(e, 'node')}
               onEdgeContextMenu={(e, edge: Edge) => openMenu(e, 'edge', edge.id)}
               onPaneContextMenu={(e) => openMenu(e, 'pane')}
+              deleteKeyCode={['Backspace', 'Delete']}
               onBeforeDelete={onBeforeDelete}
               onMoveStart={closeMenu}
               isValidConnection={validate}
