@@ -109,6 +109,21 @@ describe('WorkflowOverview — card details and failure paths', () => {
     expect(screen.getByText('tool-a, tool-b')).toBeInTheDocument();
   });
 
+  it('renders a workflow whose subagent, skill and MCP tool lists are null', async () => {
+    vi.mocked(workflowApi.listWorkflows).mockResolvedValue([
+      {
+        ...WORKFLOW,
+        subagentNames: null,
+        skillNames: null,
+        mcpTools: null,
+      } as unknown as WorkflowDefinition,
+    ]);
+
+    await renderAsync(<WorkflowOverview project={null} />);
+
+    expect((await screen.findAllByText('None')).length).toBeGreaterThanOrEqual(3);
+  });
+
   it('falls back to the selected project name, then n/a, when the workflow has no project name', async () => {
     vi.mocked(workflowApi.listWorkflows).mockResolvedValue([{ ...WORKFLOW, projectName: '' }]);
     await renderAsync(

@@ -141,24 +141,24 @@ export function WorkflowOverview({ project, onWorkflowStarted, onViewExecutionTa
               <div>
                 <dt>{t('overview.subagents')}</dt>
                 <dd>
-                  {workflow.subagentNames.length > 0
-                    ? workflow.subagentNames.join(', ')
+                  {(workflow.subagentNames ?? []).length > 0
+                    ? (workflow.subagentNames ?? []).join(', ')
                     : t('overview.none')}
                 </dd>
               </div>
               <div>
                 <dt>{t('overview.skills')}</dt>
                 <dd>
-                  {workflow.skillNames.length > 0
-                    ? workflow.skillNames.join(', ')
+                  {(workflow.skillNames ?? []).length > 0
+                    ? (workflow.skillNames ?? []).join(', ')
                     : t('overview.none')}
                 </dd>
               </div>
               <div>
                 <dt>{t('overview.mcpTools')}</dt>
                 <dd>
-                  {workflow.mcpTools.length > 0
-                    ? workflow.mcpTools.map((tool) => tool.name).join(', ')
+                  {(workflow.mcpTools ?? []).length > 0
+                    ? (workflow.mcpTools ?? []).map((tool) => tool.name).join(', ')
                     : t('overview.none')}
                 </dd>
               </div>
