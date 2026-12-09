@@ -10,7 +10,7 @@
 import { test, expect } from '../support/fixtures.js';
 import type { Page } from '@playwright/test';
 import { env } from '../support/env.js';
-import { enterDashboard } from '../support/enterDashboard.js';
+import { enterDashboard, selectProject } from '../support/enterDashboard.js';
 import { requestAccessToken } from '../support/keycloak.js';
 import { SEEDED_PROJECT_ID, SEEDED_PROJECT_NAME } from '../support/seedData.js';
 import { testIds } from '../support/testIds.js';
@@ -41,11 +41,7 @@ async function stubSpecFilesFailure(page: Page): Promise<void> {
 
 async function openQueueView(page: Page): Promise<void> {
   await enterDashboard(page);
-  await page
-    .getByTestId(testIds.projectCard)
-    .filter({ hasText: SEEDED_PROJECT_NAME })
-    .first()
-    .click();
+  await selectProject(page, SEEDED_PROJECT_NAME);
   await page.getByTestId(testIds.navSpecQueue).click();
 }
 
@@ -57,6 +53,8 @@ test.describe('spec queue (non-admin, reduced stack)', () => {
     await openQueueView(page);
 
     await expect(page.getByTestId(testIds.queueState)).toBeVisible();
+    // The auto-merge setting lives in the host's settings, behind the queue's settings shortcut.
+    await page.getByTestId(testIds.queueSettings).click();
     const toggle = page.getByRole('checkbox', { name: 'Allow auto-merge for this project' });
     await expect(toggle).toBeVisible();
     await expect(toggle).toBeDisabled();

@@ -36,6 +36,7 @@ export interface E2eEnv {
   requireLlmPath: boolean;
   agentRunTimeoutMs: number;
   llmPreflightTimeoutMs: number;
+  recordVideo: boolean;
 }
 
 function readString(name: string, fallback: string): string {
@@ -159,6 +160,7 @@ function resolveEnv(): E2eEnv {
     requireLlmPath: readBoolean('E2E_REQUIRE_LLM_PATH', false),
     agentRunTimeoutMs: readTimeoutMs('E2E_AGENT_RUN_TIMEOUT_MS', 600_000),
     llmPreflightTimeoutMs: readTimeoutMs('E2E_LLM_PREFLIGHT_TIMEOUT_MS', 5_000),
+    recordVideo: readBoolean('E2E_RECORD_VIDEO', false),
   };
 }
 
