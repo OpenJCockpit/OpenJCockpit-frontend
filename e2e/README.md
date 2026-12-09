@@ -87,6 +87,9 @@ Reports, after a run:
 - On failure: a trace, a screenshot, and a video are retained under `e2e/test-results/` for that
   scenario (`trace: 'retain-on-failure'`, `screenshot: 'only-on-failure'`, `video: 'retain-on-failure'`
   — stricter than the `retries: 0` default would otherwise allow a trace to exist for).
+- Video of every test: set `E2E_RECORD_VIDEO=true` (e.g. `E2E_RECORD_VIDEO=true npm run e2e:reduced`).
+  Each test then keeps a `video.webm` under `e2e/test-results/`, playable from the HTML report
+  (`npx playwright show-report`). Off by default and not set in CI: recordings show live sessions.
 
 ## Environment variables
 
@@ -115,6 +118,7 @@ green with none of them set, given the documented environment.
 | `E2E_REQUIRE_LLM_PATH`         | `false`                                                                                                                                                     | when `true`, an unprovisioned LLM path is a hard failure, not a skip (strict mode)       |
 | `E2E_AGENT_RUN_TIMEOUT_MS`     | `600000`                                                                                                                                                    | budget, in milliseconds, for the agent run to reach a terminal state                     |
 | `E2E_LLM_PREFLIGHT_TIMEOUT_MS` | `5000`                                                                                                                                                      | per-check timeout, in milliseconds, for the LLM-path preflight probes                    |
+| `E2E_RECORD_VIDEO`             | `false`                                                                                                                                                     | when `true`, every test keeps a video (`video: 'on'`), not only failing ones             |
 
 This harness does not read the backend repository root `.env` file — the `LITELLM_MASTER_KEY`/`OLLAMA_MODEL` environment-variable fallbacks above only take effect if those variables are exported into the shell that runs Playwright. Docker Compose's own `.env` file is invisible to this Node process, so do not assume these fallbacks automatically track the running stack's values.
 
@@ -245,6 +249,22 @@ failure, non-admin 403) and the eleven unauthenticated-401 tests in `specs/api-u
   by neither Playwright nor jsdom.
 - Concurrency semantics, multi-process runners, migration on PostgreSQL and the lock-timeout value
   are likewise only exercised by the backend suites.
+
+### ControlTower — demo assistant only
+
+`specs/controltower.spec.ts` runs in reduced mode only. `npm run stack:reduced` starts `ai-control-service` with
+`CONTROLTOWER_ASSISTANT_MODE=demo` (override it in the shell to test something else): a deterministic assistant
+without an LLM, so an interview gives the same follow-up and the same three draft specs every time.
+
+- **Covered:** a project interview through the UI (one follow-up for a too-short answer, four questions, completion,
+  generation of three DRAFT specs shown on the Specs page), and approval failing closed through the API: without
+  `embabel-agent-service` no policy decision can be obtained, so approve answers `502 EMBABEL_UNAVAILABLE` and the spec
+  stays DRAFT.
+- **Not covered:** a successful approval (needs the policy decision point and a writable git remote), dispatch to
+  the spec queue, feature interviews, templates, the dependency graph, and the real embabel assistant. Full mode
+  skips the spec, because its assistant is the asynchronous, LLM-backed one.
+- Each run adds an interview and three drafts to the seeded project (no cleanup, as with `agent_runs`); answers carry
+  a per-run tag so earlier rows never satisfy an assertion.
 
 ### `WorkflowPromptDialog` dialog semantics — not executable as an E2E scenario today (AC-23)
 

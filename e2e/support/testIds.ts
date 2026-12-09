@@ -13,9 +13,13 @@ export const testIds = {
   navWorkflow: 'nav-workflow',
   navSpecFiles: 'nav-spec-files',
   navSkillsHub: 'nav-skills-hub',
-  navSpecQueue: 'nav-spec-queue',
+  /** `apps/dashboard` SiteHeader renders `nav-app-${app.id}`; the spec queue app id is `spec-queue`. */
+  navSpecQueue: 'nav-app-spec-queue',
+  /** `apps/dashboard` SiteHeader renders `nav-app-${app.id}` for each registered app. */
+  navAppControltower: 'nav-app-controltower',
   queueState: 'queue-state',
   queueAdd: 'queue-add',
+  queueSettings: 'queue-settings',
   autoMergeSettingToggle: 'auto-merge-setting-toggle',
   autoMergeSettingDescription: 'auto-merge-setting-description',
   addToQueueSpecError: 'add-to-queue-spec-error',

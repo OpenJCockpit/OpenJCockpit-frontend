@@ -33,7 +33,9 @@ export default defineConfig({
   use: {
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    // E2E_RECORD_VIDEO=true keeps a video of every test for playback (local only; off by default).
+    // Otherwise only a failing test keeps its video.
+    video: env.recordVideo ? 'on' : 'retain-on-failure',
     // AC-24: emulate prefers-reduced-motion: reduce broadly. Scoped at the
     // top-level `use` block (rather than per-project) because architecture
     // §6.5 requires it across the whole suite and there is no in-scope scenario that depends on an animation having

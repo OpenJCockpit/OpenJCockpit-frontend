@@ -29,3 +29,17 @@ export async function enterDashboard(page: Page): Promise<void> {
   await enterHub(page);
   await page.getByTestId(portalOrbTestId(PORTAL_ORB_IDS.implementation)).click();
 }
+
+/**
+ * Selects a project by name on the projects route. The projects app (`remote-projects`) owns that route and lists
+ * projects in a table with a Select button per row; when that remote is unavailable the host falls back to
+ * `ProjectSelection`, whose cards carry `data-testid="project-card"`. Either view works here.
+ */
+export async function selectProject(page: Page, name: string): Promise<void> {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tableRow = page
+    .getByRole('row', { name: new RegExp(escaped) })
+    .getByRole('button', { name: 'Select' });
+  const card = page.getByTestId(testIds.projectCard).filter({ hasText: name });
+  await tableRow.or(card).first().click();
+}
