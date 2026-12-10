@@ -160,6 +160,14 @@ describe('buildAgentCards / buildSequencerNodes', () => {
     expect(buildAgentCards(null, [], {}, t)).toEqual([]);
   });
 
+  it('keeps a stopping agent active with a stopping label until it has really stopped', () => {
+    const stopping = buildAgentCards(workflow, [], { a: event('a', 'STOPPING') }, t);
+    expect(stopping[0]).toMatchObject({ status: 'Stopping…', statusKind: 'active' });
+
+    const stopped = buildAgentCards(workflow, [], { a: event('a', 'CANCELLED') }, t);
+    expect(stopped[0]).toMatchObject({ status: 'Stopped', statusKind: 'changes' });
+  });
+
   it('names agent cards from their definitions', () => {
     const cards = buildAgentCards(
       workflow,

@@ -12,7 +12,8 @@
       "AWAITING_APPROVAL": "Awaiting approval",
       "AWAITING_CHILD_WORKFLOW": "Waiting for child workflow",
       "TIMED_OUT": "Timed out",
-      "BLOCKED": "Blocked"
+      "BLOCKED": "Blocked",
+      "STOPPING": "Stopping"
     },
     "agentCard": {
       "active": "Active",
@@ -20,6 +21,8 @@
       "waiting": "Waiting",
       "blocked": "Blocked",
       "running": "Running",
+      "stopping": "Stopping…",
+      "stopped": "Stopped",
       "orphanedAnchor": "{{status}} (anchor stage removed)"
     },
     "reference": {
