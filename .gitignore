@@ -23,6 +23,9 @@ e2e/.auth/
 e2e/test-results/
 e2e/playwright-report/
 e2e/blob-report/
+# Demo profile (playwright.demo.config.ts): raw recordings and processed MP4 videos.
+e2e/demo-results/
+e2e/demo-videos/
 
 # Nx local cache and workspace data
 .nx/cache

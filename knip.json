@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "tags": ["-lintignore"],
   "ignore": ["libs/api/src/generated/**"],
+  "ignoreBinaries": ["ffmpeg"],
   "workspaces": {
     ".": {},
     "apps/dashboard": {
@@ -16,7 +17,7 @@
       "entry": ["src/app-entry.ts"]
     },
     "e2e": {
-      "entry": ["specs/**/*.ts"]
+      "entry": ["specs/**/*.ts", "scripts/**/*.ts"]
     }
   }
 }

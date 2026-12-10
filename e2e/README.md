@@ -91,6 +91,9 @@ Reports, after a run:
   Each test then keeps a `video.webm` under `e2e/test-results/`, playable from the HTML report
   (`npx playwright show-report`). Off by default and not set in CI: recordings show live sessions.
 
+- Product demonstration videos: `npm run e2e:demo` records the `@demo`-tagged tests as narrated
+  1920 × 1080 videos under `e2e/demo-results/`. See [DEMO-VIDEOS.md](DEMO-VIDEOS.md).
+
 ## Environment variables
 
 Every variable is resolved once, in `e2e/support/env.ts`, with a documented default. The suite runs
