@@ -12,7 +12,8 @@
       "AWAITING_APPROVAL": "Wacht op goedkeuring",
       "AWAITING_CHILD_WORKFLOW": "Wacht op onderliggende workflow",
       "TIMED_OUT": "Time-out",
-      "BLOCKED": "Geblokkeerd"
+      "BLOCKED": "Geblokkeerd",
+      "STOPPING": "Wordt gestopt"
     },
     "agentCard": {
       "active": "Actief",
@@ -20,6 +21,8 @@
       "waiting": "Wachtend",
       "blocked": "Geblokkeerd",
       "running": "Bezig",
+      "stopping": "Wordt gestopt…",
+      "stopped": "Gestopt",
       "orphanedAnchor": "{{status}} (ankerfase verwijderd)"
     },
     "reference": {

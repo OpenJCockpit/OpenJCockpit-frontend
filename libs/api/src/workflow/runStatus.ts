@@ -100,19 +100,27 @@ export function buildAgentCards(
   return workflow.agentIds.map((id) => {
     const definition = definitions.find((d) => d.id === id);
     const event = latestEvents[id];
-    const isActive = event?.status === 'RUNNING';
+    // STOPPING: the run was stopped (or the agent's runtime shuts down) but the agent is still finishing
+    // its current step; it stays active until a CANCELLED/FAILED event says it has really ended.
+    const isStopping = event?.status === 'STOPPING';
+    const isActive = event?.status === 'RUNNING' || isStopping;
+    const isStopped = event?.status === 'CANCELLED';
     const isDone = Boolean(event) && !isActive;
     return {
       kind: 'agent',
       id,
       name: definition?.name ?? referenceLabel(id, t),
       description: definition?.description ?? '',
-      status: isActive
-        ? t('agentCard.active')
-        : isDone
-          ? t('agentCard.done')
-          : t('agentCard.waiting'),
-      statusKind: isActive ? 'active' : isDone ? 'done' : 'waiting',
+      status: isStopping
+        ? t('agentCard.stopping')
+        : isActive
+          ? t('agentCard.active')
+          : isStopped
+            ? t('agentCard.stopped')
+            : isDone
+              ? t('agentCard.done')
+              : t('agentCard.waiting'),
+      statusKind: isActive ? 'active' : isStopped ? 'changes' : isDone ? 'done' : 'waiting',
     };
   });
 }
