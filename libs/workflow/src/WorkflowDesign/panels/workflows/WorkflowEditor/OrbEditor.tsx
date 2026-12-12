@@ -1,6 +1,7 @@
 import type { AgentDefinition, WorkflowDefinition, WorkflowOrb } from '@openjcockpit/api';
 import { useTranslation } from '@openjcockpit/i18n';
 import { SelectField, fieldErrorClass, fieldHintClass, Button } from '@openjcockpit/ui';
+import styles from './OrbEditor.module.scss';
 import WorkflowDesignStyles from '../../../WorkflowDesign.module.scss';
 
 const MAX_ORBS = 5;
@@ -62,7 +63,7 @@ export function OrbEditor({ orbs, candidates, stages, error, onChange }: OrbEdit
         </p>
       )}
       {orbs.map((orb, index) => (
-        <div key={orbKey(orb)} className="workflow-orb-row">
+        <div key={orbKey(orb)} className={styles.row}>
           <SelectField
             id={`orb-target-${index}`}
             label={t('orbEditor.referenced')}
@@ -73,9 +74,12 @@ export function OrbEditor({ orbs, candidates, stages, error, onChange }: OrbEdit
               ...candidates.map((w) => ({ value: w.id, label: w.name })),
             ]}
           />
-          <fieldset aria-describedby={error ? 'workflow-orb-error' : undefined}>
+          <fieldset
+            className={styles.modeGroup}
+            aria-describedby={error ? 'workflow-orb-error' : undefined}
+          >
             <legend>{t('orbEditor.mode')}</legend>
-            <label>
+            <label className={styles.modeOption}>
               <input
                 type="radio"
                 name={`orb-mode-${index}`}
@@ -85,7 +89,7 @@ export function OrbEditor({ orbs, candidates, stages, error, onChange }: OrbEdit
               />
               {t('orbEditor.sequential')}
             </label>
-            <label>
+            <label className={styles.modeOption}>
               <input
                 type="radio"
                 name={`orb-mode-${index}`}
