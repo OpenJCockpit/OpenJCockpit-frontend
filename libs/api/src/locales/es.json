@@ -4,6 +4,7 @@
       "ACTIVE": "Activo",
       "RUNNING": "En ejecución",
       "COMPLETED": "Completado",
+      "COMPLETED_WITH_FAILURES": "Completado con errores",
       "FAILED": "Fallido",
       "CANCELLED": "Cancelado",
       "DENIED": "Denegado",

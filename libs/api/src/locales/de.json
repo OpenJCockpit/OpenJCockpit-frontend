@@ -4,6 +4,7 @@
       "ACTIVE": "Aktiv",
       "RUNNING": "Läuft",
       "COMPLETED": "Abgeschlossen",
+      "COMPLETED_WITH_FAILURES": "Mit Fehlern abgeschlossen",
       "FAILED": "Fehlgeschlagen",
       "CANCELLED": "Abgebrochen",
       "DENIED": "Abgelehnt",

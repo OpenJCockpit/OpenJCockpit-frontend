@@ -4,6 +4,7 @@
       "ACTIVE": "Active",
       "RUNNING": "Running",
       "COMPLETED": "Completed",
+      "COMPLETED_WITH_FAILURES": "Completed with failures",
       "FAILED": "Failed",
       "CANCELLED": "Cancelled",
       "DENIED": "Denied",

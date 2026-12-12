@@ -26,6 +26,7 @@ export const queryKeys = {
   workflowGroups: ['workflow-groups'] as const,
   linkableAgents: ['linkable-agents'] as const,
   workflow: (workflowId: string) => ['workflow', workflowId] as const,
+  workflowGraph: (workflowId: string) => ['workflow-graph', workflowId] as const,
   jiraConfig: (projectId: string) => ['jira-config', projectId] as const,
   hermesConfig: (projectId: string) => ['hermes-config', projectId] as const,
   documentFolderConfig: (projectId: string) => ['document-folder-config', projectId] as const,

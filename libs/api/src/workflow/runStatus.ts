@@ -20,6 +20,9 @@ import type { WorkflowDefinition } from './workflowTypes';
 // feature) returns for an unknown run id, so a newer dashboard paired with it
 // still terminates instead of polling "waiting" forever.
 //
+// 'COMPLETED_WITH_FAILURES' (graph runs: a branch failed, another reached the output) is terminal and
+// shown as needing attention, like a failure.
+//
 // 'TIMED_OUT' and 'BLOCKED' (workflow-trigger-workflow-orb: a parent that gave
 // up waiting on, or was refused starting, a child workflow) are also terminal
 // — such a run will never progress further. 'AWAITING_CHILD_WORKFLOW' is
@@ -27,6 +30,7 @@ import type { WorkflowDefinition } from './workflowTypes';
 // polling.
 export enum TerminalRunStatus {
   COMPLETED = 'COMPLETED',
+  COMPLETED_WITH_FAILURES = 'COMPLETED_WITH_FAILURES',
   FAILED = 'FAILED',
   CANCELLED = 'CANCELLED',
   DENIED = 'DENIED',
@@ -44,6 +48,7 @@ export function runStatusKind(status: string): StatusKind {
   switch (status) {
     case 'COMPLETED':
       return 'ok';
+    case 'COMPLETED_WITH_FAILURES':
     case 'FAILED':
     case 'CANCELLED':
     case 'DENIED':

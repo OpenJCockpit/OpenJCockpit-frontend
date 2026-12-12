@@ -16,6 +16,11 @@ import type { WorkflowDefinition } from './workflowTypes';
 const t = fixedT('api', apiResources);
 
 describe('runStatusKind', () => {
+  it('treats a graph run that finished with failures as terminal and needing attention', () => {
+    expect(runStatusKind('COMPLETED_WITH_FAILURES')).toBe('changes');
+    expect(isTerminalRunStatus('COMPLETED_WITH_FAILURES')).toBe(true);
+  });
+
   it('returns ok for COMPLETED', () => {
     expect(runStatusKind('COMPLETED')).toBe('ok');
   });
