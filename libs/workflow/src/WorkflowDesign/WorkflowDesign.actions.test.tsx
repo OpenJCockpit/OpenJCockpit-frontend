@@ -168,7 +168,7 @@ describe('workflows panel actions', () => {
     });
     expect(await screen.findByText('Brand new flow')).toBeInTheDocument();
     expect(workflowApi.createWorkflow).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'Brand new flow', agentIds: [] }),
+      expect.objectContaining({ name: 'Brand new flow' }),
     );
   });
 

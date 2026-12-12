@@ -1,8 +1,14 @@
-import type { Dispatch, SetStateAction } from 'react';
-import { candidateOrbTargets } from '@openjcockpit/api';
+import { useMemo, type Dispatch, type SetStateAction } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  candidateOrbTargets,
+  getWorkflowGraph,
+  graphAgentNodes,
+  queryKeys,
+} from '@openjcockpit/api';
 import type { AgentDefinition, WorkflowDefinition, WorkflowGroup } from '@openjcockpit/api';
 import { useTranslation } from '@openjcockpit/i18n';
-import { selectedStagesInOrder } from '../../../utils';
+import { orbAnchorOptions } from '../../../utils';
 import {
   CheckboxField,
   SelectField,
@@ -44,6 +50,17 @@ export function WorkflowEditor({
   const { t } = useTranslation('workflow');
   const { t: tApi } = useTranslation('api');
   const orbCandidates = candidateOrbTargets(form, items, groups);
+  // Orbs anchor to agent nodes of the saved graph; a workflow that is not saved yet has none to offer.
+  const { data: graph } = useQuery({
+    queryKey: queryKeys.workflowGraph(form.id),
+    queryFn: () => getWorkflowGraph(form.id),
+    enabled: !isNew && form.id !== '',
+    retry: false,
+  });
+  const anchors = useMemo(
+    () => orbAnchorOptions(graphAgentNodes(graph), availableAgents, tApi),
+    [graph, availableAgents, tApi],
+  );
 
   return (
     <EditorForm
@@ -100,7 +117,7 @@ export function WorkflowEditor({
       <OrbEditor
         orbs={form.workflowOrbs ?? []}
         candidates={orbCandidates}
-        stages={selectedStagesInOrder(availableAgents, form.agentIds ?? [], tApi)}
+        stages={anchors}
         error={orbError}
         onChange={(workflowOrbs) => setForm((f) => ({ ...f, workflowOrbs }))}
       />

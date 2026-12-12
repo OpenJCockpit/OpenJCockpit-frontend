@@ -70,7 +70,6 @@ describe('WorkflowsPanel agent catalogue and validation (workflow-designer-pipel
       name: 'Empty catalogue workflow',
       projectName: 'Test Project',
       description: '',
-      agentIds: [],
       subagentNames: [],
       skillNames: [],
       mcpTools: [],

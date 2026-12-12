@@ -15,7 +15,6 @@ export const mockWorkflows: WorkflowDefinition[] = [
     name: 'Customer Onboarding',
     projectName: 'Noordzee Logistics B.V.',
     description: 'Processes new customer onboarding requirements end-to-end.',
-    agentIds: ['requirement', 'impact', 'test-design', 'implementation', 'review', 'evidence'],
     subagentNames: ['log-collector'],
     skillNames: ['summarize'],
     mcpTools: [],
@@ -34,40 +33,6 @@ export const mockWorkflows: WorkflowDefinition[] = [
     lastExecutionAt: new Date().toISOString(),
   },
 ];
-
-// A workflow with a human approval gate enabled after `realisation` — a deterministic
-// fixture for manual verification / future component tests exercising the gated path,
-// without affecting `mockWorkflows` (the API fallback data) itself.
-export const mockGatedWorkflow: WorkflowDefinition = {
-  id: 'wf-spec-realise-gated',
-  name: 'Spec to pull request (with approval)',
-  projectName: 'Noordzee Logistics B.V.',
-  description: 'Realisation workflow with a human approval gate after the realisation stage.',
-  agentIds: [
-    'requirement',
-    'impact',
-    'test-design',
-    'implementation',
-    'review',
-    'realisation',
-    'evidence',
-  ],
-  subagentNames: [],
-  skillNames: [],
-  mcpTools: [],
-  trigger: {
-    dashboardButtonEnabled: true,
-    hermesSignalEnabled: false,
-    fileDeliveryEnabled: false,
-  },
-  execution: {
-    customerId: 'noordzee-logistics',
-    repositoryUrl: '',
-    timeoutSeconds: 600,
-  },
-  approvalGate: { enabled: true, placementStage: 'realisation' },
-  status: 'ACTIVE',
-};
 
 export const mockAgentSpecs: AgentSpec[] = [
   {

@@ -2,6 +2,7 @@ type Fixture = Record<string, unknown>;
 export const projects: Fixture[];
 export const allProjects: Fixture[];
 export const workflows: Fixture[];
+export const workflowAgents: Record<string, string[]>;
 export const specs: Fixture[];
 export const groups: Fixture[];
 export const agents: Fixture[];

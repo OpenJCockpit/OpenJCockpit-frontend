@@ -8,6 +8,7 @@ import type {
   SequencerNode,
   StatusKind,
 } from '../types/types';
+import type { GraphAgentNode } from './graphAgents';
 import type { WorkflowDefinition } from './workflowTypes';
 
 // Single source of truth for run-status -> kind/label/terminal-classification,
@@ -95,14 +96,14 @@ export function formatRunDuration(
   return `${seconds}s`;
 }
 
+/** One card per agent reference, in the order given (the graph's agent nodes in execution order). */
 export function buildAgentCards(
-  workflow: WorkflowDefinition | null,
+  agentRefs: string[],
   definitions: AgentDefinition[],
   latestEvents: Record<string, AgentEvent>,
   t: TFunction<'api'>,
 ): AgentCard[] {
-  if (!workflow) return [];
-  return (workflow.agentIds ?? []).map((id) => {
+  return agentRefs.map((id) => {
     const definition = definitions.find((d) => d.id === id);
     const event = latestEvents[id];
     // STOPPING: the run was stopped (or the agent's runtime shuts down) but the agent is still finishing
@@ -133,6 +134,7 @@ export function buildAgentCards(
 export function buildSequencerNodes(
   workflow: WorkflowDefinition | null,
   agentCards: AgentCard[],
+  agentNodes: GraphAgentNode[],
   runEvents: AgentEvent[],
   runStatus: string | null,
   workflowNameById: Map<string, string>,
@@ -179,7 +181,7 @@ export function buildSequencerNodes(
     }
   });
 
-  const orbCards: (OrbCard & { placementStage?: string })[] = orbs.map((orb, i) => {
+  const orbCards: (OrbCard & { placementNodeId?: string | null })[] = orbs.map((orb, i) => {
     const referencedWorkflowName = workflowNameById.get(orb.workflowId) ?? orb.workflowId;
     const match = matches.get(i);
     let status = t('agentCard.waiting');
@@ -207,31 +209,24 @@ export function buildSequencerNodes(
       status,
       statusKind,
       childRunId,
-      placementStage: orb.placementStage,
+      placementNodeId: orb.placementNodeId,
     };
   });
 
-  const agentIdSet = new Set(workflow.agentIds);
-  // A blank/absent placementStage is genuinely default/unanchored placement and always
-  // renders first, as before. A NON-blank placementStage that no longer matches any of
-  // workflow.agentIds is an "orphaned anchor". This state cannot arise from the normal
-  // create/update API, because WorkflowOrbValidator Rule 5 (anchor-membership) rejects any
-  // orb definition whose placementStage does not match a valid agentId at write time. The
-  // only reachable paths are (a) direct YAML file editing outside the API, or (b) the bulk
-  // /api/workflows/import endpoint, which persists orb-anchor violations as non-blocking
-  // warnings instead of rejecting them at write time. Treating an orphaned anchor the same
-  // as a genuinely unanchored orb would silently misplace it as if nothing were wrong, so
-  // it is rendered last instead, with a visible indicator appended to its status text.
-  const unanchoredOrbs = orbCards.filter((o) => !o.placementStage);
+  const agentRefByNodeId = new Map(agentNodes.map((n) => [n.nodeId, n.agentRef]));
+  // An orb without a placementNodeId is unanchored and renders first. One whose node is gone from the
+  // graph is an "orphaned anchor": the graph save re-anchors orbs, so this only happens after a direct
+  // file edit or an import that kept the violation as a warning. Rendering it first would hide the
+  // problem, so it goes last with a visible indicator on its status text.
+  const unanchoredOrbs = orbCards.filter((o) => !o.placementNodeId);
   const orphanedOrbs = orbCards
-    .filter((o) => o.placementStage && !agentIdSet.has(o.placementStage))
+    .filter((o) => o.placementNodeId && !agentRefByNodeId.has(o.placementNodeId))
     .map((o) => ({ ...o, status: t('agentCard.orphanedAnchor', { status: o.status }) }));
   const anchoredOrbs = new Map<string, OrbCard[]>();
   for (const o of orbCards) {
-    if (o.placementStage && agentIdSet.has(o.placementStage)) {
-      const list = anchoredOrbs.get(o.placementStage) ?? [];
-      list.push(o);
-      anchoredOrbs.set(o.placementStage, list);
+    const agentRef = o.placementNodeId ? agentRefByNodeId.get(o.placementNodeId) : undefined;
+    if (agentRef !== undefined) {
+      anchoredOrbs.set(agentRef, [...(anchoredOrbs.get(agentRef) ?? []), o]);
     }
   }
   return [

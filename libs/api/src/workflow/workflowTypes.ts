@@ -29,7 +29,6 @@ export type {
   ExternalSkillDto as ExternalSkill,
   SkillCatalogSourceStatusDto as SkillCatalogSourceStatus,
   SkillCatalogDto as SkillCatalog,
-  ApprovalGateConfigDto as ApprovalGateConfig,
   WorkflowOrbMode,
   WorkflowOrbDto as WorkflowOrb,
   ApprovalStageOutcome,

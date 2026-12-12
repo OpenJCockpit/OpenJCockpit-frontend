@@ -13,6 +13,7 @@ export * from './workflow/workflowApi';
 export * from './workflow/workflowTypes';
 export * from './workflow/workflowVisibility';
 export * from './workflow/runStatus';
+export * from './workflow/graphAgents';
 export * from './workflow/referenceLabel';
 export * from './spec-queue/specQueueApi';
 export * from './spec-queue/specQueueTypes';

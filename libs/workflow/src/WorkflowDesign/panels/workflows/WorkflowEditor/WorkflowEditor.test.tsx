@@ -1,9 +1,11 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
 import { chooseOption, optionLabels } from '@openjcockpit/ui/testing';
-import { render } from '../../../../testUtils/render';
-import { useEffect, useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { useEffect, useState, type ReactElement } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as workflowApi from '@openjcockpit/api';
 import type { AgentDefinition, WorkflowDefinition } from '@openjcockpit/api';
+import { withQueryClient } from '../../../../testUtils/queryClient';
+import { chainGraph } from '../../../../testUtils/graphFixtures';
 import { WorkflowEditor } from './WorkflowEditor';
 import type { WorkflowDraft } from './OrbEditor';
 
@@ -18,12 +20,22 @@ const agent = (id: string, name: string): AgentDefinition => ({
 });
 const AGENTS = [agent('a', 'Alpha'), agent('b', 'Beta')];
 
+const render = (ui: ReactElement) => rtlRender(withQueryClient(ui));
+
+vi.mock('@openjcockpit/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@openjcockpit/api')>()),
+  getWorkflowGraph: vi.fn(),
+}));
+
+beforeEach(() => {
+  vi.mocked(workflowApi.getWorkflowGraph).mockResolvedValue(chainGraph(['a', 'b']));
+});
+
 const baseForm = {
   id: 'wf-1',
   name: 'Flow',
   projectName: '',
   description: '',
-  agentIds: ['a', 'b'],
   status: 'ACTIVE',
 } as WorkflowDefinition;
 
@@ -153,9 +165,28 @@ describe('WorkflowEditor', () => {
     expect(latest.id).toBe('wf-custom');
   });
 
-  it('renders a workflow whose graph projects no agents', () => {
-    render(<Harness initial={{ ...baseForm, agentIds: undefined }} />);
+  // optionLabels opens and closes the list, so it must not run inside waitFor's retry loop.
+  async function loadedGraph() {
+    await waitFor(() => expect(workflowApi.getWorkflowGraph).toHaveBeenCalledWith('wf-1'));
+    await act(async () => {});
+  }
+
+  it('renders a workflow that has no graph yet', async () => {
+    vi.mocked(workflowApi.getWorkflowGraph).mockRejectedValue(new Error('404'));
+    render(<Harness initial={{ ...baseForm, workflowOrbs: [{} as never] }} />);
+    await loadedGraph();
     expect(field('Workflow name')).toHaveValue('Flow');
+    expect(optionLabels(field('Placement anchor'))).toEqual(['Run first (before any agent stage)']);
+  });
+
+  it('offers the agent nodes of the saved graph as orb placement anchors, in execution order', async () => {
+    render(<Harness initial={{ ...baseForm, workflowOrbs: [{} as never] }} />);
+    await loadedGraph();
+    expect(optionLabels(field('Placement anchor'))).toEqual([
+      'Run first (before any agent stage)',
+      'Alpha',
+      'Beta',
+    ]);
   });
 
   it('offers only legal orb targets', () => {

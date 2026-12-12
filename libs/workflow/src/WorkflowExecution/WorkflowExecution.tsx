@@ -1,13 +1,6 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@openjcockpit/i18n';
-import {
-  getWorkflowGraph,
-  isTerminalRunStatus,
-  queryKeys,
-  runStatusKind,
-  runStatusLabel,
-} from '@openjcockpit/api';
+import { isTerminalRunStatus, runStatusKind, runStatusLabel } from '@openjcockpit/api';
 import type { WorkflowDefinition } from '@openjcockpit/api';
 import { AgentSequencer } from '../AgentSequencer/AgentSequencer';
 import { AgentLogConsole } from '../AgentLogConsole/AgentLogConsole';
@@ -121,6 +114,7 @@ export function WorkflowExecution({
     artifactLinks,
     latestChildWorkflowEvent,
     childRunId,
+    graph,
   } = useRunView({ workflow, latestEvents, runEvents, runStatus, artifacts });
 
   // Derived during render (not in an effect): announce only on entering/leaving the waiting state.
@@ -142,11 +136,6 @@ export function WorkflowExecution({
 
   // A graph run reports a state per node; a chain run does not and keeps the agent sequencer and log.
   const isGraphRun = nodeStates !== undefined;
-  const { data: runGraph } = useQuery({
-    queryKey: queryKeys.workflowGraph(workflow?.id ?? ''),
-    queryFn: () => getWorkflowGraph(workflow!.id),
-    enabled: isGraphRun && workflow !== null,
-  });
 
   const { stopping, stopError, decisionSubmitting, handleStop, submitDecision } = useRunActions({
     selectedRunId,
@@ -253,7 +242,7 @@ export function WorkflowExecution({
         )}
 
       {selectedRunId && !isRunLost && isGraphRun && (
-        <GraphRunOverlay graph={runGraph} nodeStates={nodeStates} />
+        <GraphRunOverlay graph={graph} nodeStates={nodeStates} />
       )}
 
       {selectedRunId && !isRunLost && !isGraphRun && (

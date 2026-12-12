@@ -24,6 +24,7 @@ vi.mock('@openjcockpit/api', async (importOriginal) => {
     listWorkflowExecutions: vi.fn(),
     getWorkflowExecution: vi.fn(),
     listWorkflows: vi.fn(),
+    getWorkflowGraph: vi.fn(),
   };
 });
 
@@ -153,9 +154,7 @@ describe('WorkflowExecution', () => {
     it('renders a workflow orb from workflow.workflowOrbs at its configured anchor, with a Running status derived from the run event stream', async () => {
       const workflowWithOrb: WorkflowDefinition = {
         ...WORKFLOW,
-        workflowOrbs: [
-          { workflowId: 'wf-child', mode: 'SEQUENTIAL', placementStage: 'requirement' },
-        ],
+        workflowOrbs: [{ workflowId: 'wf-child', mode: 'SEQUENTIAL', placementNodeId: 'agent_1' }],
       };
 
       vi.mocked(workflowApi.listWorkflows).mockResolvedValue([
@@ -200,11 +199,11 @@ describe('WorkflowExecution', () => {
       );
     });
 
-    it('renders an orb with an unknown (non-blank) placementStage last, with a visible anchor-removed indicator, distinct from a blank-placementStage orb', async () => {
+    it('renders an orb with an unknown placementNodeId last, with a visible anchor-removed indicator, distinct from a unanchored orb', async () => {
       const workflowWithOrphanedOrb: WorkflowDefinition = {
         ...WORKFLOW,
         workflowOrbs: [
-          { workflowId: 'wf-child', mode: 'SEQUENTIAL', placementStage: 'implementation' },
+          { workflowId: 'wf-child', mode: 'SEQUENTIAL', placementNodeId: 'gone_node' },
         ],
       };
 

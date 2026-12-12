@@ -6,6 +6,7 @@ import {
   skills,
   specs,
   subagents,
+  workflowAgents,
   workflows,
 } from '../visual/fixtures.mjs';
 
@@ -240,11 +241,20 @@ function seedGraph(id: string, name: string, agentRefs: string[]): Rec {
 // graph does the same, so the designer's lay-out-on-open path runs against the mock too.
 let seeded = 0;
 for (const wf of db.workflows) {
-  const refs = Array.isArray(wf.agentIds) ? (wf.agentIds as string[]) : [];
+  const refs = (workflowAgents as Record<string, string[]>)[String(wf.id)] ?? [];
   if (refs.length === 0) continue;
   const graph = seedGraph(String(wf.id), String(wf.name), refs);
   if (seeded++ % 2 === 1) delete graph.ui;
   graphs.set(String(wf.id), graph);
+}
+
+/** The agent references of a workflow's graph, in the stored node order. */
+export function graphAgentRefs(workflowId: string): string[] {
+  const nodes = (graphs.get(workflowId)?.nodes as Rec[] | undefined) ?? [];
+  return nodes.flatMap((n) => {
+    const ref = (n.config as Rec | undefined)?.agentRef;
+    return n.type === 'agent' && typeof ref === 'string' ? [ref] : [];
+  });
 }
 
 // A workflow with no agents yet: the server flags its graph, so the workflows table shows the
@@ -254,7 +264,6 @@ db.workflows.push({
   ...clone(workflows[0]!),
   id: emptyId,
   name: 'Empty workflow',
-  agentIds: [],
   graphStatus: 'NEEDS_ATTENTION',
 });
 graphs.set(emptyId, {

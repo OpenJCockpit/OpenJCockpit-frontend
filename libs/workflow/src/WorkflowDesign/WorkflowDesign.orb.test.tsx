@@ -52,7 +52,6 @@ describe('workflow orb authoring', () => {
     name: 'Spec creation',
     projectName: 'Test Project',
     description: '',
-    agentIds: [],
     subagentNames: [],
     skillNames: [],
     mcpTools: [],

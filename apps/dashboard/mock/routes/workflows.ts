@@ -1,6 +1,7 @@
 import {
   type Rec,
   db,
+  graphAgentRefs,
   graphs,
   findBy,
   nextId,
@@ -134,7 +135,7 @@ post('/api/workflows/:id/start', ({ p, body }) => {
     startedAt,
     startedBy: 'dev',
     failureSummary: null,
-    agentIds: Array.isArray(wf.agentIds) && wf.agentIds.length > 0 ? wf.agentIds : ['agent'],
+    agentIds: graphAgentRefs(p[0]).length > 0 ? graphAgentRefs(p[0]) : ['agent'],
   });
   Object.assign(wf, { lastExecutionStatus: 'RUNNING', lastExecutionAt: startedAt });
   return {

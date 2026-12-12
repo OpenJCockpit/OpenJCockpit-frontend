@@ -7,7 +7,6 @@ export const WORKFLOW: WorkflowDefinition = {
   name: 'Customer Onboarding',
   projectName: 'Noordzee Logistics B.V.',
   description: 'desc',
-  agentIds: ['requirement', 'evidence'],
   subagentNames: [],
   skillNames: [],
   mcpTools: [],

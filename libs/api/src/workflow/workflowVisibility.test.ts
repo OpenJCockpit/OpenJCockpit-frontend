@@ -9,7 +9,6 @@ function workflow(id: string, projectName: string, groupId?: string): WorkflowDe
     projectName,
     groupId,
     description: '',
-    agentIds: [],
     subagentNames: [],
     skillNames: [],
     mcpTools: [],

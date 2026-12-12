@@ -1721,14 +1721,6 @@ export type WorkflowDefinitionDtoExecution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type WorkflowDefinitionDtoApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type WorkflowDefinitionDtoWorkflowOrbsItemMode = typeof WorkflowDefinitionDtoWorkflowOrbsItemMode[keyof typeof WorkflowDefinitionDtoWorkflowOrbsItemMode];
 
 
@@ -1740,10 +1732,8 @@ export const WorkflowDefinitionDtoWorkflowOrbsItemMode = {
 export type WorkflowDefinitionDtoWorkflowOrbsItem = {
   workflowId: string;
   mode: WorkflowDefinitionDtoWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -1771,11 +1761,6 @@ export interface WorkflowDefinitionDto {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: WorkflowDefinitionDtoMcpToolsItem[];
@@ -1783,8 +1768,6 @@ export interface WorkflowDefinitionDto {
   execution?: WorkflowDefinitionDtoExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: WorkflowDefinitionDtoApprovalGate;
   workflowOrbs?: WorkflowDefinitionDtoWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -1793,11 +1776,6 @@ export interface WorkflowDefinitionDto {
   graphStatus?: WorkflowDefinitionDtoGraphStatus;
   /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
   graph?: WorkflowDefinitionDtoGraph;
-}
-
-export interface ApprovalGateConfigDto {
-  enabled: boolean;
-  placementStage: string;
 }
 
 export type WorkflowOrbDtoMode = typeof WorkflowOrbDtoMode[keyof typeof WorkflowOrbDtoMode];
@@ -1811,10 +1789,8 @@ export const WorkflowOrbDtoMode = {
 export interface WorkflowOrbDto {
   workflowId: string;
   mode: WorkflowOrbDtoMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -1986,14 +1962,6 @@ export type WorkflowExportBundleDtoWorkflowsItemExecution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type WorkflowExportBundleDtoWorkflowsItemApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode = typeof WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode[keyof typeof WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode];
 
 
@@ -2005,10 +1973,8 @@ export const WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode = {
 export type WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItem = {
   workflowId: string;
   mode: WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -2036,11 +2002,6 @@ export type WorkflowExportBundleDtoWorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: WorkflowExportBundleDtoWorkflowsItemMcpToolsItem[];
@@ -2048,8 +2009,6 @@ export type WorkflowExportBundleDtoWorkflowsItem = {
   execution?: WorkflowExportBundleDtoWorkflowsItemExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: WorkflowExportBundleDtoWorkflowsItemApprovalGate;
   workflowOrbs?: WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -7182,14 +7141,6 @@ export type List200ItemExecution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type List200ItemApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type List200ItemWorkflowOrbsItemMode = typeof List200ItemWorkflowOrbsItemMode[keyof typeof List200ItemWorkflowOrbsItemMode];
 
 
@@ -7201,10 +7152,8 @@ export const List200ItemWorkflowOrbsItemMode = {
 export type List200ItemWorkflowOrbsItem = {
   workflowId: string;
   mode: List200ItemWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -7232,11 +7181,6 @@ export type List200Item = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: List200ItemMcpToolsItem[];
@@ -7244,8 +7188,6 @@ export type List200Item = {
   execution?: List200ItemExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: List200ItemApprovalGate;
   workflowOrbs?: List200ItemWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -7280,14 +7222,6 @@ export type Create5BodyExecution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type Create5BodyApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Create5BodyWorkflowOrbsItemMode = typeof Create5BodyWorkflowOrbsItemMode[keyof typeof Create5BodyWorkflowOrbsItemMode];
 
 
@@ -7299,10 +7233,8 @@ export const Create5BodyWorkflowOrbsItemMode = {
 export type Create5BodyWorkflowOrbsItem = {
   workflowId: string;
   mode: Create5BodyWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -7330,11 +7262,6 @@ export type Create5Body = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Create5BodyMcpToolsItem[];
@@ -7342,8 +7269,6 @@ export type Create5Body = {
   execution?: Create5BodyExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: Create5BodyApprovalGate;
   workflowOrbs?: Create5BodyWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -7373,14 +7298,6 @@ export type Create5201Execution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type Create5201ApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Create5201WorkflowOrbsItemMode = typeof Create5201WorkflowOrbsItemMode[keyof typeof Create5201WorkflowOrbsItemMode];
 
 
@@ -7392,10 +7309,8 @@ export const Create5201WorkflowOrbsItemMode = {
 export type Create5201WorkflowOrbsItem = {
   workflowId: string;
   mode: Create5201WorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -7423,11 +7338,6 @@ export type Create5201 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Create5201McpToolsItem[];
@@ -7435,8 +7345,6 @@ export type Create5201 = {
   execution?: Create5201Execution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: Create5201ApprovalGate;
   workflowOrbs?: Create5201WorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -7478,14 +7386,6 @@ export type _Export200WorkflowsItemExecution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type _Export200WorkflowsItemApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type _Export200WorkflowsItemWorkflowOrbsItemMode = typeof _Export200WorkflowsItemWorkflowOrbsItemMode[keyof typeof _Export200WorkflowsItemWorkflowOrbsItemMode];
 
 
@@ -7497,10 +7397,8 @@ export const _Export200WorkflowsItemWorkflowOrbsItemMode = {
 export type _Export200WorkflowsItemWorkflowOrbsItem = {
   workflowId: string;
   mode: _Export200WorkflowsItemWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -7528,11 +7426,6 @@ export type _Export200WorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: _Export200WorkflowsItemMcpToolsItem[];
@@ -7540,8 +7433,6 @@ export type _Export200WorkflowsItem = {
   execution?: _Export200WorkflowsItemExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: _Export200WorkflowsItemApprovalGate;
   workflowOrbs?: _Export200WorkflowsItemWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -7583,14 +7474,6 @@ export type ImportBundleBodyWorkflowsItemExecution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type ImportBundleBodyWorkflowsItemApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode = typeof ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode[keyof typeof ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode];
 
 
@@ -7602,10 +7485,8 @@ export const ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode = {
 export type ImportBundleBodyWorkflowsItemWorkflowOrbsItem = {
   workflowId: string;
   mode: ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -7633,11 +7514,6 @@ export type ImportBundleBodyWorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: ImportBundleBodyWorkflowsItemMcpToolsItem[];
@@ -7645,8 +7521,6 @@ export type ImportBundleBodyWorkflowsItem = {
   execution?: ImportBundleBodyWorkflowsItemExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: ImportBundleBodyWorkflowsItemApprovalGate;
   workflowOrbs?: ImportBundleBodyWorkflowsItemWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -7723,14 +7597,6 @@ export type Get4200Execution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type Get4200ApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Get4200WorkflowOrbsItemMode = typeof Get4200WorkflowOrbsItemMode[keyof typeof Get4200WorkflowOrbsItemMode];
 
 
@@ -7742,10 +7608,8 @@ export const Get4200WorkflowOrbsItemMode = {
 export type Get4200WorkflowOrbsItem = {
   workflowId: string;
   mode: Get4200WorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -7773,11 +7637,6 @@ export type Get4200 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Get4200McpToolsItem[];
@@ -7785,8 +7644,6 @@ export type Get4200 = {
   execution?: Get4200Execution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: Get4200ApprovalGate;
   workflowOrbs?: Get4200WorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -7816,14 +7673,6 @@ export type Update5BodyExecution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type Update5BodyApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Update5BodyWorkflowOrbsItemMode = typeof Update5BodyWorkflowOrbsItemMode[keyof typeof Update5BodyWorkflowOrbsItemMode];
 
 
@@ -7835,10 +7684,8 @@ export const Update5BodyWorkflowOrbsItemMode = {
 export type Update5BodyWorkflowOrbsItem = {
   workflowId: string;
   mode: Update5BodyWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -7866,11 +7713,6 @@ export type Update5Body = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Update5BodyMcpToolsItem[];
@@ -7878,8 +7720,6 @@ export type Update5Body = {
   execution?: Update5BodyExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: Update5BodyApprovalGate;
   workflowOrbs?: Update5BodyWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
@@ -7909,14 +7749,6 @@ export type Update5200Execution = {
   timeoutSeconds?: number;
 };
 
-/**
- * @deprecated
- */
-export type Update5200ApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Update5200WorkflowOrbsItemMode = typeof Update5200WorkflowOrbsItemMode[keyof typeof Update5200WorkflowOrbsItemMode];
 
 
@@ -7928,10 +7760,8 @@ export const Update5200WorkflowOrbsItemMode = {
 export type Update5200WorkflowOrbsItem = {
   workflowId: string;
   mode: Update5200WorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
   /**
-     * Graph workflows: the id of the agent node after whose first execution the orb runs. Set when the graph is saved if `placementStage` matches the agentRef of exactly one agent node; null with several matching nodes (the orb is then flagged and skipped at run time). Takes precedence over `placementStage`.
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
      * @nullable
      */
   placementNodeId?: string | null;
@@ -7959,11 +7789,6 @@ export type Update5200 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * Read-only (ignored on write). The agents this workflow runs, in execution order, as references to the central agent catalog (`local:<agent-id>` or `a2a:<provider>:<agent-name>`), projected from the workflow's graph when the graph is a chain the runner can execute (empty otherwise). The graph is the only stored topology: ignored on write, change it with PUT /api/workflows/{id}/graph. Deprecated: kept read-only for one more release after graph execution ships, then removed. Always empty for a graph that is not a chain; read `graph` instead.
-     * @deprecated
-     */
-  agentIds?: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Update5200McpToolsItem[];
@@ -7971,8 +7796,6 @@ export type Update5200 = {
   execution?: Update5200Execution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  /** @deprecated */
-  approvalGate?: Update5200ApprovalGate;
   workflowOrbs?: Update5200WorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;

@@ -3,7 +3,7 @@ import {
   describeSourceOutcome,
   downloadWorkflowBundle,
   readFileText,
-  selectedStagesInOrder,
+  orbAnchorOptions,
   toList,
 } from './utils';
 import { apiResources } from '@openjcockpit/api';
@@ -26,17 +26,33 @@ describe('toList', () => {
   });
 });
 
-describe('selectedStagesInOrder', () => {
-  it('keeps the catalogue entry of a linked agent and labels one the catalogue no longer has by its reference', () => {
-    const known = { id: 'local:a', name: 'A' } as AgentDefinition;
-    const stages = selectedStagesInOrder(
-      [known],
-      ['local:a', 'local:gone'],
-      fixedT('api', apiResources),
+describe('orbAnchorOptions', () => {
+  const t = fixedT('api', apiResources);
+
+  it('names a node by its catalogue agent and labels an agent the catalogue no longer has by its reference', () => {
+    const options = orbAnchorOptions(
+      [
+        { nodeId: 'agent_1', agentRef: 'local:a' },
+        { nodeId: 'agent_2', agentRef: 'local:gone' },
+      ],
+      [{ id: 'local:a', name: 'A' } as AgentDefinition],
+      t,
     );
-    expect(stages[0]).toBe(known);
-    expect(stages[1]).toMatchObject({ id: 'local:gone', sequenceOrder: 1 });
-    expect(stages[1]!.name).toContain('gone');
+    expect(options[0]).toEqual({ nodeId: 'agent_1', label: 'A' });
+    expect(options[1]).toMatchObject({ nodeId: 'agent_2' });
+    expect(options[1]!.label).toContain('gone');
+  });
+
+  it('appends the node id when one agent runs on several nodes', () => {
+    const options = orbAnchorOptions(
+      [
+        { nodeId: 'review_1', agentRef: 'local:r' },
+        { nodeId: 'review_2', agentRef: 'local:r' },
+      ],
+      [{ id: 'local:r', name: 'Reviewer' } as AgentDefinition],
+      t,
+    );
+    expect(options.map((o) => o.label)).toEqual(['Reviewer (review_1)', 'Reviewer (review_2)']);
   });
 });
 

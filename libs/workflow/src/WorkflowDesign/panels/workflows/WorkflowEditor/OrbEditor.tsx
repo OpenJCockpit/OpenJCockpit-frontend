@@ -1,6 +1,7 @@
-import type { AgentDefinition, WorkflowDefinition, WorkflowOrb } from '@openjcockpit/api';
+import type { WorkflowDefinition, WorkflowOrb } from '@openjcockpit/api';
 import { useTranslation } from '@openjcockpit/i18n';
 import { SelectField, fieldErrorClass, fieldHintClass, Button } from '@openjcockpit/ui';
+import type { OrbAnchorOption } from '../../../utils';
 import styles from './OrbEditor.module.scss';
 import WorkflowDesignStyles from '../../../WorkflowDesign.module.scss';
 
@@ -30,7 +31,7 @@ function orbKey(orb: OrbDraft): string {
 interface OrbEditorProps {
   orbs: OrbDraft[];
   candidates: WorkflowDefinition[];
-  stages: AgentDefinition[];
+  stages: OrbAnchorOption[];
   error: string | null;
   onChange: (orbs: OrbDraft[]) => void;
 }
@@ -38,7 +39,7 @@ interface OrbEditorProps {
 export function OrbEditor({ orbs, candidates, stages, error, onChange }: OrbEditorProps) {
   const { t } = useTranslation('workflow');
   function addOrb() {
-    onChange([...orbs, { workflowId: '', placementStage: '' }]);
+    onChange([...orbs, { workflowId: '', placementNodeId: null }]);
   }
   function removeOrb(index: number) {
     onChange(orbs.filter((_, i) => i !== index));
@@ -103,11 +104,11 @@ export function OrbEditor({ orbs, candidates, stages, error, onChange }: OrbEdit
           <SelectField
             id={`orb-placement-${index}`}
             label={t('orbEditor.placement')}
-            value={orb.placementStage ?? ''}
-            onChange={(v) => updateOrb(index, { placementStage: v })}
+            value={orb.placementNodeId ?? ''}
+            onChange={(v) => updateOrb(index, { placementNodeId: v === '' ? null : v })}
             options={[
               { value: '', label: t('orbEditor.runFirst') },
-              ...stages.map((agent) => ({ value: agent.id, label: agent.name })),
+              ...stages.map((stage) => ({ value: stage.nodeId, label: stage.label })),
             ]}
           />
           <Button type="button" size="sm" onClick={() => removeOrb(index)}>

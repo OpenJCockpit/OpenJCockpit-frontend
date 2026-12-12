@@ -2,18 +2,18 @@ import { fireEvent, screen } from '@testing-library/react';
 import { chooseOption } from '@openjcockpit/ui/testing';
 import { render } from '../../../../testUtils/render';
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentDefinition, WorkflowDefinition, WorkflowOrb } from '@openjcockpit/api';
+import type { WorkflowDefinition, WorkflowOrb } from '@openjcockpit/api';
 import { OrbEditor } from './OrbEditor';
 
 const candidates = [
   { id: 'wf-a', name: 'Workflow A' },
   { id: 'wf-b', name: 'Workflow B' },
 ] as WorkflowDefinition[];
-const stages = [{ id: 'agent-1', name: 'Agent One' }] as AgentDefinition[];
+const stages = [{ nodeId: 'agent_1', label: 'Agent One' }];
 const orb = (patch: Partial<WorkflowOrb> = {}): WorkflowOrb => ({
   workflowId: 'wf-a',
   mode: 'SEQUENTIAL',
-  placementStage: '',
+  placementNodeId: null,
   ...patch,
 });
 
@@ -36,7 +36,7 @@ describe('OrbEditor', () => {
     const onChange = setup([]);
     fireEvent.click(screen.getByRole('button', { name: '+ Add orb' }));
     expect(onChange).toHaveBeenCalledWith([
-      { workflowId: '', mode: undefined, placementStage: '' },
+      { workflowId: '', mode: undefined, placementNodeId: null },
     ]);
   });
 
@@ -76,11 +76,11 @@ describe('OrbEditor', () => {
   it('sets the placement anchor', () => {
     const onChange = setup([orb()]);
     chooseOption(screen.getByLabelText('Placement anchor'), 'Agent One');
-    expect(onChange).toHaveBeenCalledWith([orb({ placementStage: 'agent-1' })]);
+    expect(onChange).toHaveBeenCalledWith([orb({ placementNodeId: 'agent_1' })]);
   });
 
-  it('treats a missing placement stage as unanchored', () => {
-    setup([orb({ placementStage: undefined })]);
+  it('treats a missing placement node as unanchored', () => {
+    setup([orb({ placementNodeId: undefined })]);
     expect(screen.getByLabelText('Placement anchor')).toHaveTextContent(/run first/i);
   });
 

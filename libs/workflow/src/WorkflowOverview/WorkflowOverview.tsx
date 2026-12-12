@@ -1,4 +1,12 @@
-import { referenceLabel, runStatusKind, runStatusLabel } from '@openjcockpit/api';
+import { useQuery } from '@tanstack/react-query';
+import {
+  getWorkflowGraph,
+  graphAgentNodes,
+  queryKeys,
+  referenceLabel,
+  runStatusKind,
+  runStatusLabel,
+} from '@openjcockpit/api';
 import type { AgentDefinition, Project, WorkflowDefinition } from '@openjcockpit/api';
 import { useFormatters, useTranslation, type TFunction } from '@openjcockpit/i18n';
 import {
@@ -51,6 +59,28 @@ function agentSummary(
     return agent ? agent.name : t('overview.unrecognised', { label: referenceLabel(id, tApi) });
   });
   return parts.join(', ');
+}
+
+/** The agents a workflow runs, read from its graph (the only stored topology), in execution order. */
+function WorkflowAgents({
+  workflowId,
+  agentIndex,
+  degraded,
+}: {
+  workflowId: string;
+  agentIndex: Map<string, AgentDefinition>;
+  degraded: boolean;
+}) {
+  const { t } = useTranslation('workflow');
+  const { t: tApi } = useTranslation('api');
+  const { data: graph, isPending } = useQuery({
+    queryKey: queryKeys.workflowGraph(workflowId),
+    queryFn: () => getWorkflowGraph(workflowId),
+    retry: false, // a workflow without a graph yet answers 404: it simply has no agents
+  });
+  if (isPending) return <>{tApi('notAvailable')}</>;
+  const refs = graphAgentNodes(graph).map((n) => n.agentRef);
+  return <>{agentSummary(refs, agentIndex, degraded, t, tApi)}</>;
 }
 
 export function WorkflowOverview({ project, onWorkflowStarted, onViewExecutionTab }: Props) {
@@ -129,13 +159,11 @@ export function WorkflowOverview({ project, onWorkflowStarted, onViewExecutionTa
               <div>
                 <dt>{t('overview.agents')}</dt>
                 <dd>
-                  {agentSummary(
-                    workflow.agentIds ?? [],
-                    agentIndex,
-                    catalogueError !== null,
-                    t,
-                    tApi,
-                  )}
+                  <WorkflowAgents
+                    workflowId={workflow.id}
+                    agentIndex={agentIndex}
+                    degraded={catalogueError !== null}
+                  />
                 </dd>
               </div>
               <div>
