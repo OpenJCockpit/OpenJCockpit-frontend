@@ -429,6 +429,22 @@
       "childRun": "Ejecución hija:",
       "reviewApproval": "Revisar aprobación pendiente"
     },
+    "graphRun": {
+      "ariaLabel": "Ejecución del grafo, nodo por nodo",
+      "eventsAriaLabel": "Eventos de la ejecución del grafo por nodo",
+      "runEvents": "Ejecución",
+      "nodeIteration": "{{node}} · ronda {{iteration}}",
+      "iterations": "×{{count}}",
+      "leadsTo": "→ {{nodes}}",
+      "status": {
+        "PENDING": "Pendiente",
+        "RUNNING": "En curso",
+        "AWAITING_APPROVAL": "Esperando aprobación",
+        "OK": "Hecho",
+        "FAILED": "Fallido",
+        "SKIPPED": "Omitido"
+      }
+    },
     "history": {
       "title": "Historial de ejecuciones",
       "loading": "Cargando ejecuciones…",

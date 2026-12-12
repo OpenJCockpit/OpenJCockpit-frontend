@@ -5,6 +5,7 @@ import {
   getWorkflowExecution,
   isTerminalRunStatus,
 } from '@openjcockpit/api';
+import type { NodeStates } from './graphRun';
 import type {
   AgentEvent,
   AgentRun,
@@ -41,6 +42,8 @@ export function useRunEvents({
   const [runStatus, setRunStatus] = useState<string | null>(null);
   const [artifacts, setArtifacts] = useState<string[]>([]);
   const [failureSummary, setFailureSummary] = useState<string | null>(null);
+  // Graph runs only: node id -> state; undefined for a chain run.
+  const [nodeStates, setNodeStates] = useState<NodeStates | undefined>(undefined);
 
   const [approvalContext, setApprovalContext] = useState<ApprovalGateContext | null>(null);
   const [approvalModalVisible, setApprovalModalVisible] = useState(false);
@@ -91,6 +94,7 @@ export function useRunEvents({
       setRunStatus(run.status);
       setArtifacts(run.generatedArtifacts);
       setFailureSummary(run.failureSummary ?? null);
+      setNodeStates(run.nodeStates ?? undefined);
       mergeHistoryItem(run);
 
       if (run.status === 'AWAITING_APPROVAL' && previousStatusRef.current !== 'AWAITING_APPROVAL') {
@@ -121,6 +125,7 @@ export function useRunEvents({
       setRunStatus(null);
       setArtifacts([]);
       setFailureSummary(null);
+      setNodeStates(undefined);
       setApprovalContext(null);
       setApprovalModalVisible(false);
       setDecisionError(null);
@@ -137,6 +142,7 @@ export function useRunEvents({
     setRunEvents([]);
     setArtifacts([]);
     setFailureSummary(null);
+    setNodeStates(undefined);
     setApprovalContext(null);
     setApprovalModalVisible(false);
     setDecisionError(null);
@@ -209,6 +215,7 @@ export function useRunEvents({
     setRunStatus,
     artifacts,
     failureSummary,
+    nodeStates,
     approvalContext,
     setApprovalContext,
     approvalModalVisible,

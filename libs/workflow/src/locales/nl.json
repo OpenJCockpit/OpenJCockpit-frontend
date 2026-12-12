@@ -429,6 +429,22 @@
       "childRun": "Onderliggende run:",
       "reviewApproval": "Openstaande goedkeuring beoordelen"
     },
+    "graphRun": {
+      "ariaLabel": "Graafrun, node voor node",
+      "eventsAriaLabel": "Gebeurtenissen van de graafrun per node",
+      "runEvents": "Run",
+      "nodeIteration": "{{node}} · ronde {{iteration}}",
+      "iterations": "×{{count}}",
+      "leadsTo": "→ {{nodes}}",
+      "status": {
+        "PENDING": "In afwachting",
+        "RUNNING": "Bezig",
+        "AWAITING_APPROVAL": "Wacht op goedkeuring",
+        "OK": "Klaar",
+        "FAILED": "Mislukt",
+        "SKIPPED": "Overgeslagen"
+      }
+    },
     "history": {
       "title": "Uitvoeringsgeschiedenis",
       "loading": "Uitvoeringen laden…",

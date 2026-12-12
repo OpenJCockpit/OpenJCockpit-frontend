@@ -1,6 +1,13 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@openjcockpit/i18n';
-import { isTerminalRunStatus, runStatusKind, runStatusLabel } from '@openjcockpit/api';
+import {
+  getWorkflowGraph,
+  isTerminalRunStatus,
+  queryKeys,
+  runStatusKind,
+  runStatusLabel,
+} from '@openjcockpit/api';
 import type { WorkflowDefinition } from '@openjcockpit/api';
 import { AgentSequencer } from '../AgentSequencer/AgentSequencer';
 import { AgentLogConsole } from '../AgentLogConsole/AgentLogConsole';
@@ -18,6 +25,8 @@ import {
 import { ApprovalDecisionModal } from '../ApprovalDecisionModal/ApprovalDecisionModal';
 import { WorkflowExecutionHistory } from '../WorkflowExecutionHistory/WorkflowExecutionHistory';
 import { ArtifactList } from './ArtifactList';
+import { GraphRunEvents } from './GraphRunEvents';
+import { GraphRunOverlay } from './GraphRunOverlay';
 import { RunLostPanel } from './RunLostPanel';
 import { RunStatusAnnouncements } from './RunStatusAnnouncements';
 import { useRunHistory } from './useRunHistory';
@@ -72,6 +81,7 @@ export function WorkflowExecution({
     setRunStatus,
     artifacts,
     failureSummary,
+    nodeStates,
     approvalContext,
     setApprovalContext,
     approvalModalVisible,
@@ -130,9 +140,18 @@ export function WorkflowExecution({
     }
   }
 
+  // A graph run reports a state per node; a chain run does not and keeps the agent sequencer and log.
+  const isGraphRun = nodeStates !== undefined;
+  const { data: runGraph } = useQuery({
+    queryKey: queryKeys.workflowGraph(workflow?.id ?? ''),
+    queryFn: () => getWorkflowGraph(workflow!.id),
+    enabled: isGraphRun && workflow !== null,
+  });
+
   const { stopping, stopError, decisionSubmitting, handleStop, submitDecision } = useRunActions({
     selectedRunId,
     approvalContext,
+    isGraphRun,
     setRunStatus,
     setApprovalContext,
     setApprovalModalVisible,
@@ -233,7 +252,11 @@ export function WorkflowExecution({
           </Button>
         )}
 
-      {selectedRunId && !isRunLost && (
+      {selectedRunId && !isRunLost && isGraphRun && (
+        <GraphRunOverlay graph={runGraph} nodeStates={nodeStates} />
+      )}
+
+      {selectedRunId && !isRunLost && !isGraphRun && (
         <AgentSequencer
           nodes={sequencerNodes}
           definitions={definitions}
@@ -241,7 +264,9 @@ export function WorkflowExecution({
         />
       )}
 
-      {selectedRunId && !isRunLost && (
+      {selectedRunId && !isRunLost && isGraphRun && <GraphRunEvents events={runEvents} />}
+
+      {selectedRunId && !isRunLost && !isGraphRun && (
         <AgentLogConsole
           events={logEvents}
           agentName={activeAgent?.name ?? null}

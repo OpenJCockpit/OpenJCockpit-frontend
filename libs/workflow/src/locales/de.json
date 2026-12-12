@@ -429,6 +429,22 @@
       "childRun": "Untergeordneter Lauf:",
       "reviewApproval": "Ausstehende Freigabe prüfen"
     },
+    "graphRun": {
+      "ariaLabel": "Graph-Lauf, Knoten für Knoten",
+      "eventsAriaLabel": "Ereignisse des Graph-Laufs je Knoten",
+      "runEvents": "Lauf",
+      "nodeIteration": "{{node}} · Runde {{iteration}}",
+      "iterations": "×{{count}}",
+      "leadsTo": "→ {{nodes}}",
+      "status": {
+        "PENDING": "Ausstehend",
+        "RUNNING": "Läuft",
+        "AWAITING_APPROVAL": "Wartet auf Freigabe",
+        "OK": "Fertig",
+        "FAILED": "Fehlgeschlagen",
+        "SKIPPED": "Übersprungen"
+      }
+    },
     "history": {
       "title": "Ausführungsverlauf",
       "loading": "Ausführungen werden geladen…",
