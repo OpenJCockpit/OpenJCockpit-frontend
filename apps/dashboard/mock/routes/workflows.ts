@@ -90,7 +90,21 @@ function runView(run: Rec): Rec {
   const done = Date.now() - startedAt >= RUN_DURATION_MS;
   const agentIds = run.agentIds as string[];
   const status = done ? 'COMPLETED' : 'RUNNING';
+  // A workflow with a graph reports per-node state, like the graph interpreter: all nodes done, or only the first running.
+  const graphNodes = ((graphs.get(str(run.workflowId))?.nodes as Rec[] | undefined) ?? []).map(
+    (n) => str(n.id),
+  );
+  const nodeStates =
+    graphNodes.length > 0
+      ? Object.fromEntries(
+          graphNodes.map((id, i) => [
+            id,
+            { status: done ? 'OK' : i === 0 ? 'RUNNING' : 'PENDING', iteration: 1 },
+          ]),
+        )
+      : undefined;
   return {
+    ...(nodeStates ? { nodeStates } : {}),
     ...without(run, 'agentIds'),
     status,
     completedAt: done ? new Date(startedAt + RUN_DURATION_MS).toISOString() : null,
