@@ -82,8 +82,8 @@ describe('GraphDesignerPanel', () => {
     first.unmount();
 
     renderPanel();
-    await pick('w1');
     expect(await screen.findByText(text ?? '')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('w1'));
     expect(h.getGraph).toHaveBeenCalledTimes(1);
 
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } });

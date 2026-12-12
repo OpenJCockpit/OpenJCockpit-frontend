@@ -22,6 +22,8 @@ import styles from './GraphDesignerPanel.module.scss';
 
 // One store per workflow, kept for the page's lifetime so unsaved edits survive switching tabs.
 const stores = new Map<string, WorkflowStoreApi>();
+// The workflow shown last, so returning to the tab restores it with its store.
+let lastSelectedId = '';
 
 type Notice = { kind: 'error' | 'info'; text: string } | undefined;
 
@@ -33,12 +35,15 @@ export default function GraphDesignerPanel() {
     queryKey: queryKeys.workflows,
     queryFn: ({ signal }) => listWorkflows(signal),
   });
-  const [selectedId, setSelectedId] = useState('');
-  const [store, setStore] = useState<WorkflowStoreApi>();
+  const [selectedId, setSelectedId] = useState(() =>
+    stores.has(lastSelectedId) ? lastSelectedId : '',
+  );
+  const [store, setStore] = useState<WorkflowStoreApi | undefined>(() => stores.get(selectedId));
   const [notice, setNotice] = useState<Notice>();
   const [busy, setBusy] = useState(false);
 
   async function select(id: string) {
+    lastSelectedId = id;
     setSelectedId(id);
     setNotice(undefined);
     if (!id) {
