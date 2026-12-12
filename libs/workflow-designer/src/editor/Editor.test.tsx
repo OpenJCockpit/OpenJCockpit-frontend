@@ -19,7 +19,17 @@ vi.mock('@xyflow/react', async (importOriginal) => {
   return { ...actual, useReactFlow: () => ({ ...actual.useReactFlow(), screenToFlowPosition }) };
 });
 
+type LayoutInput = import('@openjcockpit/workflow-designer-core/layout').LayoutInput;
+const computeLayout =
+  vi.fn<(input: LayoutInput) => Promise<Record<string, { x: number; y: number }>>>();
+vi.mock('@openjcockpit/workflow-designer-core/layout', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@openjcockpit/workflow-designer-core/layout')>();
+  return { ...actual, computeLayout: (input: LayoutInput) => computeLayout(input) };
+});
+
 beforeEach(() => {
+  computeLayout.mockReset().mockResolvedValue({});
   localStorage.clear();
   act(() => {
     useUiStore.setState({
@@ -473,5 +483,44 @@ describe('annotations in the editor', () => {
       text: 'hi',
       color: 'green',
     });
+  });
+});
+
+describe('Editor first layout', () => {
+  const place = (positions: Record<string, { x: number; y: number }>) => {
+    loadFixture();
+    act(() => {
+      workflowStore.setState({
+        nodes: workflowStore
+          .getState()
+          .nodes.map((n) => ({ ...n, position: positions[n.id] ?? n.position })),
+      });
+    });
+  };
+  const ids = () => workflowStore.getState().nodes.map((n) => n.id);
+
+  it('lays out a graph whose nodes all share one position', async () => {
+    loadFixture();
+    place(Object.fromEntries(ids().map((id) => [id, { x: 0, y: 0 }])));
+    await renderApp();
+    await waitFor(() => expect(computeLayout).toHaveBeenCalled());
+  });
+
+  it('lays out a graph where only some nodes lack a position', async () => {
+    loadFixture();
+    const [first, second, ...rest] = ids();
+    place({
+      [first!]: { x: 0, y: 0 },
+      [second!]: { x: 0, y: 0 },
+      ...Object.fromEntries(rest.map((id, i) => [id, { x: 300 * (i + 1), y: 200 }])),
+    });
+    await renderApp();
+    await waitFor(() => expect(computeLayout).toHaveBeenCalled());
+  });
+
+  it('leaves a graph alone when every node has its own position', async () => {
+    place(Object.fromEntries(ids().map((id, i) => [id, { x: 300 * i, y: 100 }])));
+    await renderApp();
+    expect(computeLayout).not.toHaveBeenCalled();
   });
 });

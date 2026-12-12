@@ -121,8 +121,9 @@ export default function Editor({ children }: { children?: ReactNode }) {
     if (workflowStore.getState().viewport === undefined) void fitView(FIT_VIEW_OPTIONS);
   }, [workflowStore, workflowId, fitView]);
 
-  // A graph that arrives without stored positions (the server builds some) puts every node at the
-  // origin. Arrange it once on open; graphs with a layout are left alone. React Flow measures the
+  // Nodes that arrive without a stored position (the server builds some) all sit at the origin, so
+  // two nodes on the same spot mean the graph still needs a layout. Arrange the whole graph once on
+  // open; graphs where every node has its own spot are left alone. React Flow measures the
   // nodes while the layout is computing, and `runAutoLayout` drops a result that was overtaken by an
   // edit, so try again (now with measured sizes) until the nodes are spread out.
   const { runAutoLayout } = useAutoLayout();
@@ -131,13 +132,16 @@ export default function Editor({ children }: { children?: ReactNode }) {
     if (layoutCheckedFor.current === workflowStore) return;
     layoutCheckedFor.current = workflowStore;
     const isStacked = () => {
-      const placed = workflowStore.getState().nodes.filter(isWorkflowNode);
-      const [first] = placed;
-      return (
-        first !== undefined &&
-        placed.length > 1 &&
-        placed.every((n) => n.position.x === first.position.x && n.position.y === first.position.y)
-      );
+      const seen = new Set<string>();
+      return workflowStore
+        .getState()
+        .nodes.filter(isWorkflowNode)
+        .some((n) => {
+          const key = `${n.position.x},${n.position.y}`;
+          if (seen.has(key)) return true;
+          seen.add(key);
+          return false;
+        });
     };
     void (async () => {
       for (let attempt = 0; attempt < 3 && isStacked(); attempt++) {
