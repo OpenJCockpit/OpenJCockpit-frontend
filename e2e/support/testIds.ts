@@ -24,6 +24,7 @@ export const testIds = {
   addToQueueSpecError: 'add-to-queue-spec-error',
   addToQueueSubmit: 'add-to-queue-submit',
   addToQueueSubmitReason: 'add-to-queue-submit-reason',
+  projectCard: 'project-card',
   projectsEmpty: 'projects-empty',
   authStatusScreen: 'auth-status-screen',
   landingHero: 'landing-hero',
