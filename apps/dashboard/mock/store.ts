@@ -246,3 +246,27 @@ for (const wf of db.workflows) {
   if (seeded++ % 2 === 1) delete graph.ui;
   graphs.set(String(wf.id), graph);
 }
+
+// A workflow with no agents yet: the server flags its graph, so the workflows table shows the
+// "needs attention" marker (and its tooltip) in the mock too.
+const emptyId = 'wf-no-agents';
+db.workflows.push({
+  ...clone(workflows[0]!),
+  id: emptyId,
+  name: 'Empty workflow',
+  agentIds: [],
+  graphStatus: 'NEEDS_ATTENTION',
+});
+graphs.set(emptyId, {
+  ...seedGraph(emptyId, 'Empty workflow', []),
+  nodes: [
+    {
+      id: 'input1',
+      type: 'input',
+      config: { fields: [{ name: 'spec', type: 'string', required: true }] },
+    },
+    { id: 'output1', type: 'output', config: { value: '' } },
+  ],
+  edges: [{ id: 'e1', source: { node: 'input1' }, target: { node: 'output1' } }],
+  ui: { positions: { input1: { x: 200, y: 0 }, output1: { x: 200, y: 140 } } },
+});

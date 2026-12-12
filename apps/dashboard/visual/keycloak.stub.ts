@@ -7,3 +7,7 @@ export function getKeycloak() {
     updateToken: () => Promise.resolve(false),
   };
 }
+
+export function loadKeycloakConfig() {
+  return Promise.resolve();
+}
