@@ -106,10 +106,10 @@ async function open(
 }
 
 describe('specsApps', () => {
-  it('are valid app definitions in their old menu order', () => {
+  it('are valid app definitions in menu order', () => {
     expect(specsApps.every(isAppDefinition)).toBe(true);
     expect(specsApps.map((app) => [app.route, app.order])).toEqual([
-      ['/workflow', 20],
+      ['/workflow', 7],
       ['/spec-files', 30],
       ['/spec-queue', 40],
     ]);
