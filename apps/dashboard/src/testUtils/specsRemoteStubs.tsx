@@ -44,7 +44,7 @@ function stub(id: string, route: `/${string}`, order: number, title: string): Ap
 /** Stands in for the `specs` remote, which carries the views the host no longer bundles. */
 export const specsRemotes: RemoteApps = {
   apps: [
-    stub('workflow', '/workflow', 20, 'Workflow'),
+    stub('workflow', '/workflow', 7, 'Workflow'),
     stub('spec-files', '/spec-files', 30, 'Specs'),
     stub('spec-queue', '/spec-queue', 40, 'Queue'),
   ],

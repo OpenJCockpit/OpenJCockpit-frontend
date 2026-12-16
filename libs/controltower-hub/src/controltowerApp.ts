@@ -10,7 +10,7 @@ export const controltowerApp: AppDefinition = {
   labelKey: 'siteHeader.nav.controltower',
   icon: 'controltower',
   route: CONTROLTOWER_ROUTE,
-  order: 45,
+  order: 5,
   requiredPermissions: [],
   showInNav: true,
   loadRoutes: () => import('./controltowerRoutes').then((m) => m.controltowerRoutes),

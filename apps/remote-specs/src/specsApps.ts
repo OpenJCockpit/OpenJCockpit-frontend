@@ -28,14 +28,14 @@ function workflowSection(
   };
 }
 
-/** Nav order, kept as it was in the host menu: platform, workflow, spec files, spec queue, skills hub. */
+/** Nav order: the workflow comes before projects (order 10), spec files and spec queue after it. */
 export const specsApps: AppDefinition[] = [
   {
     id: 'workflow',
     labelKey: 'siteHeader.nav.workflow',
     icon: 'workflow',
     route: WORKFLOW_ROUTE,
-    order: 20,
+    order: 7,
     requiredPermissions: [],
     useBadge: useWorkflowCount,
     loadRoutes: () => import('./routes').then((m) => m.workflowRoutes),
