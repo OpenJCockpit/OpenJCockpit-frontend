@@ -3,12 +3,22 @@ import type { Locale } from './locale';
 
 type DateInput = Date | number | string;
 
-/** Values that are not a parseable date (e.g. "Yesterday") are shown as received instead of throwing. */
+/** A string must carry a four-digit year to be read as a date (e.g. ISO-8601). */
+const HAS_YEAR = /\d{4}/;
+
+/**
+ * Values that are not a parseable date (e.g. "Yesterday") are shown as received instead of throwing.
+ * Strings without a year (e.g. "17 Dec 11:27") are shown as received too: browsers would otherwise
+ * fill in a year of their own (Chrome uses 2001).
+ */
 function formatDateValue(
   value: DateInput,
   locale: Locale,
   options: Intl.DateTimeFormatOptions,
 ): string {
+  if (typeof value === 'string' && !HAS_YEAR.test(value)) {
+    return value;
+  }
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? String(value)

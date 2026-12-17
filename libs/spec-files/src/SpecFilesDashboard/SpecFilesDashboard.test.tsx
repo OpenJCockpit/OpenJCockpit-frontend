@@ -33,7 +33,7 @@ const SPEC: SpecFile = {
   id: 'pricing-rules',
   fileName: 'pricing-rules.md',
   owner: '',
-  lastChanged: '4 jul 10:30',
+  lastChanged: '2026-07-04T10:30:00Z',
   status: 'Active',
   selected: true,
   content: '# Pricing rules',
@@ -68,6 +68,24 @@ describe('SpecFilesDashboard', () => {
 
     expect(api.loadProjectSpecs).toHaveBeenCalledWith('project-1', expect.any(AbortSignal));
     expect(await screen.findByDisplayValue('# Pricing rules')).toBeInTheDocument();
+  });
+
+  it('shows the year of the last change, not one the browser invents (MADP-147)', async () => {
+    vi.mocked(api.loadProjectSpecs).mockResolvedValue([SPEC]);
+
+    await act(async () => {
+      render(
+        <SpecFilesDashboard
+          project={PROJECT}
+          onBack={vi.fn()}
+          renderAddToQueue={renderAddToQueue}
+        />,
+      );
+    });
+
+    const lastModified = await screen.findByText(/Last modified:/);
+    expect(lastModified.textContent).toContain('2026');
+    expect(lastModified.textContent).not.toContain('2001');
   });
 
   it('disables Save until the content is edited', async () => {

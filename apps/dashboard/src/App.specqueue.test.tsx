@@ -70,7 +70,7 @@ const SPECS: SpecFile[] = [
     id: 'checkout-flow',
     fileName: 'checkout-flow.md',
     owner: '',
-    lastChanged: '4 jul 09:12',
+    lastChanged: '2026-07-04T09:12:00Z',
     status: 'Active',
     selected: true,
     content: '# Checkout flow',

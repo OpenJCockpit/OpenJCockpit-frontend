@@ -38,4 +38,8 @@ describe('formatRelativeTime', () => {
   it('returns unparseable values as received', () => {
     expect(formatRelativeTime('Yesterday', 'en', now)).toBe('Yesterday');
   });
+  it('never invents a year for a date string without one', () => {
+    // MADP-147: Chrome parses "17 Dec 11:27" as 17 Dec 2001 ("25 years ago")
+    expect(formatRelativeTime('17 Dec 11:27', 'en', now)).toBe('17 Dec 11:27');
+  });
 });

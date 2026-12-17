@@ -26,6 +26,8 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 
 /** "2 hours ago" in the active locale; unparseable values are returned as received. */
 export function formatRelativeTime(value: string, locale: string, now = Date.now()): string {
+  // Without a four-digit year the browser invents one (Chrome: 2001), so show such a value as received
+  if (!/\d{4}/.test(value)) return value;
   const time = new Date(value).getTime();
   if (Number.isNaN(time)) return value;
   const seconds = Math.round((time - now) / 1000);

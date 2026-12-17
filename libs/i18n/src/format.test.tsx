@@ -33,6 +33,22 @@ describe('format helpers', () => {
     expect(formatTime('13:03', 'en')).toBe('13:03');
   });
 
+  it('formats an ISO-8601 UTC instant in the given locale', () => {
+    expect(
+      formatDateTime('2026-12-17T11:27:00Z', 'en', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'UTC',
+      }),
+    ).toBe('Dec 17, 2026, 11:27 AM');
+  });
+
+  it('never invents a year for a date string without one', () => {
+    // MADP-147: Chrome parses "17 Dec 11:27" as 17 Dec 2001
+    expect(formatDateTime('17 Dec 11:27', 'en')).toBe('17 Dec 11:27');
+    expect(formatDate('4 jul 09:12', 'en')).toBe('4 jul 09:12');
+  });
+
   it('formats time with default options', () => {
     expect(formatTime(instant, 'en')).toMatch(/\d/);
   });

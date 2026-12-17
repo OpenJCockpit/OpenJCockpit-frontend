@@ -18,6 +18,7 @@ export type WorkspaceSpecsItem = {
   id: string;
   fileName: string;
   owner: string;
+  /** When the spec last changed, as an ISO-8601 UTC instant (e.g. 2026-12-17T11:27:00Z): the time of the last commit that touched the file, or its file time when it has no commit. Clients format it. */
   lastChanged: string;
   status: string;
   selected?: boolean;
@@ -113,6 +114,7 @@ export interface SpecFile {
   id: string;
   fileName: string;
   owner: string;
+  /** When the spec last changed, as an ISO-8601 UTC instant (e.g. 2026-12-17T11:27:00Z): the time of the last commit that touched the file, or its file time when it has no commit. Clients format it. */
   lastChanged: string;
   status: string;
   selected?: boolean;
@@ -3051,6 +3053,7 @@ export type Workspace200SpecsItem = {
   id: string;
   fileName: string;
   owner: string;
+  /** When the spec last changed, as an ISO-8601 UTC instant (e.g. 2026-12-17T11:27:00Z): the time of the last commit that touched the file, or its file time when it has no commit. Clients format it. */
   lastChanged: string;
   status: string;
   selected?: boolean;
@@ -3567,6 +3570,7 @@ export type ListSpecFiles200Item = {
   id: string;
   fileName: string;
   owner: string;
+  /** When the spec last changed, as an ISO-8601 UTC instant (e.g. 2026-12-17T11:27:00Z): the time of the last commit that touched the file, or its file time when it has no commit. Clients format it. */
   lastChanged: string;
   status: string;
   selected?: boolean;
@@ -7795,6 +7799,7 @@ export type ListSpecs200Item = {
   id: string;
   fileName: string;
   owner: string;
+  /** When the spec last changed, as an ISO-8601 UTC instant (e.g. 2026-12-17T11:27:00Z): the time of the last commit that touched the file, or its file time when it has no commit. Clients format it. */
   lastChanged: string;
   status: string;
   selected?: boolean;
