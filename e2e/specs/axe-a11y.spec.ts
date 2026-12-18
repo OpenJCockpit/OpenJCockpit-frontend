@@ -15,6 +15,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { test, expect } from '../support/fixtures.js';
 import { enterDashboard, enterHub } from '../support/enterDashboard.js';
+import { projectSelectButton } from '../support/projects.js';
 import { testIds } from '../support/testIds.js';
 
 const GATING_IMPACTS = ['serious', 'critical'];
@@ -48,14 +49,14 @@ test.describe('axe accessibility scan (authenticated)', () => {
 
   test('dashboard has no serious violations', async ({ page }) => {
     await enterDashboard(page);
-    await page.getByTestId(testIds.projectCard).first().click();
+    await projectSelectButton(page).click();
     await expect(page.getByTestId(testIds.navWorkflow)).toBeVisible();
     await expectNoSeriousViolations(page);
   });
 
   test('workflow page has no serious violations', async ({ page }) => {
     await enterDashboard(page);
-    await page.getByTestId(testIds.projectCard).first().click();
+    await projectSelectButton(page).click();
     await page.getByTestId(testIds.navWorkflow).click();
     await expect(page.getByTestId(testIds.navWorkflow)).toHaveAttribute('aria-current', 'page');
     await expectNoSeriousViolations(page);
@@ -63,10 +64,10 @@ test.describe('axe accessibility scan (authenticated)', () => {
 
   test('settings page has no serious violations', async ({ page }) => {
     await enterDashboard(page);
-    await page.getByTestId(testIds.projectCard).first().click();
+    await projectSelectButton(page).click();
     await expect(page.getByTestId(testIds.navWorkflow)).toBeVisible();
     await page.getByTitle('Project settings').click();
-    await expect(page).toHaveURL(/\/project-settings\/projects$/);
+    await expect(page).toHaveURL(/\/project-settings\/overview$/);
     await expectNoSeriousViolations(page);
   });
 });

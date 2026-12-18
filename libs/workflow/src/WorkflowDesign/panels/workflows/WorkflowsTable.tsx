@@ -32,7 +32,12 @@ export function WorkflowsTable({ items, groupName, onEdit, onDelete }: Workflows
             <td>{item.name}</td>
             <td>{item.projectName}</td>
             <td>{groupName(item.groupId)}</td>
-            <td>{item.status}</td>
+            <td>
+              {item.status}
+              {item.graphStatus === 'NEEDS_ATTENTION' && (
+                <span title={t('graph.needsAttentionHint')}> ⚠ {t('graph.needsAttention')}</span>
+              )}
+            </td>
             <td>
               <Actions>
                 <IconButton icon="edit" label={t('shared.edit')} onClick={() => onEdit(item)} />

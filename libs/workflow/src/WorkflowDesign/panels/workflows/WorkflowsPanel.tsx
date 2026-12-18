@@ -25,13 +25,11 @@ const EMPTY_WORKFLOW: WorkflowDraft = {
   projectName: '',
   groupId: '',
   description: '',
-  agentIds: [],
   subagentNames: [],
   skillNames: [],
   mcpTools: [],
   trigger: { dashboardButtonEnabled: true, hermesSignalEnabled: false, fileDeliveryEnabled: false },
   execution: { customerId: '', repositoryUrl: '', timeoutSeconds: 600 },
-  approvalGate: undefined,
   status: 'ACTIVE',
 };
 

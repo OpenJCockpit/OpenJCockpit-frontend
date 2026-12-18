@@ -52,7 +52,6 @@ describe('workflow orb authoring', () => {
     name: 'Spec creation',
     projectName: 'Test Project',
     description: '',
-    agentIds: [],
     subagentNames: [],
     skillNames: [],
     mcpTools: [],
@@ -76,10 +75,6 @@ describe('workflow orb authoring', () => {
     });
     fireEvent.change(screen.getByLabelText(/^Project name/), {
       target: { value: 'Test Project' },
-    });
-    const requirementCheckbox = screen.getByRole('checkbox', { name: /Requirement Agent/ });
-    await act(async () => {
-      fireEvent.click(requirementCheckbox);
     });
   }
 

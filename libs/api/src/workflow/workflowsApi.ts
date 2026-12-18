@@ -2,6 +2,7 @@ import { apiRequest, apiRequestVoid } from '../core/http';
 import type {
   WorkflowDefinition,
   WorkflowExportBundle,
+  WorkflowGraph,
   WorkflowGroup,
   WorkflowImportResult,
   WorkflowStartInput,
@@ -54,6 +55,24 @@ export function startWorkflow(
     method: 'POST',
     body: input,
     errorMessage: 'Failed to start workflow',
+  });
+}
+
+// ── Workflow graph ───────────────────────────────────────────────────────
+
+/** The workflow as a designer document. Rejects with a 404 `ApiError` when it has no graph yet. */
+export function getWorkflowGraph(id: string): Promise<WorkflowGraph> {
+  return apiRequest(`/api/workflows/${id}/graph`, {
+    errorMessage: 'Failed to load workflow graph',
+  });
+}
+
+/** Replaces the graph after server-side validation; returns the stored document. */
+export function putWorkflowGraph(id: string, graph: WorkflowGraph): Promise<WorkflowGraph> {
+  return apiRequest(`/api/workflows/${id}/graph`, {
+    method: 'PUT',
+    body: graph,
+    errorMessage: 'Failed to save workflow graph',
   });
 }
 

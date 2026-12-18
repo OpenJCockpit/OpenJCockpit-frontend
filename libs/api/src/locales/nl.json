@@ -4,6 +4,7 @@
       "ACTIVE": "Actief",
       "RUNNING": "Wordt uitgevoerd",
       "COMPLETED": "Voltooid",
+      "COMPLETED_WITH_FAILURES": "Voltooid met fouten",
       "FAILED": "Mislukt",
       "CANCELLED": "Geannuleerd",
       "DENIED": "Geweigerd",

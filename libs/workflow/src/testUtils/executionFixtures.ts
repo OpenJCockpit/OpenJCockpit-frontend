@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import * as linkable from '../linkableAgents';
 import * as workflowApi from '@openjcockpit/api';
+import { chainGraph } from './graphFixtures';
 import type { AgentRun, WorkflowDefinition, WorkflowExecutionPage } from '@openjcockpit/api';
 
 export const WORKFLOW: WorkflowDefinition = {
@@ -8,7 +9,6 @@ export const WORKFLOW: WorkflowDefinition = {
   name: 'Customer Onboarding',
   projectName: 'Noordzee Logistics B.V.',
   description: 'desc',
-  agentIds: ['requirement', 'evidence'],
   subagentNames: [],
   skillNames: [],
   mcpTools: [],
@@ -62,4 +62,7 @@ export function stubExecutionDefaults() {
   ]);
   vi.mocked(workflowApi.listWorkflowExecutions).mockResolvedValue(emptyHistoryPage());
   vi.mocked(workflowApi.listWorkflows).mockResolvedValue([]);
+  vi.mocked(workflowApi.getWorkflowGraph).mockResolvedValue(
+    chainGraph(['requirement', 'evidence']),
+  );
 }

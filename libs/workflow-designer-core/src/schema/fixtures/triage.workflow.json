@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "id": "wf_example",
+  "name": "Support ticket triage",
+  "settings": {
+    "maxIterations": 50
+  },
+  "variables": [],
+  "nodes": [
+    {
+      "id": "input1",
+      "type": "input",
+      "config": {
+        "fields": [
+          {
+            "name": "ticket",
+            "type": "string",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "jev1",
+      "type": "jev",
+      "label": "Classify",
+      "config": {
+        "model": "jev-latest",
+        "state": "{{input1.ticket}}",
+        "questions": [
+          {
+            "id": "urgency",
+            "type": "choice",
+            "instructions": "How urgent is this ticket?",
+            "criteria": {
+              "options": [
+                {
+                  "id": "high",
+                  "label": "High"
+                },
+                {
+                  "id": "low",
+                  "label": "Low"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "llm1",
+      "type": "llm",
+      "label": "Draft escalation",
+      "config": {
+        "provider": "anthropic",
+        "model": "claude-sonnet-5",
+        "prompt": "Write an escalation note for: {{input1.ticket}}",
+        "temperature": 0.2,
+        "maxTokens": 512
+      }
+    },
+    {
+      "id": "out_high",
+      "type": "output",
+      "config": {
+        "value": "{{llm1.text}}"
+      }
+    },
+    {
+      "id": "out_low",
+      "type": "output",
+      "config": {
+        "value": "Queued for normal handling"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": {
+        "node": "input1"
+      },
+      "target": {
+        "node": "jev1"
+      }
+    },
+    {
+      "id": "e2",
+      "source": {
+        "node": "jev1",
+        "port": "urgency.high"
+      },
+      "target": {
+        "node": "llm1"
+      },
+      "label": "high"
+    },
+    {
+      "id": "e3",
+      "source": {
+        "node": "llm1"
+      },
+      "target": {
+        "node": "out_high"
+      }
+    },
+    {
+      "id": "e4",
+      "source": {
+        "node": "jev1",
+        "port": "urgency.low"
+      },
+      "target": {
+        "node": "out_low"
+      },
+      "label": "low"
+    }
+  ],
+  "ui": {
+    "positions": {
+      "input1": {
+        "x": 200,
+        "y": 0
+      },
+      "jev1": {
+        "x": 200,
+        "y": 120
+      },
+      "llm1": {
+        "x": 0,
+        "y": 280
+      },
+      "out_high": {
+        "x": 0,
+        "y": 420
+      },
+      "out_low": {
+        "x": 400,
+        "y": 420
+      }
+    }
+  }
+}

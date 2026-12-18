@@ -28,9 +28,17 @@ interface Props {
   initialExecution?: { workflowId: string; runId: string };
   /** Replaces the default back-button header, e.g. with the app's shared top menu. */
   header?: ReactNode;
+  /** Adds a Graph tab to Design with the graph workflow designer; omit to hide the tab. */
+  renderGraphDesigner?: () => ReactNode;
 }
 
-export function WorkflowDashboard({ project, onBack, initialExecution, header }: Props) {
+export function WorkflowDashboard({
+  project,
+  onBack,
+  initialExecution,
+  header,
+  renderGraphDesigner,
+}: Props) {
   const { t } = useTranslation('workflow');
   const [tab, setTab] = useState<WorkflowTab>(initialExecution ? 'execution' : 'overview');
   const [pickedWorkflow, setPickedWorkflow] = useState<WorkflowDefinition | null>(null);
@@ -93,7 +101,7 @@ export function WorkflowDashboard({ project, onBack, initialExecution, header }:
             onViewExecutionTab={handleViewExecutionTab}
           />
         )}
-        {tab === 'design' && <WorkflowDesign />}
+        {tab === 'design' && <WorkflowDesign renderGraphDesigner={renderGraphDesigner} />}
         {tab === 'execution' && initialError && !executionWorkflow && (
           <p className={feedbackErrorClass} role="alert">
             {t('dashboard.runLoadFailed', { error: initialError })}

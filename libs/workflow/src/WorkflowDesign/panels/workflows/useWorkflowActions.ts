@@ -44,10 +44,6 @@ export function useWorkflowActions(form: WorkflowDraft, closeEditor: () => void)
       setError(t('workflows.groupOrProjectRequired'));
       return;
     }
-    if (form.agentIds.length === 0) {
-      setError(t('workflows.agentRequired'));
-      return;
-    }
     setOrbError(null);
     const orbs: WorkflowOrb[] = [];
     for (const [index, { mode, ...orb }] of (form.workflowOrbs ?? []).entries()) {

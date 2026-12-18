@@ -1088,6 +1088,17 @@ export interface AgentEventDto {
   title: string;
   status: string;
   evidenceRef: string;
+  /**
+     * Graph runs only: the graph node this event belongs to. For a graph run `agentId` carries the execution key, written nodeId#n,; `nodeId` and `iteration` let clients group by node without parsing it. Absent for chain runs.
+     * @nullable
+     */
+  nodeId?: string | null;
+  /**
+     * Graph runs only: the 1-based execution count of `nodeId` this event belongs to.
+     * @minimum 1
+     * @nullable
+     */
+  iteration?: number | null;
 }
 
 export type AgentRunDtoEventsItem = {
@@ -1096,13 +1107,39 @@ export type AgentRunDtoEventsItem = {
   title: string;
   status: string;
   evidenceRef: string;
+  /**
+     * Graph runs only: the graph node this event belongs to. For a graph run `agentId` carries the execution key, written nodeId#n,; `nodeId` and `iteration` let clients group by node without parsing it. Absent for chain runs.
+     * @nullable
+     */
+  nodeId?: string | null;
+  /**
+     * Graph runs only: the 1-based execution count of `nodeId` this event belongs to.
+     * @minimum 1
+     * @nullable
+     */
+  iteration?: number | null;
 };
+
+/**
+ * Graph runs only (absent for chain runs): the state of every node of the graph the run started with, keyed by node id. Feeds the canvas overlay without a second endpoint.
+ * @nullable
+ */
+export type AgentRunDtoNodeStates = {[key: string]: {
+  /** Run-time status of one graph node. */
+  status: 'PENDING' | 'RUNNING' | 'AWAITING_APPROVAL' | 'OK' | 'FAILED' | 'SKIPPED';
+  /**
+     * How many times the node has started in this run (0 while PENDING or SKIPPED).
+     * @minimum 0
+     */
+  iteration: number;
+}} | null;
 
 export interface AgentRunDto {
   runId: string;
   customerId: string;
   specFile: string;
   repositoryUrl: string;
+  /** Run status, e.g. RUNNING, AWAITING_APPROVAL, COMPLETED, FAILED, CANCELLED, DENIED, BLOCKED. `COMPLETED_WITH_FAILURES` is terminal and graph runs only: at least one branch failed and at least one reached the output node. Clients show it as "needs attention". */
   status: string;
   startedAt: string;
   events: AgentRunDtoEventsItem[];
@@ -1114,11 +1151,56 @@ export interface AgentRunDto {
   /** @nullable */
   completedAt?: string | null;
   /**
+     * Graph runs only (absent for chain runs): the state of every node of the graph the run started with, keyed by node id. Feeds the canvas overlay without a second endpoint.
+     * @nullable
+     */
+  nodeStates?: AgentRunDtoNodeStates;
+  /**
      * Sanitised, bounded summary of the terminal failure of a FAILED run: the exception class chain plus an allow-listed, non-sensitive reason. Null for every run whose status is not FAILED. Never contains a raw exception message, a file system path, a repository URL, a credential, prompt text or spec content — the raw message is never read at any depth of the cause chain. Bounded to 512 characters; a longer value is truncated with a trailing "..." marker.
      * @maxLength 512
      * @nullable
      */
   failureSummary?: string | null;
+}
+
+/**
+ * Run-time status of one graph node.
+ */
+export type NodeRunStatus = typeof NodeRunStatus[keyof typeof NodeRunStatus];
+
+
+export const NodeRunStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  AWAITING_APPROVAL: 'AWAITING_APPROVAL',
+  OK: 'OK',
+  FAILED: 'FAILED',
+  SKIPPED: 'SKIPPED',
+} as const;
+
+/**
+ * Run-time status of one graph node.
+ */
+export type NodeRunStateDtoStatus = typeof NodeRunStateDtoStatus[keyof typeof NodeRunStateDtoStatus];
+
+
+export const NodeRunStateDtoStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  AWAITING_APPROVAL: 'AWAITING_APPROVAL',
+  OK: 'OK',
+  FAILED: 'FAILED',
+  SKIPPED: 'SKIPPED',
+} as const;
+
+export interface NodeRunStateDto {
+  /** Run-time status of one graph node. */
+  status: NodeRunStateDtoStatus;
+  /**
+     * How many times the node has started in this run (0 while PENDING or SKIPPED).
+     * @minimum 0
+     */
+  iteration: number;
 }
 
 export interface McpToolRefDto {
@@ -1639,11 +1721,6 @@ export type WorkflowDefinitionDtoExecution = {
   timeoutSeconds?: number;
 };
 
-export type WorkflowDefinitionDtoApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type WorkflowDefinitionDtoWorkflowOrbsItemMode = typeof WorkflowDefinitionDtoWorkflowOrbsItemMode[keyof typeof WorkflowDefinitionDtoWorkflowOrbsItemMode];
 
 
@@ -1655,9 +1732,28 @@ export const WorkflowDefinitionDtoWorkflowOrbsItemMode = {
 export type WorkflowDefinitionDtoWorkflowOrbsItem = {
   workflowId: string;
   mode: WorkflowDefinitionDtoWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type WorkflowDefinitionDtoGraphStatus = typeof WorkflowDefinitionDtoGraphStatus[keyof typeof WorkflowDefinitionDtoGraphStatus];
+
+
+export const WorkflowDefinitionDtoGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type WorkflowDefinitionDtoGraph = { [key: string]: unknown };
 
 export interface WorkflowDefinitionDto {
   id: string;
@@ -1665,11 +1761,6 @@ export interface WorkflowDefinitionDto {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: WorkflowDefinitionDtoMcpToolsItem[];
@@ -1677,16 +1768,14 @@ export interface WorkflowDefinitionDto {
   execution?: WorkflowDefinitionDtoExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: WorkflowDefinitionDtoApprovalGate;
   workflowOrbs?: WorkflowDefinitionDtoWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
-}
-
-export interface ApprovalGateConfigDto {
-  enabled: boolean;
-  placementStage: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: WorkflowDefinitionDtoGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: WorkflowDefinitionDtoGraph;
 }
 
 export type WorkflowOrbDtoMode = typeof WorkflowOrbDtoMode[keyof typeof WorkflowOrbDtoMode];
@@ -1700,8 +1789,11 @@ export const WorkflowOrbDtoMode = {
 export interface WorkflowOrbDto {
   workflowId: string;
   mode: WorkflowOrbDtoMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 }
 
 export type WorkflowOrbMode = typeof WorkflowOrbMode[keyof typeof WorkflowOrbMode];
@@ -1791,6 +1883,8 @@ export interface ApprovalDecisionRequestDto {
   iteration: number;
   /** @maxLength 4000 */
   comment?: string;
+  /** Graph runs with several approval nodes: the approval node this decision is for. Optional; absent means "the only open gate", so existing clients keep working. A node id that is not the open gate is rejected (409). */
+  nodeId?: string;
 }
 
 export interface ApprovalDecisionResultDto {
@@ -1868,11 +1962,6 @@ export type WorkflowExportBundleDtoWorkflowsItemExecution = {
   timeoutSeconds?: number;
 };
 
-export type WorkflowExportBundleDtoWorkflowsItemApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode = typeof WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode[keyof typeof WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode];
 
 
@@ -1884,9 +1973,28 @@ export const WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode = {
 export type WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItem = {
   workflowId: string;
   mode: WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type WorkflowExportBundleDtoWorkflowsItemGraphStatus = typeof WorkflowExportBundleDtoWorkflowsItemGraphStatus[keyof typeof WorkflowExportBundleDtoWorkflowsItemGraphStatus];
+
+
+export const WorkflowExportBundleDtoWorkflowsItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type WorkflowExportBundleDtoWorkflowsItemGraph = { [key: string]: unknown };
 
 export type WorkflowExportBundleDtoWorkflowsItem = {
   id: string;
@@ -1894,11 +2002,6 @@ export type WorkflowExportBundleDtoWorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: WorkflowExportBundleDtoWorkflowsItemMcpToolsItem[];
@@ -1906,11 +2009,14 @@ export type WorkflowExportBundleDtoWorkflowsItem = {
   execution?: WorkflowExportBundleDtoWorkflowsItemExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: WorkflowExportBundleDtoWorkflowsItemApprovalGate;
   workflowOrbs?: WorkflowExportBundleDtoWorkflowsItemWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: WorkflowExportBundleDtoWorkflowsItemGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: WorkflowExportBundleDtoWorkflowsItemGraph;
 };
 
 export interface WorkflowExportBundleDto {
@@ -5902,13 +6008,39 @@ export type GetAgentRun200EventsItem = {
   title: string;
   status: string;
   evidenceRef: string;
+  /**
+     * Graph runs only: the graph node this event belongs to. For a graph run `agentId` carries the execution key, written nodeId#n,; `nodeId` and `iteration` let clients group by node without parsing it. Absent for chain runs.
+     * @nullable
+     */
+  nodeId?: string | null;
+  /**
+     * Graph runs only: the 1-based execution count of `nodeId` this event belongs to.
+     * @minimum 1
+     * @nullable
+     */
+  iteration?: number | null;
 };
+
+/**
+ * Graph runs only (absent for chain runs): the state of every node of the graph the run started with, keyed by node id. Feeds the canvas overlay without a second endpoint.
+ * @nullable
+ */
+export type GetAgentRun200NodeStates = {[key: string]: {
+  /** Run-time status of one graph node. */
+  status: 'PENDING' | 'RUNNING' | 'AWAITING_APPROVAL' | 'OK' | 'FAILED' | 'SKIPPED';
+  /**
+     * How many times the node has started in this run (0 while PENDING or SKIPPED).
+     * @minimum 0
+     */
+  iteration: number;
+}} | null;
 
 export type GetAgentRun200 = {
   runId: string;
   customerId: string;
   specFile: string;
   repositoryUrl: string;
+  /** Run status, e.g. RUNNING, AWAITING_APPROVAL, COMPLETED, FAILED, CANCELLED, DENIED, BLOCKED. `COMPLETED_WITH_FAILURES` is terminal and graph runs only: at least one branch failed and at least one reached the output node. Clients show it as "needs attention". */
   status: string;
   startedAt: string;
   events: GetAgentRun200EventsItem[];
@@ -5919,6 +6051,11 @@ export type GetAgentRun200 = {
   startedBy?: string | null;
   /** @nullable */
   completedAt?: string | null;
+  /**
+     * Graph runs only (absent for chain runs): the state of every node of the graph the run started with, keyed by node id. Feeds the canvas overlay without a second endpoint.
+     * @nullable
+     */
+  nodeStates?: GetAgentRun200NodeStates;
   /**
      * Sanitised, bounded summary of the terminal failure of a FAILED run: the exception class chain plus an allow-listed, non-sensitive reason. Null for every run whose status is not FAILED. Never contains a raw exception message, a file system path, a repository URL, a credential, prompt text or spec content — the raw message is never read at any depth of the cause chain. Bounded to 512 characters; a longer value is truncated with a trailing "..." marker.
      * @maxLength 512
@@ -5985,6 +6122,8 @@ export type SubmitApprovalDecisionBody = {
   iteration: number;
   /** @maxLength 4000 */
   comment?: string;
+  /** Graph runs with several approval nodes: the approval node this decision is for. Optional; absent means "the only open gate", so existing clients keep working. A node id that is not the open gate is rejected (409). */
+  nodeId?: string;
 };
 
 export type SubmitApprovalDecision200 = {
@@ -7002,11 +7141,6 @@ export type List200ItemExecution = {
   timeoutSeconds?: number;
 };
 
-export type List200ItemApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type List200ItemWorkflowOrbsItemMode = typeof List200ItemWorkflowOrbsItemMode[keyof typeof List200ItemWorkflowOrbsItemMode];
 
 
@@ -7018,9 +7152,28 @@ export const List200ItemWorkflowOrbsItemMode = {
 export type List200ItemWorkflowOrbsItem = {
   workflowId: string;
   mode: List200ItemWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type List200ItemGraphStatus = typeof List200ItemGraphStatus[keyof typeof List200ItemGraphStatus];
+
+
+export const List200ItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type List200ItemGraph = { [key: string]: unknown };
 
 export type List200Item = {
   id: string;
@@ -7028,11 +7181,6 @@ export type List200Item = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: List200ItemMcpToolsItem[];
@@ -7040,11 +7188,14 @@ export type List200Item = {
   execution?: List200ItemExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: List200ItemApprovalGate;
   workflowOrbs?: List200ItemWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: List200ItemGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: List200ItemGraph;
 };
 
 export type List502 = {
@@ -7071,11 +7222,6 @@ export type Create5BodyExecution = {
   timeoutSeconds?: number;
 };
 
-export type Create5BodyApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Create5BodyWorkflowOrbsItemMode = typeof Create5BodyWorkflowOrbsItemMode[keyof typeof Create5BodyWorkflowOrbsItemMode];
 
 
@@ -7087,9 +7233,28 @@ export const Create5BodyWorkflowOrbsItemMode = {
 export type Create5BodyWorkflowOrbsItem = {
   workflowId: string;
   mode: Create5BodyWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Create5BodyGraphStatus = typeof Create5BodyGraphStatus[keyof typeof Create5BodyGraphStatus];
+
+
+export const Create5BodyGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Create5BodyGraph = { [key: string]: unknown };
 
 export type Create5Body = {
   id: string;
@@ -7097,11 +7262,6 @@ export type Create5Body = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Create5BodyMcpToolsItem[];
@@ -7109,11 +7269,14 @@ export type Create5Body = {
   execution?: Create5BodyExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: Create5BodyApprovalGate;
   workflowOrbs?: Create5BodyWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Create5BodyGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Create5BodyGraph;
 };
 
 export type Create5201McpToolsItem = {
@@ -7135,11 +7298,6 @@ export type Create5201Execution = {
   timeoutSeconds?: number;
 };
 
-export type Create5201ApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Create5201WorkflowOrbsItemMode = typeof Create5201WorkflowOrbsItemMode[keyof typeof Create5201WorkflowOrbsItemMode];
 
 
@@ -7151,9 +7309,28 @@ export const Create5201WorkflowOrbsItemMode = {
 export type Create5201WorkflowOrbsItem = {
   workflowId: string;
   mode: Create5201WorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Create5201GraphStatus = typeof Create5201GraphStatus[keyof typeof Create5201GraphStatus];
+
+
+export const Create5201GraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Create5201Graph = { [key: string]: unknown };
 
 export type Create5201 = {
   id: string;
@@ -7161,11 +7338,6 @@ export type Create5201 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Create5201McpToolsItem[];
@@ -7173,11 +7345,14 @@ export type Create5201 = {
   execution?: Create5201Execution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: Create5201ApprovalGate;
   workflowOrbs?: Create5201WorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Create5201GraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Create5201Graph;
 };
 
 export type Create5400 = {
@@ -7211,11 +7386,6 @@ export type _Export200WorkflowsItemExecution = {
   timeoutSeconds?: number;
 };
 
-export type _Export200WorkflowsItemApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type _Export200WorkflowsItemWorkflowOrbsItemMode = typeof _Export200WorkflowsItemWorkflowOrbsItemMode[keyof typeof _Export200WorkflowsItemWorkflowOrbsItemMode];
 
 
@@ -7227,9 +7397,28 @@ export const _Export200WorkflowsItemWorkflowOrbsItemMode = {
 export type _Export200WorkflowsItemWorkflowOrbsItem = {
   workflowId: string;
   mode: _Export200WorkflowsItemWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type _Export200WorkflowsItemGraphStatus = typeof _Export200WorkflowsItemGraphStatus[keyof typeof _Export200WorkflowsItemGraphStatus];
+
+
+export const _Export200WorkflowsItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type _Export200WorkflowsItemGraph = { [key: string]: unknown };
 
 export type _Export200WorkflowsItem = {
   id: string;
@@ -7237,11 +7426,6 @@ export type _Export200WorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: _Export200WorkflowsItemMcpToolsItem[];
@@ -7249,11 +7433,14 @@ export type _Export200WorkflowsItem = {
   execution?: _Export200WorkflowsItemExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: _Export200WorkflowsItemApprovalGate;
   workflowOrbs?: _Export200WorkflowsItemWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: _Export200WorkflowsItemGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: _Export200WorkflowsItemGraph;
 };
 
 export type _Export200 = {
@@ -7287,11 +7474,6 @@ export type ImportBundleBodyWorkflowsItemExecution = {
   timeoutSeconds?: number;
 };
 
-export type ImportBundleBodyWorkflowsItemApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode = typeof ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode[keyof typeof ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode];
 
 
@@ -7303,9 +7485,28 @@ export const ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode = {
 export type ImportBundleBodyWorkflowsItemWorkflowOrbsItem = {
   workflowId: string;
   mode: ImportBundleBodyWorkflowsItemWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type ImportBundleBodyWorkflowsItemGraphStatus = typeof ImportBundleBodyWorkflowsItemGraphStatus[keyof typeof ImportBundleBodyWorkflowsItemGraphStatus];
+
+
+export const ImportBundleBodyWorkflowsItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type ImportBundleBodyWorkflowsItemGraph = { [key: string]: unknown };
 
 export type ImportBundleBodyWorkflowsItem = {
   id: string;
@@ -7313,11 +7514,6 @@ export type ImportBundleBodyWorkflowsItem = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: ImportBundleBodyWorkflowsItemMcpToolsItem[];
@@ -7325,11 +7521,14 @@ export type ImportBundleBodyWorkflowsItem = {
   execution?: ImportBundleBodyWorkflowsItemExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: ImportBundleBodyWorkflowsItemApprovalGate;
   workflowOrbs?: ImportBundleBodyWorkflowsItemWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: ImportBundleBodyWorkflowsItemGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: ImportBundleBodyWorkflowsItemGraph;
 };
 
 export type ImportBundleBody = {
@@ -7346,6 +7545,37 @@ export type ImportBundle200 = {
 export type ImportBundle400 = {
   code?: string;
   message?: string;
+};
+
+export type ConvertToGraphParams = {
+  dryRun?: boolean;
+};
+
+export type ConvertToGraph200ItemOutcome = typeof ConvertToGraph200ItemOutcome[keyof typeof ConvertToGraph200ItemOutcome];
+
+
+export const ConvertToGraph200ItemOutcome = {
+  CONVERTED: 'CONVERTED',
+  ALREADY_CONVERTED: 'ALREADY_CONVERTED',
+} as const;
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type ConvertToGraph200ItemGraphStatus = typeof ConvertToGraph200ItemGraphStatus[keyof typeof ConvertToGraph200ItemGraphStatus];
+
+
+export const ConvertToGraph200ItemGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+export type ConvertToGraph200Item = {
+  workflowId: string;
+  outcome: ConvertToGraph200ItemOutcome;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: ConvertToGraph200ItemGraphStatus;
+  warnings?: string[];
 };
 
 export type Get4200McpToolsItem = {
@@ -7367,11 +7597,6 @@ export type Get4200Execution = {
   timeoutSeconds?: number;
 };
 
-export type Get4200ApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Get4200WorkflowOrbsItemMode = typeof Get4200WorkflowOrbsItemMode[keyof typeof Get4200WorkflowOrbsItemMode];
 
 
@@ -7383,9 +7608,28 @@ export const Get4200WorkflowOrbsItemMode = {
 export type Get4200WorkflowOrbsItem = {
   workflowId: string;
   mode: Get4200WorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Get4200GraphStatus = typeof Get4200GraphStatus[keyof typeof Get4200GraphStatus];
+
+
+export const Get4200GraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Get4200Graph = { [key: string]: unknown };
 
 export type Get4200 = {
   id: string;
@@ -7393,11 +7637,6 @@ export type Get4200 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Get4200McpToolsItem[];
@@ -7405,11 +7644,14 @@ export type Get4200 = {
   execution?: Get4200Execution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: Get4200ApprovalGate;
   workflowOrbs?: Get4200WorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Get4200GraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Get4200Graph;
 };
 
 export type Update5BodyMcpToolsItem = {
@@ -7431,11 +7673,6 @@ export type Update5BodyExecution = {
   timeoutSeconds?: number;
 };
 
-export type Update5BodyApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Update5BodyWorkflowOrbsItemMode = typeof Update5BodyWorkflowOrbsItemMode[keyof typeof Update5BodyWorkflowOrbsItemMode];
 
 
@@ -7447,9 +7684,28 @@ export const Update5BodyWorkflowOrbsItemMode = {
 export type Update5BodyWorkflowOrbsItem = {
   workflowId: string;
   mode: Update5BodyWorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Update5BodyGraphStatus = typeof Update5BodyGraphStatus[keyof typeof Update5BodyGraphStatus];
+
+
+export const Update5BodyGraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Update5BodyGraph = { [key: string]: unknown };
 
 export type Update5Body = {
   id: string;
@@ -7457,11 +7713,6 @@ export type Update5Body = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Update5BodyMcpToolsItem[];
@@ -7469,11 +7720,14 @@ export type Update5Body = {
   execution?: Update5BodyExecution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: Update5BodyApprovalGate;
   workflowOrbs?: Update5BodyWorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Update5BodyGraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Update5BodyGraph;
 };
 
 export type Update5200McpToolsItem = {
@@ -7495,11 +7749,6 @@ export type Update5200Execution = {
   timeoutSeconds?: number;
 };
 
-export type Update5200ApprovalGate = {
-  enabled: boolean;
-  placementStage: string;
-};
-
 export type Update5200WorkflowOrbsItemMode = typeof Update5200WorkflowOrbsItemMode[keyof typeof Update5200WorkflowOrbsItemMode];
 
 
@@ -7511,9 +7760,28 @@ export const Update5200WorkflowOrbsItemMode = {
 export type Update5200WorkflowOrbsItem = {
   workflowId: string;
   mode: Update5200WorkflowOrbsItemMode;
-  /** Same shape and semantics as ApprovalGateConfigDto.placementStage: one of this workflow's own agentIds (an agent reference), after whose completion the orb runs. Absent or blank means the orb runs first, before any of this workflow's agent stages (BR-4). */
-  placementStage?: string;
+  /**
+     * The id of the agent node after whose first execution the orb runs. Absent or null means the orb runs first, before any agent node. An orb anchored to a node that no longer exists is flagged and skipped at run time.
+     * @nullable
+     */
+  placementNodeId?: string | null;
 };
+
+/**
+ * Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at.
+ */
+export type Update5200GraphStatus = typeof Update5200GraphStatus[keyof typeof Update5200GraphStatus];
+
+
+export const Update5200GraphStatus = {
+  CONVERTED: 'CONVERTED',
+  NEEDS_ATTENTION: 'NEEDS_ATTENTION',
+} as const;
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type Update5200Graph = { [key: string]: unknown };
 
 export type Update5200 = {
   id: string;
@@ -7521,11 +7789,6 @@ export type Update5200 = {
   projectName: string;
   groupId?: string;
   description: string;
-  /**
-     * The agents this workflow runs, in execution order, as references to the central agent catalog (Workflow design -> Agents): `local:<agent-id>` for the repository /agents folder or `a2a:<provider>:<agent-name>` for an A2A provider agent (e.g. `a2a:litellm:qa-engineer`). Stored in the workflow_agent_refs linking table. Each agent receives the workflow input plus the previous agents' outputs. At least one agent is required; each may appear only once. Built-in pipeline stage ids are no longer accepted.
-     * @minItems 1
-     */
-  agentIds: string[];
   subagentNames: string[];
   skillNames: string[];
   mcpTools: Update5200McpToolsItem[];
@@ -7533,14 +7796,42 @@ export type Update5200 = {
   execution?: Update5200Execution;
   promptRequired?: boolean;
   promptInstructions?: string;
-  approvalGate?: Update5200ApprovalGate;
   workflowOrbs?: Update5200WorkflowOrbsItem[];
   status: string;
   lastExecutionStatus?: string;
   lastExecutionAt?: string;
+  /** Whether the workflow's linear fields were converted into a graph. NEEDS_ATTENTION keeps the legacy fields and means the conversion produced warnings that need a person to look at. */
+  graphStatus?: Update5200GraphStatus;
+  /** The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles. */
+  graph?: Update5200Graph;
 };
 
 export type Update5400 = {
+  code?: string;
+  message?: string;
+};
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type GetGraph200 = { [key: string]: unknown };
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type PutGraphBody = { [key: string]: unknown };
+
+/**
+ * The workflow as a node-and-edge document, in the workflow designer's JSON format (libs/workflow-designer-core, workflow.schema.json). Opaque to this API: the shape is defined and validated by that schema. Absent from list and single-workflow responses (use GET /api/workflows/{id}/graph); present in export and import bundles.
+ */
+export type PutGraph200 = { [key: string]: unknown };
+
+export type PutGraph400 = {
+  code?: string;
+  message?: string;
+};
+
+export type PutGraph404 = {
   code?: string;
   message?: string;
 };
@@ -7676,13 +7967,39 @@ export type GetWorkflowExecution200EventsItem = {
   title: string;
   status: string;
   evidenceRef: string;
+  /**
+     * Graph runs only: the graph node this event belongs to. For a graph run `agentId` carries the execution key, written nodeId#n,; `nodeId` and `iteration` let clients group by node without parsing it. Absent for chain runs.
+     * @nullable
+     */
+  nodeId?: string | null;
+  /**
+     * Graph runs only: the 1-based execution count of `nodeId` this event belongs to.
+     * @minimum 1
+     * @nullable
+     */
+  iteration?: number | null;
 };
+
+/**
+ * Graph runs only (absent for chain runs): the state of every node of the graph the run started with, keyed by node id. Feeds the canvas overlay without a second endpoint.
+ * @nullable
+ */
+export type GetWorkflowExecution200NodeStates = {[key: string]: {
+  /** Run-time status of one graph node. */
+  status: 'PENDING' | 'RUNNING' | 'AWAITING_APPROVAL' | 'OK' | 'FAILED' | 'SKIPPED';
+  /**
+     * How many times the node has started in this run (0 while PENDING or SKIPPED).
+     * @minimum 0
+     */
+  iteration: number;
+}} | null;
 
 export type GetWorkflowExecution200 = {
   runId: string;
   customerId: string;
   specFile: string;
   repositoryUrl: string;
+  /** Run status, e.g. RUNNING, AWAITING_APPROVAL, COMPLETED, FAILED, CANCELLED, DENIED, BLOCKED. `COMPLETED_WITH_FAILURES` is terminal and graph runs only: at least one branch failed and at least one reached the output node. Clients show it as "needs attention". */
   status: string;
   startedAt: string;
   events: GetWorkflowExecution200EventsItem[];
@@ -7693,6 +8010,11 @@ export type GetWorkflowExecution200 = {
   startedBy?: string | null;
   /** @nullable */
   completedAt?: string | null;
+  /**
+     * Graph runs only (absent for chain runs): the state of every node of the graph the run started with, keyed by node id. Feeds the canvas overlay without a second endpoint.
+     * @nullable
+     */
+  nodeStates?: GetWorkflowExecution200NodeStates;
   /**
      * Sanitised, bounded summary of the terminal failure of a FAILED run: the exception class chain plus an allow-listed, non-sensitive reason. Null for every run whose status is not FAILED. Never contains a raw exception message, a file system path, a repository URL, a credential, prompt text or spec content — the raw message is never read at any depth of the cause chain. Bounded to 512 characters; a longer value is truncated with a trailing "..." marker.
      * @maxLength 512

@@ -28,13 +28,31 @@ export const projects = [
 ];
 export const allProjects = [...projects, project('old', 'Archived Co', { active: 0 })];
 
+// The agents a workflow runs live in its graph, served from GET /api/workflows/{id}/graph.
+export const workflowAgents = { wf1: ['requirement', 'implementation', 'review'] };
+const agentRefs = workflowAgents.wf1;
+const wf1Graph = {
+  schemaVersion: 2,
+  id: 'wf1',
+  name: 'Spec to pull request',
+  nodes: agentRefs.map((agentRef, i) => ({
+    id: `agent_${i + 1}`,
+    type: 'agent',
+    config: { agentRef },
+  })),
+  edges: agentRefs.slice(1).map((_, i) => ({
+    id: `e${i}`,
+    source: { node: `agent_${i + 1}` },
+    target: { node: `agent_${i + 2}` },
+  })),
+};
+
 export const workflows = [
   {
     id: 'wf1',
     name: 'Spec to pull request',
     projectName: '',
     description: 'Realise a spec.',
-    agentIds: ['requirement', 'implementation', 'review'],
     subagentNames: [],
     skillNames: ['summarize'],
     mcpTools: [],
@@ -126,6 +144,7 @@ export const routes = [
   [/\/api\/projects$/, projects],
   [/\/api\/projects\/[^/]+\/spec-files$/, specs],
   [/\/api\/workflows$/, workflows],
+  [/\/api\/workflows\/wf1\/graph$/, wf1Graph],
   [/\/api\/workflow-groups$/, groups],
   [/\/api\/skills-marketplaces$/, marketplaces],
   [/\/api\/agent-definitions$/, agents],

@@ -41,10 +41,10 @@
     "typings": { "cache": false },
     "lint": {
       "cache": true,
-      "inputs": ["default"],
+      "inputs": ["default", "^default"],
       "dependsOn": [{ "projects": ["openjcockpit"], "target": "typings" }]
     },
-    "test": { "cache": true, "inputs": ["default"] },
+    "test": { "cache": true, "inputs": ["default", "^default"] },
     "format-check": { "cache": true, "inputs": ["default"] },
     "check-styles": {
       "cache": true,
@@ -56,12 +56,12 @@
     },
     "typecheck": {
       "cache": true,
-      "inputs": ["default"],
+      "inputs": ["default", "^default"],
       "dependsOn": [{ "projects": ["openjcockpit"], "target": "typings" }]
     },
     "coverage": {
       "cache": true,
-      "inputs": ["default"],
+      "inputs": ["default", "^default"],
       "outputs": ["{projectRoot}/coverage"]
     }
   },

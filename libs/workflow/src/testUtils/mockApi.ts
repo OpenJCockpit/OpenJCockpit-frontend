@@ -10,6 +10,7 @@ const PURE_HELPERS = new Set([
   'candidateOrbTargets',
   'errorMessageFrom',
   'formatRunDuration',
+  'graphAgentNodes',
   'isTerminalRunStatus',
   'referenceLabel',
   'runStatusKind',

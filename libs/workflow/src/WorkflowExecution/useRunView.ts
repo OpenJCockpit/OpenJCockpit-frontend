@@ -1,7 +1,14 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '@openjcockpit/i18n';
-import { buildAgentCards, buildSequencerNodes, listWorkflows, queryKeys } from '@openjcockpit/api';
+import {
+  buildAgentCards,
+  buildSequencerNodes,
+  getWorkflowGraph,
+  graphAgentNodes,
+  listWorkflows,
+  queryKeys,
+} from '@openjcockpit/api';
 import type { AgentDefinition, AgentEvent, WorkflowDefinition } from '@openjcockpit/api';
 import { loadLinkableAgents } from '../linkableAgents';
 import { parseArtifactLinks } from './ArtifactList';
@@ -41,9 +48,25 @@ export function useRunView({ workflow, latestEvents, runEvents, runStatus, artif
     queryFn: ({ signal }) => listWorkflows(signal),
   });
 
+  // The graph is the only stored topology: it names the agents a chain run reports on and the nodes orbs
+  // anchor to. A workflow without a graph yet (404) simply has no agents to show.
+  const { data: graph } = useQuery({
+    queryKey: queryKeys.workflowGraph(workflow?.id ?? ''),
+    queryFn: () => getWorkflowGraph(workflow!.id),
+    enabled: workflow !== null,
+    retry: false,
+  });
+  const agentNodes = useMemo(() => graphAgentNodes(graph), [graph]);
+
   const agentCards = useMemo(
-    () => buildAgentCards(workflow, definitions, latestEvents, tApi),
-    [workflow, definitions, latestEvents, tApi],
+    () =>
+      buildAgentCards(
+        agentNodes.map((n) => n.agentRef),
+        definitions,
+        latestEvents,
+        tApi,
+      ),
+    [agentNodes, definitions, latestEvents, tApi],
   );
 
   const workflowNameById = useMemo(
@@ -52,8 +75,17 @@ export function useRunView({ workflow, latestEvents, runEvents, runStatus, artif
   );
 
   const sequencerNodes = useMemo(
-    () => buildSequencerNodes(workflow, agentCards, runEvents, runStatus, workflowNameById, tApi),
-    [workflow, agentCards, runEvents, runStatus, workflowNameById, tApi],
+    () =>
+      buildSequencerNodes(
+        workflow,
+        agentCards,
+        agentNodes,
+        runEvents,
+        runStatus,
+        workflowNameById,
+        tApi,
+      ),
+    [workflow, agentCards, agentNodes, runEvents, runStatus, workflowNameById, tApi],
   );
 
   const activeAgent = useMemo(
@@ -88,6 +120,7 @@ export function useRunView({ workflow, latestEvents, runEvents, runStatus, artif
 
   return {
     definitions,
+    graph,
     sequencerNodes,
     activeAgent,
     logEvents,

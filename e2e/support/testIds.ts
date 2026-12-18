@@ -10,10 +10,9 @@
 export const testIds = {
   authLoading: 'auth-loading',
   navPlatform: 'nav-platform',
-  navWorkflow: 'nav-workflow',
-  navSpecFiles: 'nav-spec-files',
-  navSkillsHub: 'nav-skills-hub',
-  /** `apps/dashboard` SiteHeader renders `nav-app-${app.id}`; the spec queue app id is `spec-queue`. */
+  navWorkflow: 'nav-app-workflow',
+  navSpecFiles: 'nav-app-spec-files',
+  navSkillsHub: 'nav-app-skills-hub',
   navSpecQueue: 'nav-app-spec-queue',
   /** `apps/dashboard` SiteHeader renders `nav-app-${app.id}` for each registered app. */
   navAppControltower: 'nav-app-controltower',
@@ -25,9 +24,8 @@ export const testIds = {
   addToQueueSpecError: 'add-to-queue-spec-error',
   addToQueueSubmit: 'add-to-queue-submit',
   addToQueueSubmitReason: 'add-to-queue-submit-reason',
-  navHub: 'nav-hub',
   projectCard: 'project-card',
-  projectSelectionEmpty: 'project-selection-empty',
+  projectsEmpty: 'projects-empty',
   authStatusScreen: 'auth-status-screen',
   landingHero: 'landing-hero',
   introGreeting: 'intro-greeting',

@@ -18,6 +18,8 @@ import {
 import { ApprovalDecisionModal } from '../ApprovalDecisionModal/ApprovalDecisionModal';
 import { WorkflowExecutionHistory } from '../WorkflowExecutionHistory/WorkflowExecutionHistory';
 import { ArtifactList } from './ArtifactList';
+import { GraphRunEvents } from './GraphRunEvents';
+import { GraphRunOverlay } from './GraphRunOverlay';
 import { RunLostPanel } from './RunLostPanel';
 import { RunStatusAnnouncements } from './RunStatusAnnouncements';
 import { useRunHistory } from './useRunHistory';
@@ -72,6 +74,7 @@ export function WorkflowExecution({
     setRunStatus,
     artifacts,
     failureSummary,
+    nodeStates,
     approvalContext,
     setApprovalContext,
     approvalModalVisible,
@@ -111,6 +114,7 @@ export function WorkflowExecution({
     artifactLinks,
     latestChildWorkflowEvent,
     childRunId,
+    graph,
   } = useRunView({ workflow, latestEvents, runEvents, runStatus, artifacts });
 
   // Derived during render (not in an effect): announce only on entering/leaving the waiting state.
@@ -130,9 +134,13 @@ export function WorkflowExecution({
     }
   }
 
+  // A graph run reports a state per node; a chain run does not and keeps the agent sequencer and log.
+  const isGraphRun = nodeStates !== undefined;
+
   const { stopping, stopError, decisionSubmitting, handleStop, submitDecision } = useRunActions({
     selectedRunId,
     approvalContext,
+    isGraphRun,
     setRunStatus,
     setApprovalContext,
     setApprovalModalVisible,
@@ -233,7 +241,11 @@ export function WorkflowExecution({
           </Button>
         )}
 
-      {selectedRunId && !isRunLost && (
+      {selectedRunId && !isRunLost && isGraphRun && (
+        <GraphRunOverlay graph={graph} nodeStates={nodeStates} />
+      )}
+
+      {selectedRunId && !isRunLost && !isGraphRun && (
         <AgentSequencer
           nodes={sequencerNodes}
           definitions={definitions}
@@ -241,7 +253,9 @@ export function WorkflowExecution({
         />
       )}
 
-      {selectedRunId && !isRunLost && (
+      {selectedRunId && !isRunLost && isGraphRun && <GraphRunEvents events={runEvents} />}
+
+      {selectedRunId && !isRunLost && !isGraphRun && (
         <AgentLogConsole
           events={logEvents}
           agentName={activeAgent?.name ?? null}

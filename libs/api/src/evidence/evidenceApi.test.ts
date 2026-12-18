@@ -71,6 +71,14 @@ describe('evidenceApi', () => {
     expect(mockFetch.mock.calls[0]![0]).toBe('/api/projects/p1/evidence/runs/r1/outputs/review');
   });
 
+  it('loadEvidenceOutput encodes a graph execution key such as "review#2"', async () => {
+    mockFetch.mockResolvedValueOnce(ok({ agentKey: 'review#2', output: 'text' }));
+    await loadEvidenceOutput('p1', 'r1', 'review#2');
+    expect(mockFetch.mock.calls[0]![0]).toBe(
+      '/api/projects/p1/evidence/runs/r1/outputs/review%232',
+    );
+  });
+
   it.each([
     ['loadEvidenceRuns', () => loadEvidenceRuns('p1'), 'Failed to load evidence runs: 500'],
     ['loadEvidenceRun', () => loadEvidenceRun('p1', 'r1'), 'Failed to load evidence run: 404'],

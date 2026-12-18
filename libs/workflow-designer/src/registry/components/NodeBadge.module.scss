@@ -1,0 +1,92 @@
+@use '../../styles/mixins' as m;
+
+.wrap {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 2;
+}
+
+.badge {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  @include m.focus-ring;
+
+  &[data-level='error'] {
+    // Darker than the plain danger token: white text on it needs 4.5:1 contrast.
+    background: color-mix(in srgb, var(--wfd-danger) 88%, black);
+    color: #fff;
+  }
+  &[data-level='warning'] {
+    background: var(--warn);
+    color: #111;
+  }
+}
+
+// The static variant (no actions context) has no wrapper, so it positions itself.
+span.badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
+button.badge {
+  cursor: pointer;
+}
+
+.popover {
+  position: absolute;
+  top: 20px;
+  right: 0;
+  width: 240px;
+  padding: 8px;
+  border: 1px solid var(--wfd-border);
+  border-radius: 6px;
+  background: var(--wfd-bg);
+  color: var(--wfd-fg);
+  font-size: 11px;
+  text-align: left;
+  box-shadow: var(--wfd-shadow);
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+    &[data-level='error'] > span:first-child {
+      color: var(--wfd-danger);
+    }
+    &[data-level='warning'] > span:first-child {
+      color: var(--warn);
+    }
+  }
+  code {
+    display: block;
+    opacity: 0.7;
+  }
+  p {
+    margin: 0 0 4px;
+    opacity: 0.7;
+  }
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wfd-focus);
+  font-size: 11px;
+  cursor: pointer;
+}

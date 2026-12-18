@@ -1,5 +1,18 @@
-import { type Rec, db, findBy, nextId, notFound, now, remove, slug, upsert } from '../store';
+import {
+  type Rec,
+  db,
+  graphAgentRefs,
+  graphs,
+  findBy,
+  nextId,
+  notFound,
+  now,
+  remove,
+  slug,
+  upsert,
+} from '../store';
 import { del, get, post, put, str, without } from './router';
+import { MockError } from '../store';
 
 // ── Workflows, groups, runs ──────────────────────────────────────────────
 const workflow = (id: string) => findBy(db.workflows, 'id', id, 'Workflow');
@@ -18,6 +31,34 @@ post('/api/workflows', ({ body }) => {
   const created = { ...body, id: str(body.id) || `wf-${slug(str(body.name))}` };
   db.workflows.push(created);
   return created;
+});
+
+// ── Workflow graph (designer document) ───────────────────────────────────
+get('/api/workflows/:id/graph', ({ p }) => {
+  workflow(p[0]);
+  const graph = graphs.get(p[0]);
+  if (!graph) throw notFound('Workflow graph');
+  return graph;
+});
+put('/api/workflows/:id/graph', ({ p, body }) => {
+  workflow(p[0]);
+  if (!Array.isArray(body.nodes) || body.nodes.length === 0) {
+    throw new MockError(400, 'INVALID_GRAPH', 'Graph must contain at least one node');
+  }
+  const missing = (body.nodes as Rec[]).find(
+    (n) => n.type === 'agent' && str((n.config as Rec | undefined)?.agentRef).includes('missing'),
+  );
+  if (missing) {
+    throw new MockError(
+      400,
+      'UNKNOWN_AGENT',
+      `Agent ${str((missing.config as Rec).agentRef)} is not in the catalog`,
+    );
+  }
+  graphs.set(p[0], body);
+  const wf = workflow(p[0]);
+  if (wf.graphStatus === 'NEEDS_ATTENTION') wf.graphStatus = 'OK';
+  return body;
 });
 put('/api/workflows/:id', ({ p, body }) => {
   const updated = { ...workflow(p[0]), ...body, id: p[0] };
@@ -50,7 +91,21 @@ function runView(run: Rec): Rec {
   const done = Date.now() - startedAt >= RUN_DURATION_MS;
   const agentIds = run.agentIds as string[];
   const status = done ? 'COMPLETED' : 'RUNNING';
+  // A workflow with a graph reports per-node state, like the graph interpreter: all nodes done, or only the first running.
+  const graphNodes = ((graphs.get(str(run.workflowId))?.nodes as Rec[] | undefined) ?? []).map(
+    (n) => str(n.id),
+  );
+  const nodeStates =
+    graphNodes.length > 0
+      ? Object.fromEntries(
+          graphNodes.map((id, i) => [
+            id,
+            { status: done ? 'OK' : i === 0 ? 'RUNNING' : 'PENDING', iteration: 1 },
+          ]),
+        )
+      : undefined;
   return {
+    ...(nodeStates ? { nodeStates } : {}),
     ...without(run, 'agentIds'),
     status,
     completedAt: done ? new Date(startedAt + RUN_DURATION_MS).toISOString() : null,
@@ -80,7 +135,7 @@ post('/api/workflows/:id/start', ({ p, body }) => {
     startedAt,
     startedBy: 'dev',
     failureSummary: null,
-    agentIds: Array.isArray(wf.agentIds) && wf.agentIds.length > 0 ? wf.agentIds : ['agent'],
+    agentIds: graphAgentRefs(p[0]).length > 0 ? graphAgentRefs(p[0]) : ['agent'],
   });
   Object.assign(wf, { lastExecutionStatus: 'RUNNING', lastExecutionAt: startedAt });
   return {

@@ -28,25 +28,23 @@ export function StatusBar({ gitStatus, queue, queueFailed }: StatusBarProps) {
   const running = queue?.counts.some((c) => c.key === 'running') ?? false;
   const failed = queue?.counts.find((c) => c.key === 'failed')?.count ?? 0;
   const progress = queue?.counts.filter((c) => c.key !== 'failed') ?? [];
+  // The links are named by their visible text; the title says where they lead.
+  const queueChipLabel = queue
+    ? t('statusBar.queue', { state: t(`statusBar.queueState.${queue.state}`) })
+    : '';
+  const progressText =
+    progress.length === 0
+      ? t('statusBar.queueEmpty')
+      : progress
+          .map((c) => t(`statusBar.count.${c.key satisfies QueueCountKey}`, { count: c.count }))
+          .join(' · ');
+  const gitLabel = t(`statusBar.git.${gitStatus}`);
   return (
     <footer className={styles.statusBar}>
       {queue && (
-        <Link to={ROUTES.specQueue} className={styles.item} aria-label={t('statusBar.queueLink')}>
-          <StatusChip
-            label={t('statusBar.queue', { state: t(`statusBar.queueState.${queue.state}`) })}
-            kind={queueStateKind(queue.state, running)}
-          />
-          {progress.length === 0 ? (
-            <span>{t('statusBar.queueEmpty')}</span>
-          ) : (
-            <span>
-              {progress
-                .map((c) =>
-                  t(`statusBar.count.${c.key satisfies QueueCountKey}`, { count: c.count }),
-                )
-                .join(' · ')}
-            </span>
-          )}
+        <Link to={ROUTES.specQueue} className={styles.item} title={t('statusBar.queueLink')}>
+          <StatusChip label={queueChipLabel} kind={queueStateKind(queue.state, running)} />
+          <span>{progressText}</span>
         </Link>
       )}
       {queue && failed > 0 && (
@@ -55,8 +53,8 @@ export function StatusBar({ gitStatus, queue, queueFailed }: StatusBarProps) {
         </Link>
       )}
       {queueFailed && <StatusChip label={t('statusBar.queueUnavailable')} kind="neutral" />}
-      <Link to={ROUTES.projectSettings} className={styles.item} aria-label={t('statusBar.gitLink')}>
-        <StatusChip label={t(`statusBar.git.${gitStatus}`)} kind={gitStatusKind(gitStatus)} />
+      <Link to={ROUTES.projectSettings} className={styles.item} title={t('statusBar.gitLink')}>
+        <StatusChip label={gitLabel} kind={gitStatusKind(gitStatus)} />
       </Link>
       <span className={styles.copyright}>{t('statusBar.copyright')}</span>
     </footer>

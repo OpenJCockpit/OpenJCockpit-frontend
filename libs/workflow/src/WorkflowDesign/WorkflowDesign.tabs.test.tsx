@@ -28,4 +28,16 @@ describe('WorkflowDesign tabs', () => {
       expect(screen.getByText(panel!)).toBeInTheDocument();
     }
   });
+
+  it('has no Graph tab without a designer', () => {
+    render(<WorkflowDesign />);
+    expect(screen.queryByRole('button', { name: 'Graph' })).not.toBeInTheDocument();
+  });
+
+  it('adds a Graph tab that shows the designer inline', () => {
+    render(<WorkflowDesign renderGraphDesigner={() => <p>graph designer</p>} />);
+    expect(screen.queryByText('graph designer')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Graph' }));
+    expect(screen.getByText('graph designer')).toBeInTheDocument();
+  });
 });

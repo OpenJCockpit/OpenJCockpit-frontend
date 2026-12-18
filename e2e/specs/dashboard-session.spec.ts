@@ -167,7 +167,7 @@ test.describe('dashboard session / token refresh (AC-15)', () => {
     // the loading placeholder can still be present — this is the concrete,
     // checkable proxy for "no half-authenticated, broken view in between".
     await expect(page.getByTestId(testIds.authLoading)).toHaveCount(0);
-    await expect(page.getByTestId(testIds.projectCard)).toHaveCount(0);
-    await expect(page.getByTestId(testIds.projectSelectionEmpty)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Select', exact: true })).toHaveCount(0);
+    await expect(page.getByTestId(testIds.projectsEmpty)).toHaveCount(0);
   });
 });

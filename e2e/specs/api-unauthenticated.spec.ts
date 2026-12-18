@@ -88,7 +88,6 @@ test.describe('workflow-trigger-workflow-orb: unauthenticated / foreign-issuer a
         data: {
           id: PLACEHOLDER_WORKFLOW_ID,
           name: 'e2e should never be persisted',
-          agentIds: ['requirement'],
           workflowOrbs: [{ workflowId: 'irrelevant', mode: 'SEQUENTIAL' }],
         },
       },

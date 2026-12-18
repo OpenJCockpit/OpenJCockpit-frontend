@@ -222,10 +222,27 @@
       "runLoadFailed": "Der Workflow dieses Laufs konnte nicht geladen werden — {{error}}",
       "workflowLoadFailed": "Der Workflow konnte nicht geladen werden."
     },
+    "graph": {
+      "editor": {
+        "workflow": "Workflow",
+        "choose": "Workflow auswählen …",
+        "save": "Graph speichern",
+        "saved": "Graph gespeichert.",
+        "saveFailed": "Der Graph konnte nicht gespeichert werden.",
+        "loadFailed": "Der Graph konnte nicht geladen werden.",
+        "noGraph": "Dieser Workflow hat noch keinen Graphen.",
+        "invalid": "Der gespeicherte Graph konnte nicht geöffnet werden.",
+        "fixErrors": "Behebe die Fehler im Graphen vor dem Speichern."
+      },
+      "needsAttention": "Prüfung nötig",
+      "needsAttentionHint": "Der Graph dieses Workflows braucht Aufmerksamkeit (zum Beispiel hat er noch keine Agenten); öffne den Tab „Graph“ und prüfe ihn."
+    },
     "design": {
       "tabsLabel": "Design-Bereiche",
+      "graphLoading": "Grafik-Designer wird geladen …",
       "tabs": {
         "workflows": "Workflows",
+        "graph": "Graph",
         "groups": "Gruppen",
         "agents": "Agenten",
         "subagents": "Subagenten",
@@ -342,16 +359,6 @@
       "deleteFailed": "Die Subagent-Definition konnte nicht gelöscht werden.",
       "intro": "Subagenten sind Helfer, denen ein übergeordneter Agent gezielte Aufgaben übergibt. Jeder hat eigene Anweisungen und Skills."
     },
-    "agentPicker": {
-      "agents": "Agenten",
-      "empty": "Keine Agenten verfügbar. Fügen Sie Agenten zum Ordner /agents hinzu oder registrieren Sie sie bei einem A2A-Anbieter — siehe Workflow-Design → Agenten.",
-      "order": "Ausführungsreihenfolge",
-      "missing": " — nicht im Katalog",
-      "moveUp": "{{name}} nach oben verschieben",
-      "moveDown": "{{name}} nach unten verschieben",
-      "removeAgent": "{{name}} entfernen",
-      "hint": "Der Workflow führt die verknüpften Agenten in dieser Reihenfolge aus; jeder Agent erhält die Workflow-Eingabe und die Ausgaben der vorherigen Agenten."
-    },
     "orbEditor": {
       "title": "Workflow-Orbs",
       "referenced": "Referenzierter Workflow",
@@ -380,17 +387,14 @@
       "noGroup": "Keine Gruppe",
       "status": "Status",
       "description": "Beschreibung",
-      "approvalGate": "Menschliches Freigabe-Gate",
-      "approvalGateHint": "Hält den Lauf nach dem gewählten Agenten für eine menschliche Entscheidung an: Akzeptieren, Ablehnen oder mit Kommentaren akzeptieren, um diesen Agenten mit dem Feedback erneut auszuführen.",
-      "gatePlacement": "Platzierung des Gates",
-      "gateNote": "An diesem Gate stehen bis zu 3 Feedback-Iterationen zur Verfügung: Der gewählte Agent läuft mit den Kommentaren des Prüfers und seiner vorherigen Ausgabe erneut.",
       "promptRequired": "Beim Start nach Prompt fragen",
       "promptRequiredHint": "Zeigt beim Start dieses Workflows einen Prompt-Dialog im Design der Anwendung an (z. B. Spec-Erstellung aus Prompt + RAG).",
       "promptInstructions": "Prompt-Anweisungen (Präfix)",
       "promptInstructionsPlaceholder": "Anweisungen, die dem Prompt des Benutzers vorangestellt werden, z. B. einen Branch erstellen, die Spec aus der Vorlage erstellen und für einen Pull Request pushen.",
       "promptInstructionsHint": "Wird beim Start des Workflows dem Prompt des Benutzers vorangestellt.",
       "dashboardTrigger": "Auslöser per Dashboard-Button",
-      "customerId": "Kunden-ID (Ausführung)"
+      "customerId": "Kunden-ID (Ausführung)",
+      "graphHint": "Agenten und das Freigabe-Gate werden im Tab Graph bearbeitet."
     },
     "workflows": {
       "loading": "Workflows werden geladen…",
@@ -408,7 +412,6 @@
       "importFailed": "Die Workflows konnten nicht aus der JSON-Datei importiert werden.",
       "imported": "{{workflows}} Workflow(s) und {{groups}} Gruppe(n) importiert.",
       "groupOrProjectRequired": "Verknüpfen Sie den Workflow mit einer Gruppe oder geben Sie einen Projektnamen ein — ohne Gruppe ist ein Projekt erforderlich.",
-      "agentRequired": "Verknüpfen Sie mindestens einen Agenten — ein Workflow ohne Agenten kann nicht laufen.",
       "orbModeRequired": "Workflow-Orb {{index}}: Wählen Sie vor dem Speichern einen Ausführungsmodus (Sequenziell oder Parallel).",
       "catalogFailed": "Der Agentenkatalog konnte nicht geladen werden.",
       "intro": "Workflows verketten Agenten zu einem wiederholbaren Ablauf. Ein Workflow gehört zu einer Gruppe oder einem Projekt und startet über das Dashboard, ein Hermes-Signal oder eine Dateiablage."
@@ -425,6 +428,22 @@
       "noRun": "Keine aktive Ausführung für diesen Workflow. Starten Sie ihn im Tab Übersicht oder wählen Sie oben einen Eintrag aus dem Verlauf, um ihn hier zu verfolgen.",
       "childRun": "Untergeordneter Lauf:",
       "reviewApproval": "Ausstehende Freigabe prüfen"
+    },
+    "graphRun": {
+      "ariaLabel": "Graph-Lauf, Knoten für Knoten",
+      "eventsAriaLabel": "Ereignisse des Graph-Laufs je Knoten",
+      "runEvents": "Lauf",
+      "nodeIteration": "{{node}} · Runde {{iteration}}",
+      "iterations": "×{{count}}",
+      "leadsTo": "→ {{nodes}}",
+      "status": {
+        "PENDING": "Ausstehend",
+        "RUNNING": "Läuft",
+        "AWAITING_APPROVAL": "Wartet auf Freigabe",
+        "OK": "Fertig",
+        "FAILED": "Fehlgeschlagen",
+        "SKIPPED": "Übersprungen"
+      }
     },
     "history": {
       "title": "Ausführungsverlauf",

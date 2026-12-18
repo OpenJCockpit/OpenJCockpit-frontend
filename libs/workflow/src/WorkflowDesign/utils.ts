@@ -4,6 +4,7 @@ import type {
   WorkflowExportBundle,
 } from '@openjcockpit/api';
 import { referenceLabel } from '@openjcockpit/api';
+import type { GraphAgentNode } from '@openjcockpit/api';
 import type { TFunction } from '@openjcockpit/i18n';
 
 export function toList(value: string): string[] {
@@ -58,25 +59,24 @@ export function describeSourceOutcome(
   }
 }
 
-// Agents currently linked to the workflow, in the workflow's execution order — the gate and orb
-// placement dropdowns offer exactly these and nothing else (AC-02). A linked reference that is not
-// (or no longer) in the catalog is still offered, labelled by its reference.
-export function selectedStagesInOrder(
+export interface OrbAnchorOption {
+  nodeId: string;
+  label: string;
+}
+
+// The agent nodes of the workflow's graph, in execution order: the orb placement dropdown offers exactly
+// these and nothing else. An agent missing from the catalogue is labelled by its reference, and an agent
+// that appears on several nodes gets the node id appended so the options stay distinguishable.
+export function orbAnchorOptions(
+  nodes: GraphAgentNode[],
   availableAgents: AgentDefinition[],
-  agentIds: string[],
   t: TFunction<'api'>,
-): AgentDefinition[] {
+): OrbAnchorOption[] {
   const byId = new Map(availableAgents.map((agent) => [agent.id, agent]));
-  return agentIds.map(
-    (id, index) =>
-      byId.get(id) ?? {
-        id,
-        name: referenceLabel(id, t),
-        description: '',
-        role: '',
-        sequenceOrder: index,
-        inputType: '',
-        outputType: '',
-      },
-  );
+  const uses = new Map<string, number>();
+  for (const { agentRef } of nodes) uses.set(agentRef, (uses.get(agentRef) ?? 0) + 1);
+  return nodes.map(({ nodeId, agentRef }) => {
+    const name = byId.get(agentRef)?.name ?? referenceLabel(agentRef, t);
+    return { nodeId, label: (uses.get(agentRef) ?? 0) > 1 ? `${name} (${nodeId})` : name };
+  });
 }

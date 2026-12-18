@@ -1,0 +1,30 @@
+.notice {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.text {
+  display: block;
+  padding: 6px 12px;
+  background: var(--wfd-bg);
+  color: var(--wfd-fg);
+  border: 1px solid var(--wfd-border);
+  border-radius: 6px;
+  font-size: 13px;
+  animation: notice-in 0.15s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

@@ -16,6 +16,11 @@ import type { WorkflowDefinition } from './workflowTypes';
 const t = fixedT('api', apiResources);
 
 describe('runStatusKind', () => {
+  it('treats a graph run that finished with failures as terminal and needing attention', () => {
+    expect(runStatusKind('COMPLETED_WITH_FAILURES')).toBe('changes');
+    expect(isTerminalRunStatus('COMPLETED_WITH_FAILURES')).toBe(true);
+  });
+
   it('returns ok for COMPLETED', () => {
     expect(runStatusKind('COMPLETED')).toBe('ok');
   });
@@ -142,13 +147,21 @@ describe('buildAgentCards / buildSequencerNodes', () => {
   const workflow = {
     id: 'wf',
     name: 'WF',
-    agentIds: ['a', 'b'],
-  } as WorkflowDefinition;
+  } as unknown as WorkflowDefinition;
+  const refs = ['a', 'b'];
+  const nodes = [
+    { nodeId: 'node_a', agentRef: 'a' },
+    { nodeId: 'node_b', agentRef: 'b' },
+  ];
   const event = (agentId: string, status: string) => ({ agentId, status }) as AgentEvent;
+
+  it('has no agent cards for a graph without agent nodes', () => {
+    expect(buildAgentCards([], [], {}, ((k: string) => k) as never)).toEqual([]);
+  });
 
   it('derives agent card status from the latest events', () => {
     const cards = buildAgentCards(
-      workflow,
+      refs,
       [],
       {
         a: event('a', 'DONE'),
@@ -157,20 +170,19 @@ describe('buildAgentCards / buildSequencerNodes', () => {
       t,
     );
     expect(cards.map((c) => c.statusKind)).toEqual(['done', 'active']);
-    expect(buildAgentCards(null, [], {}, t)).toEqual([]);
   });
 
   it('keeps a stopping agent active with a stopping label until it has really stopped', () => {
-    const stopping = buildAgentCards(workflow, [], { a: event('a', 'STOPPING') }, t);
+    const stopping = buildAgentCards(refs, [], { a: event('a', 'STOPPING') }, t);
     expect(stopping[0]).toMatchObject({ status: 'Stopping…', statusKind: 'active' });
 
-    const stopped = buildAgentCards(workflow, [], { a: event('a', 'CANCELLED') }, t);
+    const stopped = buildAgentCards(refs, [], { a: event('a', 'CANCELLED') }, t);
     expect(stopped[0]).toMatchObject({ status: 'Stopped', statusKind: 'changes' });
   });
 
   it('names agent cards from their definitions', () => {
     const cards = buildAgentCards(
-      workflow,
+      refs,
       [{ id: 'a', name: 'Alpha', description: 'First' } as never],
       {},
       t,
@@ -179,26 +191,26 @@ describe('buildAgentCards / buildSequencerNodes', () => {
   });
 
   it('returns the agent cards untouched without a workflow or without orbs', () => {
-    const cards = buildAgentCards(workflow, [], {}, t);
-    expect(buildSequencerNodes(null, cards, [], null, new Map(), t)).toBe(cards);
-    expect(buildSequencerNodes(workflow, cards, [], null, new Map(), t)).toBe(cards);
+    const cards = buildAgentCards(refs, [], {}, t);
+    expect(buildSequencerNodes(null, cards, nodes, [], null, new Map(), t)).toBe(cards);
+    expect(buildSequencerNodes(workflow, cards, nodes, [], null, new Map(), t)).toBe(cards);
     const empty = { ...workflow, workflowOrbs: [] } as unknown as WorkflowDefinition;
-    expect(buildSequencerNodes(empty, cards, [], null, new Map(), t)).toBe(cards);
+    expect(buildSequencerNodes(empty, cards, nodes, [], null, new Map(), t)).toBe(cards);
   });
 
   it('places orbs: unanchored first, anchored after their stage, orphaned last', () => {
     const wf = {
       ...workflow,
       workflowOrbs: [
-        { workflowId: 'x', mode: 'PARALLEL', placementStage: 'a' },
+        { workflowId: 'x', mode: 'PARALLEL', placementNodeId: 'node_a' },
         { workflowId: 'y', mode: 'PARALLEL' },
-        { workflowId: 'z', mode: 'PARALLEL', placementStage: 'gone' },
+        { workflowId: 'z', mode: 'PARALLEL', placementNodeId: 'gone' },
       ],
     } as WorkflowDefinition;
-    const cards = buildAgentCards(wf, [], {}, t);
-    const nodes = buildSequencerNodes(wf, cards, [], null, new Map(), t);
-    expect(nodes.map((n) => n.id)).toEqual(['orb:1', 'a', 'orb:0', 'b', 'orb:2']);
-    expect(nodes[4]?.status).toBe('Waiting (anchor stage removed)');
+    const cards = buildAgentCards(refs, [], {}, t);
+    const sequenced = buildSequencerNodes(wf, cards, nodes, [], null, new Map(), t);
+    expect(sequenced.map((n) => n.id)).toEqual(['orb:1', 'a', 'orb:0', 'b', 'orb:2']);
+    expect(sequenced[4]?.status).toBe('Waiting (anchor stage removed)');
   });
 
   describe('orb status matching', () => {
@@ -208,10 +220,9 @@ describe('buildAgentCards / buildSequencerNodes', () => {
     const build = (mode: string, events: AgentEvent[], runStatus: string | null = null) => {
       const wf = {
         ...workflow,
-        agentIds: [],
         workflowOrbs: [{ workflowId: 'child', mode }],
       } as unknown as WorkflowDefinition;
-      return buildSequencerNodes(wf, [], events, runStatus, names, t)[0] as {
+      return buildSequencerNodes(wf, [], [], events, runStatus, names, t)[0] as {
         status: string;
         statusKind: string;
         childRunId?: string;
@@ -253,17 +264,15 @@ describe('buildAgentCards / buildSequencerNodes', () => {
     it('falls back to the workflow id when the name is unknown and no event matches', () => {
       const wf = {
         ...workflow,
-        agentIds: [],
         workflowOrbs: [{ workflowId: 'mystery', mode: 'PARALLEL' }],
       } as unknown as WorkflowDefinition;
-      const [node] = buildSequencerNodes(wf, [], [], null, new Map(), t);
+      const [node] = buildSequencerNodes(wf, [], [], [], null, new Map(), t);
       expect(node).toMatchObject({ referencedWorkflowName: 'mystery', status: 'Waiting' });
     });
 
     it('matches each orb to its own event, never reusing a consumed one', () => {
       const wf = {
         ...workflow,
-        agentIds: [],
         workflowOrbs: [
           { workflowId: 'child', mode: 'PARALLEL' },
           { workflowId: 'child', mode: 'PARALLEL' },
@@ -277,7 +286,7 @@ describe('buildAgentCards / buildSequencerNodes', () => {
         orbEvent('Workflow orb refused: cycle'),
         orbEvent('Workflow orb refused: again'),
       ];
-      const nodes = buildSequencerNodes(wf, [], events, null, names, t) as {
+      const nodes = buildSequencerNodes(wf, [], [], events, null, names, t) as {
         status: string;
         childRunId?: string;
       }[];
@@ -288,14 +297,13 @@ describe('buildAgentCards / buildSequencerNodes', () => {
     it('skips already-consumed events while looking for a refusal', () => {
       const wf = {
         ...workflow,
-        agentIds: [],
         workflowOrbs: [
           { workflowId: 'a', mode: 'PARALLEL' },
           { workflowId: 'b', mode: 'PARALLEL' },
         ],
       } as unknown as WorkflowDefinition;
       const events = [orbEvent('Workflow orb refused: one'), orbEvent('Workflow orb refused: two')];
-      const nodes = buildSequencerNodes(wf, [], events, null, names, t);
+      const nodes = buildSequencerNodes(wf, [], [], events, null, names, t);
       expect(nodes.map((n) => n.status)).toEqual(['Blocked', 'Blocked']);
     });
   });

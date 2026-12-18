@@ -18,7 +18,6 @@ export const WORKFLOW: WorkflowDefinition = {
   name: 'Spec to pull request',
   projectName: 'Test Project',
   description: 'Executes the spec',
-  agentIds: ['agent-1'],
   subagentNames: [],
   skillNames: [],
   mcpTools: [],

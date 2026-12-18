@@ -29,11 +29,12 @@ describe('StatusBar', () => {
     expect(screen.getByText('1 running · 3 queued')).toBeInTheDocument();
     expect(screen.getByText('2 failed')).toBeInTheDocument();
     expect(screen.getByText('Git connected')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open the spec queue' })).toHaveAttribute(
-      'href',
-      '/spec-queue',
-    );
-    expect(screen.getByRole('link', { name: "Open the project's Git settings" })).toHaveAttribute(
+    expect(
+      screen.getByRole('link', {
+        name: /Queue: active.*1 running · 3 queued/,
+      }),
+    ).toHaveAttribute('href', '/spec-queue');
+    expect(screen.getByRole('link', { name: /Git connected/ })).toHaveAttribute(
       'href',
       '/project-settings',
     );

@@ -8,6 +8,8 @@ type RunEvents = ReturnType<typeof useRunEvents>;
 interface Options {
   selectedRunId: string | null;
   approvalContext: RunEvents['approvalContext'];
+  /** True for a graph run (it reports node states); its approval gates are approval nodes. */
+  isGraphRun?: boolean;
   setRunStatus: RunEvents['setRunStatus'];
   setApprovalContext: RunEvents['setApprovalContext'];
   setApprovalModalVisible: RunEvents['setApprovalModalVisible'];
@@ -19,6 +21,7 @@ interface Options {
 export function useRunActions({
   selectedRunId,
   approvalContext,
+  isGraphRun = false,
   setRunStatus,
   setApprovalContext,
   setApprovalModalVisible,
@@ -41,6 +44,8 @@ export function useRunActions({
         decision,
         iteration: approvalContext.iteration,
         comment,
+        // A graph run can have several approval nodes: name the one this gate belongs to.
+        ...(isGraphRun ? { nodeId: approvalContext.placementStage } : {}),
       });
     },
     onMutate: () => setDecisionError(null),

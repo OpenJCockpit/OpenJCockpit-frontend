@@ -26,7 +26,6 @@ function makeWorkflow(overrides: Partial<WorkflowDefinition>): WorkflowDefinitio
     name: 'Customer Onboarding',
     projectName: 'Test Project',
     description: 'desc',
-    agentIds: ['requirement'],
     subagentNames: [],
     skillNames: [],
     mcpTools: [],
@@ -113,12 +112,26 @@ describe('WorkflowDashboard', () => {
     expect(workflowApi.listWorkflows).toHaveBeenCalledTimes(1);
   });
 
+  it('passes the graph designer slot through to the Design tab', async () => {
+    await renderAsync(
+      <WorkflowDashboard
+        project={PROJECT}
+        onBack={vi.fn()}
+        renderGraphDesigner={() => <p>graph designer</p>}
+      />,
+    );
+
+    await clickAsync(screen.getByText('Design'));
+    await clickAsync(screen.getByRole('button', { name: 'Graph' }));
+
+    expect(screen.getByText('graph designer')).toBeInTheDocument();
+  });
+
   it('opens on the Execution tab scoped to initialExecution', async () => {
     vi.mocked(workflowApi.getWorkflow).mockResolvedValue({
       id: 'wf-9',
       name: 'Queued Workflow',
       description: '',
-      agentIds: [],
       subagentNames: [],
       skillNames: [],
       mcpTools: [],

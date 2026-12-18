@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { describeSourceOutcome, downloadWorkflowBundle, readFileText, toList } from './utils';
-import type { SkillCatalogSourceStatus } from '@openjcockpit/api';
+import {
+  describeSourceOutcome,
+  downloadWorkflowBundle,
+  readFileText,
+  orbAnchorOptions,
+  toList,
+} from './utils';
+import { apiResources } from '@openjcockpit/api';
+import type { AgentDefinition, SkillCatalogSourceStatus } from '@openjcockpit/api';
 import { fixedT } from '@openjcockpit/i18n/testing';
 import { workflowResources } from '../i18n';
 
@@ -16,6 +23,36 @@ describe('toList', () => {
   it('returns an empty list for blank input', () => {
     expect(toList('')).toEqual([]);
     expect(toList('  ')).toEqual([]);
+  });
+});
+
+describe('orbAnchorOptions', () => {
+  const t = fixedT('api', apiResources);
+
+  it('names a node by its catalogue agent and labels an agent the catalogue no longer has by its reference', () => {
+    const options = orbAnchorOptions(
+      [
+        { nodeId: 'agent_1', agentRef: 'local:a' },
+        { nodeId: 'agent_2', agentRef: 'local:gone' },
+      ],
+      [{ id: 'local:a', name: 'A' } as AgentDefinition],
+      t,
+    );
+    expect(options[0]).toEqual({ nodeId: 'agent_1', label: 'A' });
+    expect(options[1]).toMatchObject({ nodeId: 'agent_2' });
+    expect(options[1]!.label).toContain('gone');
+  });
+
+  it('appends the node id when one agent runs on several nodes', () => {
+    const options = orbAnchorOptions(
+      [
+        { nodeId: 'review_1', agentRef: 'local:r' },
+        { nodeId: 'review_2', agentRef: 'local:r' },
+      ],
+      [{ id: 'local:r', name: 'Reviewer' } as AgentDefinition],
+      t,
+    );
+    expect(options.map((o) => o.label)).toEqual(['Reviewer (review_1)', 'Reviewer (review_2)']);
   });
 });
 

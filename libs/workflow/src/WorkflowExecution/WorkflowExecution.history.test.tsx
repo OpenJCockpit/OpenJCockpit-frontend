@@ -29,6 +29,7 @@ vi.mock('@openjcockpit/api', async (importOriginal) => {
     listWorkflowExecutions: vi.fn(),
     getWorkflowExecution: vi.fn(),
     listWorkflows: vi.fn(),
+    getWorkflowGraph: vi.fn(),
   };
 });
 

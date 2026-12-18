@@ -62,15 +62,18 @@ vi.mock('@openjcockpit/workflow', () => ({
   WorkflowDashboard: (props: {
     initialExecution?: { workflowId: string; runId: string };
     onBack: () => void;
+    renderGraphDesigner?: () => ReactNode;
   }) => (
     <section>
       <p>
         workflow {props.initialExecution ? `${props.initialExecution.workflowId} run` : 'overview'}
       </p>
       <button onClick={props.onBack}>workflow back</button>
+      {props.renderGraphDesigner?.()}
     </section>
   ),
 }));
+vi.mock('./GraphDesignerPanel', () => ({ default: () => <p>graph designer panel</p> }));
 
 const PROJECT = { id: 'p', name: 'Proj' } as Project;
 
@@ -174,5 +177,10 @@ describe('workflow', () => {
   it('opens a run directly', async () => {
     await open('/workflow/w1/runs/r1');
     expect(screen.getByText('workflow w1 run')).toBeInTheDocument();
+  });
+
+  it('lazy-loads the designer into the Design tab slot', async () => {
+    await open('/workflow');
+    expect(await screen.findByText('graph designer panel')).toBeInTheDocument();
   });
 });
