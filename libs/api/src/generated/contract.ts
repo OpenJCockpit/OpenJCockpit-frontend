@@ -2046,6 +2046,22 @@ export interface SkillsMarketplaceConnectionDto {
   updatedAt: string;
 }
 
+export type AgentRuntimeDtoStatus = typeof AgentRuntimeDtoStatus[keyof typeof AgentRuntimeDtoStatus];
+
+
+export const AgentRuntimeDtoStatus = {
+  UP: 'UP',
+  DOWN: 'DOWN',
+} as const;
+
+export interface AgentRuntimeDto {
+  id: string;
+  name: string;
+  status: AgentRuntimeDtoStatus;
+  registeredAt: string;
+  lastHeartbeatAt: string;
+}
+
 export type A2AServiceDtoSource = typeof A2AServiceDtoSource[keyof typeof A2AServiceDtoSource];
 
 
@@ -2094,8 +2110,17 @@ export interface A2AServiceDto {
   updatedAt?: string | null;
 }
 
+export type A2AServiceRequestType = typeof A2AServiceRequestType[keyof typeof A2AServiceRequestType];
+
+
+export const A2AServiceRequestType = {
+  litellm: 'litellm',
+  'agent-runtime': 'agent-runtime',
+} as const;
+
 export interface A2AServiceRequest {
   id?: string;
+  type?: A2AServiceRequestType;
   name: string;
   baseUrl: string;
   publicUrl?: string;
@@ -7977,6 +8002,32 @@ export type GetSkillCatalog200 = {
   sources: GetSkillCatalog200SourcesItem[];
 };
 
+export type ListAgentRuntimes200ItemStatus = typeof ListAgentRuntimes200ItemStatus[keyof typeof ListAgentRuntimes200ItemStatus];
+
+
+export const ListAgentRuntimes200ItemStatus = {
+  UP: 'UP',
+  DOWN: 'DOWN',
+} as const;
+
+export type ListAgentRuntimes200Item = {
+  id: string;
+  name: string;
+  status: ListAgentRuntimes200ItemStatus;
+  registeredAt: string;
+  lastHeartbeatAt: string;
+};
+
+export type DeleteAgentRuntime404 = {
+  code?: string;
+  message?: string;
+};
+
+export type DeleteAgentRuntime409 = {
+  code?: string;
+  message?: string;
+};
+
 export type ListA2AServices200ItemSource = typeof ListA2AServices200ItemSource[keyof typeof ListA2AServices200ItemSource];
 
 
@@ -8025,8 +8076,17 @@ export type ListA2AServices200Item = {
   updatedAt?: string | null;
 };
 
+export type CreateA2AServiceBodyType = typeof CreateA2AServiceBodyType[keyof typeof CreateA2AServiceBodyType];
+
+
+export const CreateA2AServiceBodyType = {
+  litellm: 'litellm',
+  'agent-runtime': 'agent-runtime',
+} as const;
+
 export type CreateA2AServiceBody = {
   id?: string;
+  type?: CreateA2AServiceBodyType;
   name: string;
   baseUrl: string;
   publicUrl?: string;
@@ -8099,8 +8159,17 @@ export type CreateA2AService503 = {
   message?: string;
 };
 
+export type UpdateA2AServiceBodyType = typeof UpdateA2AServiceBodyType[keyof typeof UpdateA2AServiceBodyType];
+
+
+export const UpdateA2AServiceBodyType = {
+  litellm: 'litellm',
+  'agent-runtime': 'agent-runtime',
+} as const;
+
 export type UpdateA2AServiceBody = {
   id?: string;
+  type?: UpdateA2AServiceBodyType;
   name: string;
   baseUrl: string;
   publicUrl?: string;

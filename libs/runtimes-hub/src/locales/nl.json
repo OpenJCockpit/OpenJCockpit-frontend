@@ -1,0 +1,41 @@
+{
+  "runtimes": {
+    "eyebrow": "OpenJCockpit",
+    "title": "Runtimebeheer",
+    "back": "Terug",
+    "loading": "Laden…",
+    "retry": "Opnieuw proberen",
+    "status": {
+      "up": "Actief",
+      "down": "Niet bereikbaar"
+    },
+    "list": {
+      "title": "Agentruntimes",
+      "hint": "Runtimes verschijnen hier zodra ze zich bij het platform hebben aangemeld. Hun status wordt om de paar seconden gecontroleerd.",
+      "details": "{{id}} · laatst gezien {{time}}",
+      "open": "Beheren",
+      "manage": "{{name}} beheren",
+      "loadFailed": "De runtimes konden niet worden geladen.",
+      "unavailable": "De runtimes konden niet worden geladen: het platform is niet bereikbaar.",
+      "empty": "Nog geen runtimes",
+      "emptyHint": "Start een agentruntime die het adres van dit platform kent. De runtime meldt zichzelf aan."
+    },
+    "frontend": {
+      "loadFailed": "De beheerpagina's van deze runtime konden niet worden geladen",
+      "hint": "Misschien is de runtime niet actief, of te oud om ze te hebben.",
+      "allRuntimes": "Alle runtimes"
+    },
+    "dismiss": "Sluiten",
+    "delete": {
+      "action": "Verwijderen",
+      "named": "{{name}} verwijderen",
+      "title": "Deze runtime verwijderen?",
+      "message": "{{name}} verdwijnt uit deze lijst. De bestanden van de runtime blijven ongewijzigd. Wordt de runtime opnieuw gestart, dan meldt die zich weer aan en komt terug.",
+      "cancel": "Annuleren",
+      "busy": "Verwijderen…",
+      "done": "{{name}} verwijderd.",
+      "isUp": "{{name}} is weer actief en is daarom niet verwijderd. Stop de runtime eerst.",
+      "failed": "{{name}} kon niet worden verwijderd."
+    }
+  }
+}

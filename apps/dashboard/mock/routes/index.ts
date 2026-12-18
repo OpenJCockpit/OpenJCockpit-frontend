@@ -7,5 +7,6 @@ import './specs';
 import './workflows';
 import './definitions';
 import './integrations';
+import './agentRuntimes';
 
 export { routes, type Ctx, type Route } from './router';

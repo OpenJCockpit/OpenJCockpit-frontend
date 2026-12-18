@@ -1,0 +1,41 @@
+{
+  "runtimes": {
+    "eyebrow": "OpenJCockpit",
+    "title": "Runtime Management",
+    "back": "Back",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "status": {
+      "up": "Up",
+      "down": "Down"
+    },
+    "list": {
+      "title": "Agent runtimes",
+      "hint": "Runtimes appear here once they have registered with the platform. Their status is checked every few seconds.",
+      "details": "{{id}} · last seen {{time}}",
+      "open": "Manage",
+      "manage": "Manage {{name}}",
+      "loadFailed": "The runtimes could not be loaded.",
+      "unavailable": "The runtimes could not be loaded: the platform is not reachable.",
+      "empty": "No runtimes yet",
+      "emptyHint": "Start an agent runtime that is configured with the address of this platform. It registers itself."
+    },
+    "frontend": {
+      "loadFailed": "The management pages of this runtime could not be loaded",
+      "hint": "The runtime may be down, or too old to have them.",
+      "allRuntimes": "All runtimes"
+    },
+    "dismiss": "Dismiss",
+    "delete": {
+      "action": "Delete",
+      "named": "Delete {{name}}",
+      "title": "Delete this runtime?",
+      "message": "{{name}} is removed from this list. Its files are not touched. If the runtime is started again, it registers itself and returns.",
+      "cancel": "Cancel",
+      "busy": "Deleting…",
+      "done": "{{name}} deleted.",
+      "isUp": "{{name}} is up again, so it was not deleted. Stop the runtime first.",
+      "failed": "{{name}} could not be deleted."
+    }
+  }
+}

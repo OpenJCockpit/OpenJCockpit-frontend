@@ -1,0 +1,41 @@
+{
+  "runtimes": {
+    "eyebrow": "OpenJCockpit",
+    "title": "Gestión de runtimes",
+    "back": "Volver",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "status": {
+      "up": "Activo",
+      "down": "No disponible"
+    },
+    "list": {
+      "title": "Runtimes de agentes",
+      "hint": "Los runtimes aparecen aquí cuando se registran en la plataforma. Su estado se comprueba cada pocos segundos.",
+      "details": "{{id}} · visto por última vez {{time}}",
+      "open": "Gestionar",
+      "manage": "Gestionar {{name}}",
+      "loadFailed": "No se pudieron cargar los runtimes.",
+      "unavailable": "No se pudieron cargar los runtimes: no se puede acceder a la plataforma.",
+      "empty": "Todavía no hay runtimes",
+      "emptyHint": "Inicia un runtime de agentes configurado con la dirección de esta plataforma. Se registra solo."
+    },
+    "frontend": {
+      "loadFailed": "No se pudieron cargar las páginas de gestión de este runtime",
+      "hint": "Puede que el runtime no esté en marcha o que sea demasiado antiguo para tenerlas.",
+      "allRuntimes": "Todos los runtimes"
+    },
+    "dismiss": "Cerrar",
+    "delete": {
+      "action": "Eliminar",
+      "named": "Eliminar {{name}}",
+      "title": "¿Eliminar este runtime?",
+      "message": "{{name}} desaparece de esta lista. Sus archivos no se modifican. Si el runtime se inicia de nuevo, se registra solo y vuelve a aparecer.",
+      "cancel": "Cancelar",
+      "busy": "Eliminando…",
+      "done": "{{name}} eliminado.",
+      "isUp": "{{name}} vuelve a estar activo y no se ha eliminado. Detén primero el runtime.",
+      "failed": "No se pudo eliminar {{name}}."
+    }
+  }
+}

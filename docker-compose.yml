@@ -1,17 +1,17 @@
-# Frontend stack: the dashboard (host app) and the five federated remotes.
+# Frontend stack: the dashboard (host app) and the federated remotes.
 #
 # This repository is deliberately independent of the backend repository (OpenJCockpit/OpenJCockpit).
 # The two run as separate Compose projects and talk over the ports the backend publishes on the host:
 #
 #   backend  -> http://localhost:9080  ai-control-service (the /api the dashboard proxies to; ControlTower included)
 #   backend  -> http://localhost:8080  Keycloak (the browser logs in here)
-#   frontend -> http://localhost:4000  dashboard; it also serves the five remotes under /remotes/<name>/
+#   frontend -> http://localhost:4000  dashboard; it also serves the remotes under /remotes/<name>/
 #
 # Start the backend first (`docker compose up -d` in the backend checkout), then `docker compose up -d --build`
 # here. The dashboard's nginx resolves its API and remote upstreams per request, so a backend that is not up yet
 # only surfaces as 502s on /api until it is.
 #
-# Without ControlTower: set the five-remote FEDERATION_MANIFEST from .env.example and start every service but
+# Without ControlTower: set the FEDERATION_MANIFEST from .env.example and start every service but
 # remote-controltower (README, "Running without ControlTower").
 #
 # Backend on another host, or behind another port: set API_UPSTREAM / KEYCLOAK_URL in .env (see .env.example).
@@ -42,8 +42,8 @@ services:
       KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-openjcockpit}
       # Same-origin: the dashboard's nginx proxies /remotes/<name>/ to the remote containers (host remote-<name>,
       # port 8080: REMOTE_HOST_PREFIX / REMOTE_PORT), so no extra origin, CORS or allow-list is needed.
-      # Override FEDERATION_MANIFEST in .env to run without a remote (see .env.example for the five-remote value).
-      FEDERATION_MANIFEST: ${FEDERATION_MANIFEST:-{"projects":"/remotes/projects/mf-manifest.json","skillsHub":"/remotes/skills-hub/mf-manifest.json","specs":"/remotes/specs/mf-manifest.json","evidence":"/remotes/evidence/mf-manifest.json","quality":"/remotes/quality/mf-manifest.json","controltower":"/remotes/controltower/mf-manifest.json"}}
+      # Override FEDERATION_MANIFEST in .env to run without a remote (see .env.example for the value without ControlTower).
+      FEDERATION_MANIFEST: ${FEDERATION_MANIFEST:-{"projects":"/remotes/projects/mf-manifest.json","skillsHub":"/remotes/skills-hub/mf-manifest.json","specs":"/remotes/specs/mf-manifest.json","evidence":"/remotes/evidence/mf-manifest.json","quality":"/remotes/quality/mf-manifest.json","controltower":"/remotes/controltower/mf-manifest.json","runtimes":"/remotes/runtimes/mf-manifest.json"}}
       FEDERATION_ALLOWED_ORIGINS_JSON: '[]'
       FEDERATION_ALLOWED_ORIGINS: ""
 
@@ -110,5 +110,16 @@ services:
         REMOTE: remote-projects
         BUILD_SHA: ${BUILD_SHA:-dev}
     container_name: openjcockpit-remote-projects
+    restart: unless-stopped
+    # Internal only: reached through the dashboard at /remotes/<name>/.
+
+  remote-runtimes:
+    build:
+      context: .
+      dockerfile: deploy/remote/Dockerfile
+      args:
+        REMOTE: remote-runtimes
+        BUILD_SHA: ${BUILD_SHA:-dev}
+    container_name: openjcockpit-remote-runtimes
     restart: unless-stopped
     # Internal only: reached through the dashboard at /remotes/<name>/.

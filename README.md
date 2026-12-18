@@ -62,7 +62,7 @@ Port `4000` is a registered Keycloak redirect URI, so only one of 2a/2b can run 
 ControlTower's API is part of `ai-control-service` (`/api/discovery-templates`, `/api/projects/{projectId}/discovery/...`); only its remote is optional. The host skips a remote that is not in its manifest, and the Control Tower nav entry and home widget disappear with it. A remote that *is* in the manifest but fails to load is named in a dismissible notice on Home.
 
 ```bash
-# containers: put the five-remote FEDERATION_MANIFEST from .env.example in .env, then start all but ControlTower
+# containers: put the FEDERATION_MANIFEST from .env.example in .env, then start all but ControlTower
 docker compose up -d --build dashboard remote-projects remote-skills-hub remote-specs remote-evidence remote-quality
 
 # development
@@ -88,7 +88,7 @@ generated types are stale against the backend's `main` (repository variable `BAC
 ### Vulnerability scan (Trivy)
 
 CI runs Trivy on every pull request and fails on fixable HIGH or CRITICAL findings in the npm dependencies, the
-Dockerfiles and the five built images. Run the same scan before opening a PR:
+Dockerfiles and the built images. Run the same scan before opening a PR:
 
 ```bash
 npm run trivy:fs   # dependencies + Dockerfiles, a few seconds

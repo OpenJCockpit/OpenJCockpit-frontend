@@ -35,10 +35,10 @@ function withTimeout<T>(promise: Promise<T>, ms: number, name: string): Promise<
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-async function loadOne(
+export async function loadOne(
   name: string,
-  load: RemoteLoader,
-  timeoutMs: number,
+  load: RemoteLoader = loadExposedApp,
+  timeoutMs: number = REMOTE_LOAD_TIMEOUT_MS,
 ): Promise<AppDefinition[]> {
   const module = await withTimeout(load(name), timeoutMs, name);
   const apps = module?.apps !== undefined ? module.apps : [module?.app];

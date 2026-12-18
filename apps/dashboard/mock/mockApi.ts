@@ -20,6 +20,9 @@ async function readBody(req: IncomingMessage): Promise<Ctx['body']> {
   }
 }
 
+/** The frontend and API of an agent runtime come from a real one, through the dev server's proxy. */
+const AGENT_RUNTIME = /^\/api\/agent-runtimes\/[^/]+\/(ui|management)\//;
+
 export function mockApi(): Plugin {
   return {
     name: 'openjcockpit-mock-api',
@@ -27,7 +30,8 @@ export function mockApi(): Plugin {
       server.middlewares.use(async (req, res, next) => {
         const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
         const isControl = pathname.startsWith('/__mock/');
-        if (!isControl && !pathname.startsWith('/api/')) return next();
+        if (!isControl && (!pathname.startsWith('/api/') || AGENT_RUNTIME.test(pathname)))
+          return next();
         res.setHeader('Content-Type', 'application/json');
         const send = (status: number, body: unknown) => {
           res.statusCode = status;

@@ -68,7 +68,7 @@
     },
     "a2aServices": {
       "title": "A2A-services",
-      "intro": "Gateways die de A2A-agents hosten die workflows kunnen gebruiken. Hun agents verschijnen onder Workflowontwerp → Agents. Services uit de configuratie van de agentservice zijn alleen-lezen. Deze configuratie is globaal — ze geldt voor elk project.",
+      "intro": "Gateways en agentruntimes die de A2A-agents hosten die workflows kunnen gebruiken. Hun agents verschijnen onder Workflowontwerp → Agents. Services uit de configuratie van de agentservice zijn alleen-lezen. Deze configuratie is globaal — ze geldt voor elk project.",
       "loading": "A2A-services laden…",
       "columns": {
         "service": "Service",
@@ -90,7 +90,13 @@
       "formTitleEdit": "{{name}} bewerken",
       "formTitleAdd": "A2A-service toevoegen",
       "formHint": "Een met LiteLLM compatibele A2A-gateway (agentregister op /v1/agents, agents op /a2a/<naam>).",
+      "formHintRuntime": "Een OpenJCockpit-agentruntime. Agents die daar via A2A zijn gepubliceerd voor de tenant van de workflows, zijn direct te gebruiken.",
+      "type": {
+        "gateway": "LiteLLM-gateway",
+        "runtime": "Agentruntime"
+      },
       "fields": {
+        "type": "Type",
         "id": "Id",
         "idPlaceholder": "acme-gateway",
         "idHintEdit": "Workflows verwijzen naar agents als a2a:<id>:<agent>, dus het id kan niet worden gewijzigd.",
@@ -99,6 +105,7 @@
         "namePlaceholder": "Acme-gateway",
         "baseUrl": "Basis-URL",
         "baseUrlPlaceholder": "http://litellm:4000",
+        "baseUrlPlaceholderRuntime": "http://embabel-agent-runtime:8082",
         "baseUrlHint": "Het adres dat de agentservice gebruikt.",
         "publicUrl": "Openbare URL",
         "publicUrlPlaceholder": "https://a2a.example.com",
@@ -108,6 +115,7 @@
         "callerTokenUrl": "Token-URL van de aanroeper",
         "callerTokenUrlPlaceholder": "https://idp.example.com/realms/x/protocol/openid-connect/token",
         "callerTokenUrlHint": "Optionele OAuth2 client-credentials-identiteit die de gateway doorgeeft aan zijn agents. Laat de URL en de client-id leeg voor geen.",
+        "callerTokenUrlHintRuntime": "De OAuth2-client waarmee de agentservice zich aanmeldt; het token moet de tenant-claim bevatten. Laat de URL en de client-id alleen leeg als de runtime zonder Keycloak werkt.",
         "callerClientId": "Client-id van de aanroeper",
         "callerClientIdPlaceholder": "openjcockpit-a2a",
         "callerClientSecret": "Client-geheim van de aanroeper"

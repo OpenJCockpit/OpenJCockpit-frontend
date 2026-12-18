@@ -68,7 +68,7 @@
     },
     "a2aServices": {
       "title": "A2A-Dienste",
-      "intro": "Gateways, die die A2A-Agenten hosten, die Workflows verwenden können. Ihre Agenten erscheinen unter Workflow-Design → Agenten. Dienste aus der Konfiguration des Agentendienstes sind schreibgeschützt. Diese Konfiguration ist global — sie gilt für jedes Projekt.",
+      "intro": "Gateways und Agent-Runtimes, die die A2A-Agenten hosten, die Workflows verwenden können. Ihre Agenten erscheinen unter Workflow-Design → Agenten. Dienste aus der Konfiguration des Agentendienstes sind schreibgeschützt. Diese Konfiguration ist global — sie gilt für jedes Projekt.",
       "loading": "A2A-Dienste werden geladen…",
       "columns": {
         "service": "Dienst",
@@ -90,7 +90,13 @@
       "formTitleEdit": "{{name}} bearbeiten",
       "formTitleAdd": "A2A-Dienst hinzufügen",
       "formHint": "Ein LiteLLM-kompatibles A2A-Gateway (Agentenregister unter /v1/agents, Agenten unter /a2a/<name>).",
+      "formHintRuntime": "Eine OpenJCockpit-Agent-Runtime. Agenten, die dort über A2A für den Mandanten der Workflows veröffentlicht sind, können sofort verwendet werden.",
+      "type": {
+        "gateway": "LiteLLM-Gateway",
+        "runtime": "Agent-Runtime"
+      },
       "fields": {
+        "type": "Typ",
         "id": "ID",
         "idPlaceholder": "acme-gateway",
         "idHintEdit": "Workflows referenzieren Agenten als a2a:<id>:<agent>, daher kann die ID nicht geändert werden.",
@@ -99,6 +105,7 @@
         "namePlaceholder": "Acme-Gateway",
         "baseUrl": "Basis-URL",
         "baseUrlPlaceholder": "http://litellm:4000",
+        "baseUrlPlaceholderRuntime": "http://embabel-agent-runtime:8082",
         "baseUrlHint": "Die Adresse, die der Agentendienst verwendet.",
         "publicUrl": "Öffentliche URL",
         "publicUrlPlaceholder": "https://a2a.example.com",
@@ -108,6 +115,7 @@
         "callerTokenUrl": "Aufrufer-Token-URL",
         "callerTokenUrlPlaceholder": "https://idp.example.com/realms/x/protocol/openid-connect/token",
         "callerTokenUrlHint": "Optionale OAuth2-Client-Credentials-Identität, die das Gateway an seine Agenten weiterleitet. Lassen Sie URL und Client-ID leer, wenn keine verwendet werden soll.",
+        "callerTokenUrlHintRuntime": "Der OAuth2-Client, mit dem sich der Agentendienst anmeldet; sein Token benötigt den Mandanten-Claim. Lassen Sie URL und Client-ID nur leer, wenn die Runtime ohne Keycloak arbeitet.",
         "callerClientId": "Aufrufer-Client-ID",
         "callerClientIdPlaceholder": "openjcockpit-a2a",
         "callerClientSecret": "Aufrufer-Client-Secret"

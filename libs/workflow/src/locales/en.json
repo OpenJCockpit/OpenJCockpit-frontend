@@ -68,7 +68,7 @@
     },
     "a2aServices": {
       "title": "A2A services",
-      "intro": "Gateways that host the A2A agents workflows can use. Their agents appear in Workflow design → Agents. Services from the agent service's configuration are read-only. This configuration is global — it applies to every project.",
+      "intro": "Gateways and agent runtimes that host the A2A agents workflows can use. Their agents appear in Workflow design → Agents. Services from the agent service's configuration are read-only. This configuration is global — it applies to every project.",
       "loading": "Loading A2A services…",
       "columns": {
         "service": "Service",
@@ -90,7 +90,13 @@
       "formTitleEdit": "Edit {{name}}",
       "formTitleAdd": "Add A2A service",
       "formHint": "A LiteLLM-compatible A2A gateway (agent registry at /v1/agents, agents at /a2a/<name>).",
+      "formHintRuntime": "An OpenJCockpit agent runtime. Agents published there over A2A for the tenant of the workflows can be used at once.",
+      "type": {
+        "gateway": "LiteLLM gateway",
+        "runtime": "Agent runtime"
+      },
       "fields": {
+        "type": "Type",
         "id": "Id",
         "idPlaceholder": "acme-gateway",
         "idHintEdit": "Workflows reference agents as a2a:<id>:<agent>, so the id cannot change.",
@@ -99,6 +105,7 @@
         "namePlaceholder": "Acme gateway",
         "baseUrl": "Base URL",
         "baseUrlPlaceholder": "http://litellm:4000",
+        "baseUrlPlaceholderRuntime": "http://embabel-agent-runtime:8082",
         "baseUrlHint": "The address the agent service uses.",
         "publicUrl": "Public URL",
         "publicUrlPlaceholder": "https://a2a.example.com",
@@ -108,6 +115,7 @@
         "callerTokenUrl": "Caller token URL",
         "callerTokenUrlPlaceholder": "https://idp.example.com/realms/x/protocol/openid-connect/token",
         "callerTokenUrlHint": "Optional OAuth2 client-credentials identity the gateway forwards to its agents. Leave the URL and client id empty for none.",
+        "callerTokenUrlHintRuntime": "The OAuth2 client the agent service signs in with; its token needs the tenant claim. Leave the URL and client id empty only when the runtime works without Keycloak.",
         "callerClientId": "Caller client id",
         "callerClientIdPlaceholder": "openjcockpit-a2a",
         "callerClientSecret": "Caller client secret"

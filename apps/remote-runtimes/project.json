@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "remote-runtimes",
+  "projectType": "application",
+  "sourceRoot": "apps/remote-runtimes/src",
+  "tags": ["type:remote"],
+  "targets": {
+    "format-check": {
+      "executor": "nx:run-script",
+      "options": {
+        "script": "format:check"
+      }
+    }
+  }
+}

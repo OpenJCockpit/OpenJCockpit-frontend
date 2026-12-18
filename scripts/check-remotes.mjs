@@ -1,6 +1,7 @@
 // Governance gate for federated remotes. Run after `nx run-many -t build -p remote-*`.
 // Remotes without a build output are skipped (pull requests only build affected projects);
-// pass --require-built to fail on them instead.
+// pass --require-built to fail on them instead. `--dist=<path>` checks one build from elsewhere, such as the
+// management frontend of an agent runtime, which lives in that runtime's repository.
 // Fails when a remote's build output could break the hub at runtime:
 //   - mf-manifest.json must expose ./app,
 //   - react, react-dom, react-router, react-query, i18next, react-i18next, api, i18n and the hub
@@ -10,7 +11,7 @@
 //   - the federated entry (app-entry) must reach the contract and the i18n lib only through the share-scope
 //     (loadShare) chunk. A direct import is a private copy: its HubSessionContext would differ from the host's.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const appsDir = new URL('../apps/', import.meta.url).pathname;
 const REQUIRED_SHARED = [
@@ -58,12 +59,16 @@ function reachable(assets, entry, stop) {
   return seen;
 }
 
-const remotes = readdirSync(appsDir).filter((name) => name.startsWith('remote-'));
-const requireBuilt = process.argv.includes('--require-built');
+const external = process.argv.find((arg) => arg.startsWith('--dist='))?.slice('--dist='.length);
+const remotes = external
+  ? [{ remote: external, dist: resolve(external) }]
+  : readdirSync(appsDir)
+      .filter((name) => name.startsWith('remote-'))
+      .map((remote) => ({ remote, dist: join(appsDir, remote, 'dist') }));
+const requireBuilt = external !== undefined || process.argv.includes('--require-built');
 const errors = [];
 
-for (const remote of remotes) {
-  const dist = join(appsDir, remote, 'dist');
+for (const { remote, dist } of remotes) {
   const manifestPath = join(dist, 'mf-manifest.json');
   if (!existsSync(manifestPath)) {
     if (requireBuilt) errors.push(`${remote}: no dist/mf-manifest.json (not built?)`);

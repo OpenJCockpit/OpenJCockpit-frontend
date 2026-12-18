@@ -14,17 +14,22 @@ import {
 import { useConfirmDelete } from '../../WorkflowDesign/panels/shared/useConfirmDelete';
 import { a2aServiceStatus } from './a2aServiceStatus';
 import { A2AServiceForm } from './A2AServiceForm';
-import { useA2AServices } from './useA2AServices';
+import { AGENT_RUNTIME, useA2AServices } from './useA2AServices';
 import WorkflowConfigurationStyles from '../WorkflowConfiguration.module.scss';
 
 /**
  * The A2A services workflows can call agents through: the ones from the agent service's
- * configuration (read-only, e.g. LiteLLM) and LiteLLM-compatible gateways added here. Global —
+ * configuration (read-only, e.g. LiteLLM) and LiteLLM-compatible gateways and agent runtimes added here. Global —
  * it applies to every project.
  */
 export function A2AServicesSettings() {
   const state = useA2AServices();
-  const listPath = useResolvedPath('').pathname.replace(/\/$/, '');
+  // The host mounts this under `<section>/*`, and a path resolved there includes what `*` matched.
+  const depth = (useParams()['*'] ?? '').split('/').filter(Boolean).length;
+  const listPath = useResolvedPath('../'.repeat(depth), { relative: 'path' }).pathname.replace(
+    /\/$/,
+    '',
+  );
   return (
     <Routes>
       <Route index element={<A2AServicesList {...state} listPath={listPath} />} />
@@ -118,6 +123,10 @@ function A2AServicesList({
                       <strong>{service.name}</strong>
                       <span className={fieldHintClass}>
                         {service.id} ·{' '}
+                        {service.type === AGENT_RUNTIME
+                          ? t('a2aServices.type.runtime')
+                          : t('a2aServices.type.gateway')}{' '}
+                        ·{' '}
                         {service.source === 'CONFIGURATION'
                           ? t('a2aServices.source.CONFIGURATION')
                           : t('a2aServices.source.ADDED')}
@@ -132,7 +141,10 @@ function A2AServicesList({
                       )}
                     </td>
                     <td>
-                      {service.hasApiKey ? t('a2aServices.apiKeySet') : t('a2aServices.noApiKey')}
+                      {service.type !== AGENT_RUNTIME &&
+                        (service.hasApiKey
+                          ? t('a2aServices.apiKeySet')
+                          : t('a2aServices.noApiKey'))}
                       <span className={fieldHintClass}>
                         {service.callerClientId
                           ? t('a2aServices.callerIdentity', { id: service.callerClientId })
