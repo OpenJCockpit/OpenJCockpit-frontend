@@ -115,7 +115,7 @@
         "callerTokenUrl": "Aufrufer-Token-URL",
         "callerTokenUrlPlaceholder": "https://idp.example.com/realms/x/protocol/openid-connect/token",
         "callerTokenUrlHint": "Optionale OAuth2-Client-Credentials-Identität, die das Gateway an seine Agenten weiterleitet. Lassen Sie URL und Client-ID leer, wenn keine verwendet werden soll.",
-        "callerTokenUrlHintRuntime": "Der OAuth2-Client, mit dem sich der Agentendienst anmeldet; sein Token benötigt den Mandanten-Claim. Lassen Sie URL und Client-ID nur leer, wenn die Runtime ohne Keycloak arbeitet.",
+        "callerTokenUrlHintRuntime": "Der OAuth2-Client, mit dem sich der Agentendienst anmeldet; sein Token benötigt den Mandanten-Claim. Lassen Sie URL und Client-ID nur leer, wenn die Runtime ohne Identity Provider arbeitet.",
         "callerClientId": "Aufrufer-Client-ID",
         "callerClientIdPlaceholder": "openjcockpit-a2a",
         "callerClientSecret": "Aufrufer-Client-Secret"

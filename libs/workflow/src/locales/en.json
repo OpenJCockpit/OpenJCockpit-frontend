@@ -115,7 +115,7 @@
         "callerTokenUrl": "Caller token URL",
         "callerTokenUrlPlaceholder": "https://idp.example.com/realms/x/protocol/openid-connect/token",
         "callerTokenUrlHint": "Optional OAuth2 client-credentials identity the gateway forwards to its agents. Leave the URL and client id empty for none.",
-        "callerTokenUrlHintRuntime": "The OAuth2 client the agent service signs in with; its token needs the tenant claim. Leave the URL and client id empty only when the runtime works without Keycloak.",
+        "callerTokenUrlHintRuntime": "The OAuth2 client the agent service signs in with; its token needs the tenant claim. Leave the URL and client id empty only when the runtime works without an identity provider.",
         "callerClientId": "Caller client id",
         "callerClientIdPlaceholder": "openjcockpit-a2a",
         "callerClientSecret": "Caller client secret"
