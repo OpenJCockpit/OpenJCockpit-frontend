@@ -9,8 +9,9 @@ name: E2E CI
 #                long-running UI flows that remain informational).
 #
 # The suite drives a real backend, so the backend repository (OpenJCockpit/OpenJCockpit) is checked out next
-# to this one and its reduced stack (postgres, keycloak, ai-control-service) is started from it. The
-# backend repository runs the same suite against its own changes (its e2e-ci.yml checks this repo out).
+# to this one (the branch of the same name while it exists there, otherwise main) and its reduced stack
+# (postgres, keycloak, ai-control-service) is started from it. The backend repository runs the same suite
+# against its own changes (its e2e-ci.yml checks this repo out).
 #
 # No artefacts are uploaded: Playwright traces and storage state contain live bearer tokens and Keycloak
 # session cookies for the seeded e2e identity (e2e/README.md).
@@ -23,7 +24,28 @@ permissions:
   contents: read
 
 jobs:
+  # The OpenJCockpit (backend) branch to build against: the branch of the same name while it exists there,
+  # so changes made in both repositories build together before either is merged, otherwise main.
+  backend-ref:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.ref.outputs.ref }}
+    steps:
+      - id: ref
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads https://github.com/OpenJCockpit/OpenJCockpit.git "refs/heads/$BRANCH" >/dev/null; then
+            ref="$BRANCH"
+          else
+            ref=main
+          fi
+          echo "Building against OpenJCockpit@$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
   e2e:
+    needs: backend-ref
     name: playwright critical (blocking)
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -36,7 +58,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: OpenJCockpit/OpenJCockpit
-          ref: ${{ vars.BACKEND_REF || 'main' }}
+          ref: ${{ needs.backend-ref.outputs.ref }}
           path: .backend
           token: ${{ secrets.CROSS_REPO_TOKEN || github.token }}
 

@@ -83,7 +83,8 @@ npx nx run-many -t lint check-styles typecheck coverage build check-bundle   # w
 `libs/api/src/generated/contract.ts` is generated from the backend's `shared/contracts/openapi.yaml`. Locally it
 is read from the sibling checkout `../OpenJCockpit`; set `OPENAPI_CONTRACT` to another path to override. After a
 contract change in the backend, run `npx nx run api:generate` here and commit the result. CI fails when the
-generated types are stale against the backend's `main` (repository variable `BACKEND_REF` selects another ref).
+generated types are stale against the backend branch of the same name as this one, or against the backend's `main`
+when no such branch exists.
 
 ### Vulnerability scan (Trivy)
 

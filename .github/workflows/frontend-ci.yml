@@ -9,10 +9,31 @@ permissions:
   pull-requests: write
 
 jobs:
+  # The OpenJCockpit (backend) branch to build against: the branch of the same name while it exists there,
+  # so changes made in both repositories build together before either is merged, otherwise main.
+  backend-ref:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.ref.outputs.ref }}
+    steps:
+      - id: ref
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads https://github.com/OpenJCockpit/OpenJCockpit.git "refs/heads/$BRANCH" >/dev/null; then
+            ref="$BRANCH"
+          else
+            ref=main
+          fi
+          echo "Building against OpenJCockpit@$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
   # Nx workspace (apps/dashboard, libs, e2e). Pull requests run only the affected
   # projects; pushes run everything so a missed `affected` edge cannot hide
   # a regression on main. Local Nx cache only (no remote cache), persisted with actions/cache.
   workspace:
+    needs: backend-ref
     runs-on: ubuntu-latest
     env:
       NX_DAEMON: "false"
@@ -41,12 +62,12 @@ jobs:
             nx-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
       # Not covered by `affected`: a change to the backend contract does not touch libs/api. Checked against
-      # the backend's main (BACKEND_REF overrides it for a contract change that is still in a backend PR).
+      # the backend branch of the same name while it exists (a contract change still in a backend PR), otherwise main.
       - name: Fetch REST contract from the backend repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: OpenJCockpit/OpenJCockpit
-          ref: ${{ vars.BACKEND_REF || 'main' }}
+          ref: ${{ needs.backend-ref.outputs.ref }}
           path: .backend
           sparse-checkout: shared/contracts
           token: ${{ secrets.CROSS_REPO_TOKEN || github.token }}
