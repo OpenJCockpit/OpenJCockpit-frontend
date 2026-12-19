@@ -37,3 +37,5 @@ export {
   useSettingsLeaveGuard,
 } from './settingsGuard';
 export type { SettingsLeaveGuard } from './settingsGuard';
+export { RemoteAppLoaderContext, useRemoteAppLoader } from './remoteAppLoader';
+export type { LoadRemoteApp } from './remoteAppLoader';

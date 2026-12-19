@@ -24,6 +24,7 @@ export const queryKeys = {
   controlTowerQueue: (projectId: string | null) => ['controltower', projectId, 'queue'] as const,
   workflows: ['workflows'] as const,
   workflowGroups: ['workflow-groups'] as const,
+  agentRuntimes: ['agent-runtimes'] as const,
   linkableAgents: ['linkable-agents'] as const,
   workflow: (workflowId: string) => ['workflow', workflowId] as const,
   jiraConfig: (projectId: string) => ['jira-config', projectId] as const,

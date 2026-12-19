@@ -18,7 +18,12 @@ import { useSkillsHubSettings } from './useSkillsHubSettings';
 /** Content of the host's "Marketplaces" settings section; the host owns the heading and page chrome. */
 export function SkillsHubSettings() {
   const state = useSkillsHubSettings();
-  const listPath = useResolvedPath('').pathname.replace(/\/$/, '');
+  // The host mounts this under `<section>/*`, and a path resolved there includes what `*` matched.
+  const depth = (useParams()['*'] ?? '').split('/').filter(Boolean).length;
+  const listPath = useResolvedPath('../'.repeat(depth), { relative: 'path' }).pathname.replace(
+    /\/$/,
+    '',
+  );
   return (
     <Routes>
       <Route index element={<MarketplaceList {...state} listPath={listPath} />} />

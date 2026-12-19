@@ -49,7 +49,7 @@ export const db = {
     {
       id: 'litellm',
       name: 'LiteLLM',
-      type: 'A2A',
+      type: 'litellm',
       source: 'DASHBOARD',
       editable: true,
       baseUrl: 'http://litellm:4000',

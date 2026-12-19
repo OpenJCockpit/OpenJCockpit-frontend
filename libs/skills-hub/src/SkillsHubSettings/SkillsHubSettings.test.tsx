@@ -1,3 +1,4 @@
+import { Route, Routes } from 'react-router';
 import { act, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SkillsHubSettings } from './SkillsHubSettings';
@@ -62,6 +63,20 @@ describe('SkillsHubSettings', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load marketplaces: 500');
     expect(screen.queryByText('No marketplaces connected yet.')).not.toBeInTheDocument();
+  });
+
+  it('returns to the list when the host mounts it below a settings section', async () => {
+    vi.mocked(api.listSkillsMarketplaces).mockResolvedValue([CONNECTION]);
+    await renderAsync(
+      <Routes>
+        <Route path="/settings/marketplaces/*" element={<SkillsHubSettings />} />
+      </Routes>,
+      { route: '/settings/marketplaces' },
+    );
+    await screen.findByText('Acme Skills');
+    await openAddForm();
+    await clickAsync(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText('Acme Skills')).toBeInTheDocument();
   });
 
   it('creates a connection and shows it in the table with the key input cleared (AC-03)', async () => {

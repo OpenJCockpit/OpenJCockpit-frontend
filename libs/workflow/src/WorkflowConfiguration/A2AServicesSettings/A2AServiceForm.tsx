@@ -5,6 +5,7 @@ import type { A2AService } from '@openjcockpit/api';
 import {
   Button,
   SecretField,
+  SelectField,
   SettingsGroup,
   StatusMessage,
   TextField,
@@ -13,7 +14,13 @@ import {
   formActionsClass,
   formGridClass,
 } from '@openjcockpit/ui';
-import { EMPTY_A2A_FORM, toA2AFormState, type A2AServiceFormState } from './useA2AServices';
+import {
+  AGENT_RUNTIME,
+  EMPTY_A2A_FORM,
+  GATEWAY,
+  toA2AFormState,
+  type A2AServiceFormState,
+} from './useA2AServices';
 import WorkflowConfigurationStyles from '../WorkflowConfiguration.module.scss';
 
 interface Props {
@@ -34,6 +41,8 @@ export function A2AServiceForm({ editingService, error, saving, onSave, listPath
     editingService ? toA2AFormState(editingService) : EMPTY_A2A_FORM,
   );
 
+  const isRuntime = form.type === AGENT_RUNTIME;
+
   return (
     <SettingsGroup
       title={
@@ -47,8 +56,20 @@ export function A2AServiceForm({ editingService, error, saving, onSave, listPath
           {error}
         </StatusMessage>
       )}
-      <p className={fieldHintClass}>{t('a2aServices.formHint')}</p>
+      <p className={fieldHintClass}>
+        {isRuntime ? t('a2aServices.formHintRuntime') : t('a2aServices.formHint')}
+      </p>
       <div className={cx(formGridClass, WorkflowConfigurationStyles.servicesFormGrid)}>
+        <SelectField
+          label={t('a2aServices.fields.type')}
+          value={form.type}
+          options={[
+            { value: GATEWAY, label: t('a2aServices.type.gateway') },
+            { value: AGENT_RUNTIME, label: t('a2aServices.type.runtime') },
+          ]}
+          onChange={(v) => setForm((f) => ({ ...f, type: v as A2AServiceFormState['type'] }))}
+          disabled={editingService !== null}
+        />
         <TextField
           label={t('a2aServices.fields.id')}
           required
@@ -72,7 +93,11 @@ export function A2AServiceForm({ editingService, error, saving, onSave, listPath
           required
           value={form.baseUrl}
           onChange={(v) => setForm((f) => ({ ...f, baseUrl: v }))}
-          placeholder={t('a2aServices.fields.baseUrlPlaceholder')}
+          placeholder={
+            isRuntime
+              ? t('a2aServices.fields.baseUrlPlaceholderRuntime')
+              : t('a2aServices.fields.baseUrlPlaceholder')
+          }
           hint={t('a2aServices.fields.baseUrlHint')}
         />
         <TextField
@@ -82,21 +107,29 @@ export function A2AServiceForm({ editingService, error, saving, onSave, listPath
           placeholder={t('a2aServices.fields.publicUrlPlaceholder')}
           hint={t('a2aServices.fields.publicUrlHint')}
         />
-        <SecretField
-          label={
-            editingService ? t('a2aServices.fields.apiKeyEdit') : t('a2aServices.fields.apiKeyAdd')
-          }
-          hasValue={editingService?.hasApiKey ?? false}
-          required={!editingService}
-          value={form.apiKey}
-          onChange={(v) => setForm((f) => ({ ...f, apiKey: v }))}
-        />
+        {!isRuntime && (
+          <SecretField
+            label={
+              editingService
+                ? t('a2aServices.fields.apiKeyEdit')
+                : t('a2aServices.fields.apiKeyAdd')
+            }
+            hasValue={editingService?.hasApiKey ?? false}
+            required={!editingService}
+            value={form.apiKey}
+            onChange={(v) => setForm((f) => ({ ...f, apiKey: v }))}
+          />
+        )}
         <TextField
           label={t('a2aServices.fields.callerTokenUrl')}
           value={form.callerTokenUrl}
           onChange={(v) => setForm((f) => ({ ...f, callerTokenUrl: v }))}
           placeholder={t('a2aServices.fields.callerTokenUrlPlaceholder')}
-          hint={t('a2aServices.fields.callerTokenUrlHint')}
+          hint={
+            isRuntime
+              ? t('a2aServices.fields.callerTokenUrlHintRuntime')
+              : t('a2aServices.fields.callerTokenUrlHint')
+          }
         />
         <TextField
           label={t('a2aServices.fields.callerClientId')}

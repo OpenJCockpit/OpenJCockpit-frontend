@@ -29,6 +29,7 @@ describe('queryKeys', () => {
   it('builds workflow keys', () => {
     expect(queryKeys.workflows).toEqual(['workflows']);
     expect(queryKeys.workflowGroups).toEqual(['workflow-groups']);
+    expect(queryKeys.agentRuntimes).toEqual(['agent-runtimes']);
     expect(queryKeys.linkableAgents).toEqual(['linkable-agents']);
     expect(queryKeys.workflow('w1')).toEqual(['workflow', 'w1']);
   });

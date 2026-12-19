@@ -9,10 +9,31 @@ permissions:
   pull-requests: write
 
 jobs:
+  # The OpenJCockpit (backend) branch to build against: the branch of the same name while it exists there,
+  # so changes made in both repositories build together before either is merged, otherwise main.
+  backend-ref:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.ref.outputs.ref }}
+    steps:
+      - id: ref
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads https://github.com/OpenJCockpit/OpenJCockpit.git "refs/heads/$BRANCH" >/dev/null; then
+            ref="$BRANCH"
+          else
+            ref=main
+          fi
+          echo "Building against OpenJCockpit@$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
   # Nx workspace (apps/dashboard, libs, e2e). Pull requests run only the affected
   # projects; pushes run everything so a missed `affected` edge cannot hide
   # a regression on main. Local Nx cache only (no remote cache), persisted with actions/cache.
   workspace:
+    needs: backend-ref
     runs-on: ubuntu-latest
     env:
       NX_DAEMON: "false"
@@ -41,12 +62,12 @@ jobs:
             nx-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
       # Not covered by `affected`: a change to the backend contract does not touch libs/api. Checked against
-      # the backend's main (BACKEND_REF overrides it for a contract change that is still in a backend PR).
+      # the backend branch of the same name while it exists (a contract change still in a backend PR), otherwise main.
       - name: Fetch REST contract from the backend repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: OpenJCockpit/OpenJCockpit
-          ref: ${{ vars.BACKEND_REF || 'main' }}
+          ref: ${{ needs.backend-ref.outputs.ref }}
           path: .backend
           sparse-checkout: shared/contracts
           token: ${{ secrets.CROSS_REPO_TOKEN || github.token }}
@@ -192,7 +213,7 @@ jobs:
       - name: Build images
         run: |
           docker build -q -f apps/dashboard/Dockerfile -t dashboard:ci . &
-          for r in projects skills-hub specs evidence quality controltower; do
+          for r in projects skills-hub specs evidence quality controltower runtimes; do
             docker build -q -f deploy/remote/Dockerfile --build-arg REMOTE="remote-$r" -t "remote-$r:ci" . &
           done
           wait -n; wait -n; wait -n; wait -n; wait -n; wait -n; wait -n
@@ -200,12 +221,12 @@ jobs:
       - name: Start the stack
         run: |
           docker network create stack
-          for r in projects skills-hub specs evidence quality controltower; do
+          for r in projects skills-hub specs evidence quality controltower runtimes; do
             docker run -d --name "remote-$r" --network stack "remote-$r:ci"
           done
           docker run -d --name dashboard --network stack -p 8080:8080 \
             -e API_UPSTREAM=http://127.0.0.1:9 \
-            -e FEDERATION_MANIFEST='{"projects":"/remotes/projects/mf-manifest.json","skillsHub":"/remotes/skills-hub/mf-manifest.json","specs":"/remotes/specs/mf-manifest.json","evidence":"/remotes/evidence/mf-manifest.json","quality":"/remotes/quality/mf-manifest.json","controltower":"/remotes/controltower/mf-manifest.json"}' \
+            -e FEDERATION_MANIFEST='{"projects":"/remotes/projects/mf-manifest.json","skillsHub":"/remotes/skills-hub/mf-manifest.json","specs":"/remotes/specs/mf-manifest.json","evidence":"/remotes/evidence/mf-manifest.json","quality":"/remotes/quality/mf-manifest.json","controltower":"/remotes/controltower/mf-manifest.json","runtimes":"/remotes/runtimes/mf-manifest.json"}' \
             dashboard:ci
           for _ in $(seq 1 30); do
             curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1 && exit 0
@@ -229,7 +250,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        remote: [remote-projects, remote-skills-hub, remote-specs, remote-evidence, remote-quality, remote-controltower]
+        remote: [remote-projects, remote-skills-hub, remote-specs, remote-evidence, remote-quality, remote-controltower, remote-runtimes]
     env:
       IMAGE: openjcockpit-${{ matrix.remote }}:ci
     steps:

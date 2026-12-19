@@ -1,3 +1,4 @@
+import { Route, Routes } from 'react-router';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { render } from '../../testUtils/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -96,6 +97,7 @@ describe('A2AServicesSettings', () => {
 
     expect(workflowApi.createA2AService).toHaveBeenCalledWith({
       id: 'beta',
+      type: 'litellm',
       name: 'Beta',
       baseUrl: 'https://beta.example',
       publicUrl: undefined,
@@ -119,6 +121,47 @@ describe('A2AServicesSettings', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('API key is required.');
     expect(workflowApi.createA2AService).not.toHaveBeenCalled();
+  });
+
+  it('adds an agent runtime without an API key', async () => {
+    vi.mocked(workflowApi.createA2AService).mockResolvedValue(
+      service({
+        ...acme,
+        id: 'main',
+        name: 'Main runtime',
+        type: 'agent-runtime',
+        hasApiKey: false,
+        callerClientId: 'openjcockpit-a2a',
+      }),
+    );
+    await renderSettings();
+    fireEvent.click(screen.getByRole('button', { name: '+ Add A2A service' }));
+    fireEvent.change(input(/^API key/), { target: { value: 'typed-by-mistake' } });
+    fireEvent.click(screen.getByLabelText(/^Type/));
+    fireEvent.click(screen.getByRole('option', { name: 'Agent runtime' }));
+    expect(screen.getByText(/An OpenJCockpit agent runtime/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^API key/)).not.toBeInTheDocument();
+    fireEvent.change(input(/^Id/), { target: { value: 'main' } });
+    fireEvent.change(input(/^Name/), { target: { value: 'Main runtime' } });
+    fireEvent.change(input(/^Base URL/), { target: { value: 'http://runtime:8082' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Add A2A service' }));
+    });
+
+    expect(workflowApi.createA2AService).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'main', type: 'agent-runtime', apiKey: undefined }),
+    );
+    const row = within(screen.getByText('Main runtime').closest('tr')!);
+    expect(row.getByText(/main · Agent runtime · added here/)).toBeInTheDocument();
+    expect(row.queryByText(/API key/)).not.toBeInTheDocument();
+  });
+
+  it('cannot change the type of an existing service', async () => {
+    vi.mocked(workflowApi.listA2AServices).mockResolvedValue([{ ...acme, type: 'agent-runtime' }]);
+    await renderSettings();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText(/^Type/)).toBeDisabled();
+    expect(screen.queryByLabelText(/^API key/)).not.toBeInTheDocument();
   });
 
   it('edits a service without resending secrets and keeps its id fixed', async () => {
@@ -223,6 +266,7 @@ describe('A2AServicesSettings', () => {
 
     expect(workflowApi.createA2AService).toHaveBeenCalledWith({
       id: 'beta',
+      type: 'litellm',
       name: 'Beta',
       baseUrl: 'https://beta.example',
       publicUrl: 'https://pub.example',
@@ -329,6 +373,25 @@ describe('A2AServicesSettings', () => {
     await renderSettings();
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(input(/^Base URL/).value).toBe('');
+  });
+
+  it('returns to the list when the host mounts it below a settings section', async () => {
+    await act(async () => {
+      render(
+        withQueryClient(
+          <Routes>
+            <Route path="/settings/a2a/*" element={<A2AServicesSettings />} />
+          </Routes>,
+          { route: '/settings/a2a' },
+        ),
+      );
+    });
+    for (const open of ['+ Add A2A service', 'Edit']) {
+      fireEvent.click(await screen.findByRole('button', { name: open }));
+      expect(input(/^Id/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(screen.getByRole('table')).toBeInTheDocument();
+    }
   });
 
   describe('opened on an edit link', () => {
