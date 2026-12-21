@@ -1,6 +1,6 @@
 # One image per remote. Build context is the repository root:
 #   docker build -f deploy/remote/Dockerfile --build-arg REMOTE=remote-skills-hub -t openjcockpit-remote-skills-hub .
-FROM node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8 AS manifests
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS manifests
 WORKDIR /src
 COPY apps apps
 COPY libs libs
@@ -8,7 +8,7 @@ COPY e2e e2e
 RUN mkdir /manifests \
  && find apps libs e2e -name package.json -not -path '*/node_modules/*' | tar -cf - -T - | tar -xf - -C /manifests
 
-FROM node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8 AS build
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 ARG REMOTE
 RUN test -n "$REMOTE" || { echo "pass --build-arg REMOTE=<apps/ folder name>" >&2; exit 1; }
 WORKDIR /app
