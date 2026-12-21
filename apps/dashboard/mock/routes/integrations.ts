@@ -5,7 +5,7 @@ import { del, get, post, put, str, without } from './router';
 const a2aService = (body: Rec, id: string): Rec => ({
   id,
   name: body.name,
-  type: 'A2A',
+  type: body.type ?? db.a2aServices.find((s) => s.id === id)?.type ?? 'litellm',
   source: 'DASHBOARD',
   editable: true,
   baseUrl: body.baseUrl,

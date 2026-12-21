@@ -9,8 +9,13 @@ import {
 } from '@openjcockpit/api';
 import type { A2AService, A2AServiceRequest } from '@openjcockpit/api';
 
+/** An agent runtime is called directly and has no API key; every other service is a gateway. */
+export const AGENT_RUNTIME = 'agent-runtime';
+export const GATEWAY = 'litellm';
+
 export interface A2AServiceFormState {
   id: string;
+  type: NonNullable<A2AServiceRequest['type']>;
   name: string;
   baseUrl: string;
   publicUrl: string;
@@ -22,6 +27,7 @@ export interface A2AServiceFormState {
 
 export const EMPTY_A2A_FORM: A2AServiceFormState = {
   id: '',
+  type: GATEWAY,
   name: '',
   baseUrl: '',
   publicUrl: '',
@@ -37,6 +43,7 @@ const NO_SERVICES: A2AService[] = [];
 export function toA2AFormState(service: A2AService): A2AServiceFormState {
   return {
     id: service.id,
+    type: service.type === AGENT_RUNTIME ? AGENT_RUNTIME : GATEWAY,
     name: service.name,
     baseUrl: service.baseUrl ?? '',
     publicUrl: service.publicUrl ?? '',
@@ -96,7 +103,8 @@ export function useA2AServices() {
     if (editingId === null && !form.id.trim()) return fail(t('a2aServices.error.idRequired'));
     if (!form.name.trim()) return fail(t('a2aServices.error.nameRequired'));
     if (!form.baseUrl.trim()) return fail(t('a2aServices.error.baseUrlRequired'));
-    if (editingId === null && !form.apiKey.trim()) {
+    const hasApiKey = form.type !== AGENT_RUNTIME;
+    if (editingId === null && hasApiKey && !form.apiKey.trim()) {
       return fail(t('a2aServices.error.apiKeyRequired'));
     }
     setSaving(true);
@@ -105,14 +113,18 @@ export function useA2AServices() {
       name: form.name.trim(),
       baseUrl: form.baseUrl.trim(),
       publicUrl: form.publicUrl.trim() || undefined,
-      apiKey: form.apiKey || undefined,
+      apiKey: (hasApiKey && form.apiKey) || undefined,
       callerTokenUrl: form.callerTokenUrl.trim() || undefined,
       callerClientId: form.callerClientId.trim() || undefined,
       callerClientSecret: form.callerClientSecret || undefined,
     };
     try {
       if (editingId === null) {
-        const created = await createMutation.mutateAsync({ id: form.id.trim(), ...request });
+        const created = await createMutation.mutateAsync({
+          id: form.id.trim(),
+          type: form.type,
+          ...request,
+        });
         setServices((prev) => [...prev, created]);
         setSavedMessage(t('a2aServices.added', { name: created.name }));
       } else {

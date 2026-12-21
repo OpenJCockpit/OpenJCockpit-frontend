@@ -68,7 +68,7 @@
     },
     "a2aServices": {
       "title": "Servicios A2A",
-      "intro": "Gateways que alojan los agentes A2A que pueden usar los workflows. Sus agentes aparecen en Diseño de workflows → Agentes. Los servicios de la configuración del servicio de agentes son de solo lectura. Esta configuración es global: se aplica a todos los proyectos.",
+      "intro": "Gateways y runtimes de agentes que alojan los agentes A2A que pueden usar los workflows. Sus agentes aparecen en Diseño de workflows → Agentes. Los servicios de la configuración del servicio de agentes son de solo lectura. Esta configuración es global: se aplica a todos los proyectos.",
       "loading": "Cargando servicios A2A…",
       "columns": {
         "service": "Servicio",
@@ -90,7 +90,13 @@
       "formTitleEdit": "Editar {{name}}",
       "formTitleAdd": "Añadir servicio A2A",
       "formHint": "Un gateway A2A compatible con LiteLLM (registro de agentes en /v1/agents, agentes en /a2a/<nombre>).",
+      "formHintRuntime": "Un runtime de agentes de OpenJCockpit. Los agentes publicados allí por A2A para el tenant de los workflows se pueden usar de inmediato.",
+      "type": {
+        "gateway": "Gateway LiteLLM",
+        "runtime": "Runtime de agentes"
+      },
       "fields": {
+        "type": "Tipo",
         "id": "Id",
         "idPlaceholder": "acme-gateway",
         "idHintEdit": "Los workflows hacen referencia a los agentes como a2a:<id>:<agente>, por lo que el id no puede cambiar.",
@@ -99,6 +105,7 @@
         "namePlaceholder": "Gateway de Acme",
         "baseUrl": "URL base",
         "baseUrlPlaceholder": "http://litellm:4000",
+        "baseUrlPlaceholderRuntime": "http://embabel-agent-runtime:8082",
         "baseUrlHint": "La dirección que usa el servicio de agentes.",
         "publicUrl": "URL pública",
         "publicUrlPlaceholder": "https://a2a.example.com",
@@ -108,6 +115,7 @@
         "callerTokenUrl": "URL del token del llamante",
         "callerTokenUrlPlaceholder": "https://idp.example.com/realms/x/protocol/openid-connect/token",
         "callerTokenUrlHint": "Identidad OAuth2 opcional (client credentials) que el gateway reenvía a sus agentes. Deja la URL y el id de cliente vacíos si no la necesitas.",
+        "callerTokenUrlHintRuntime": "El cliente OAuth2 con el que inicia sesión el servicio de agentes; su token necesita el claim del tenant. Deja la URL y el id de cliente vacíos solo si el runtime funciona sin proveedor de identidad.",
         "callerClientId": "Id de cliente del llamante",
         "callerClientIdPlaceholder": "openjcockpit-a2a",
         "callerClientSecret": "Secreto de cliente del llamante"

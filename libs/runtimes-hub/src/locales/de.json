@@ -1,0 +1,41 @@
+{
+  "runtimes": {
+    "eyebrow": "OpenJCockpit",
+    "title": "Runtime-Verwaltung",
+    "back": "Zurück",
+    "loading": "Wird geladen…",
+    "retry": "Erneut versuchen",
+    "status": {
+      "up": "Aktiv",
+      "down": "Nicht erreichbar"
+    },
+    "list": {
+      "title": "Agent-Runtimes",
+      "hint": "Runtimes erscheinen hier, sobald sie sich bei der Plattform registriert haben. Ihr Status wird alle paar Sekunden geprüft.",
+      "details": "{{id}} · zuletzt gesehen {{time}}",
+      "open": "Verwalten",
+      "manage": "{{name}} verwalten",
+      "loadFailed": "Die Runtimes konnten nicht geladen werden.",
+      "unavailable": "Die Runtimes konnten nicht geladen werden: Die Plattform ist nicht erreichbar.",
+      "empty": "Noch keine Runtimes",
+      "emptyHint": "Starten Sie eine Agent-Runtime, die die Adresse dieser Plattform kennt. Sie registriert sich selbst."
+    },
+    "frontend": {
+      "loadFailed": "Die Verwaltungsseiten dieser Runtime konnten nicht geladen werden",
+      "hint": "Die Runtime läuft möglicherweise nicht oder ist zu alt dafür.",
+      "allRuntimes": "Alle Runtimes"
+    },
+    "dismiss": "Schließen",
+    "delete": {
+      "action": "Löschen",
+      "named": "{{name}} löschen",
+      "title": "Diese Runtime löschen?",
+      "message": "{{name}} wird aus dieser Liste entfernt. Die Dateien der Runtime bleiben unverändert. Wird die Runtime wieder gestartet, registriert sie sich selbst und erscheint erneut.",
+      "cancel": "Abbrechen",
+      "busy": "Wird gelöscht…",
+      "done": "{{name}} gelöscht.",
+      "isUp": "{{name}} ist wieder aktiv und wurde deshalb nicht gelöscht. Stoppen Sie die Runtime zuerst.",
+      "failed": "{{name}} konnte nicht gelöscht werden."
+    }
+  }
+}

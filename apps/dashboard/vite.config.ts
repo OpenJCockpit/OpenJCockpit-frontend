@@ -65,6 +65,16 @@ export default mergeConfig(base, {
   server: {
     port: 4000,
     proxy: {
+      // With the mocked API there is no platform to relay to an agent runtime, so go to one directly.
+      ...(mock && {
+        '^/api/agent-runtimes/[^/]+/(ui|management)/': {
+          target: process.env.AGENT_RUNTIME_URL ?? 'http://localhost:8082',
+          rewrite: (path: string) =>
+            path
+              .replace(/^\/api\/agent-runtimes\/[^/]+\/ui\//, '/management-ui/')
+              .replace(/^\/api\/agent-runtimes\/[^/]+\/management\//, '/api/management/'),
+        },
+      }),
       '/api': 'http://localhost:9080',
     },
   },

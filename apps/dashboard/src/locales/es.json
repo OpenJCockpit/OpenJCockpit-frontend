@@ -69,6 +69,7 @@
         "evidence": "Evidencia de ejecución",
         "quality": "Estado de calidad",
         "controltower": "Control Tower",
+        "runtimes": "Gestión de runtimes",
         "projects": "Proyectos"
       },
       "groups": {

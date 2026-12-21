@@ -16,6 +16,10 @@ unavailable" notice. No host code changes to add an app.
 
 A remote may export `apps` (an `AppDefinition[]`) instead of `app`; the host accepts either and every entry must pass `isAppDefinition`. `remote-specs` does this: `src/app-entry.ts` re-exports `specsApps as apps`, and `src/specsApps.ts` defines workflow, spec-files and spec-queue, each with its own `route`, `order` and `loadRoutes`. Use it when several apps share one bundle; otherwise use one remote per app.
 
+### An app found at run time
+
+An agent runtime serves its own management frontend, so the host cannot list it in its manifest. `libs/runtimes-hub` (`apps/remote-runtimes`, Runtime Management) lists the runtimes that registered with the platform and mounts the chosen one under `/runtime-management/<id>` with `useRemoteAppLoader()`. The platform relays that frontend under `/api/agent-runtimes/<id>/ui/`, so it has the dashboard's origin: its code is as trusted as the dashboard itself. The frontend lives in the [OpenJCockpit-Agent-Runtime](https://github.com/OpenJCockpit/OpenJCockpit-Agent-Runtime) repository (`frontend/`) and builds against this repository's `ui`, `api`, `i18n` and `hub-contract` libraries and `module-federation.shared.ts`. A runtime may be older than the dashboard, so keep changes to those additive.
+
 ## Shell contexts
 
 The host provides these; a remote reads them through hooks from `@openjcockpit/hub-contract` and never takes them as props (the host only mounts the remote's routes):
@@ -25,6 +29,7 @@ The host provides these; a remote reads them through hooks from `@openjcockpit/h
 | `useHubSession()`                          | User, permissions (realm roles).                                                                                                        |
 | `useHubProject()` / `useSelectedProject()` | Projects, the selected one, `select(id)`. Wrap pages that need one in `<RequireProject>`, which sends the user to `/projects` and back. |
 | `useHubHeader()`                           | The host's header element to render in the remote's layout; undefined in a standalone harness. Link back with `DASHBOARD_PATH`.         |
+| `useRemoteAppLoader()`                     | Loads an app that is not in the manifest, by its manifest URL, with the same origin check, validation and timeout. See below. |
 | `useHubTheme()`                            | `preference`, `resolved`, `setPreference`; the host sets `data-theme` on `<html>`. Style with tokens, not hard-coded colours.           |
 | `useAppRegistry()` / `useBadgeFor(id)`     | Host side: the loaded apps and their badge counts.                                                                                      |
 
@@ -73,7 +78,7 @@ Host env, rendered by nginx at container start (all `no-store`):
 
 Keep the last two in step. Entries on the host's own origin (`/remotes/<name>/...`) need neither. The host's nginx proxies `/remotes/<name>/` to `http://<REMOTE_HOST_PREFIX><name>:<REMOTE_PORT>` (defaults `remote-` and `8080`), and the remote image is built with base `/remotes/<name>/` (`remote-specs` serves `/remotes/specs/`). The remote serves `mf-manifest.json` and `remoteEntry.js` as `no-store`, `/assets/` as immutable, and answers a missing file with a plain 404 (no HTML fallback).
 
-`docker-compose.yml` runs the host on port 4000 and the five remotes internally, reached through the host at `/remotes/<name>/`.
+`docker-compose.yml` runs the host on port 4000 and the remotes internally, reached through the host at `/remotes/<name>/`.
 
 An app whose backend is a separate service that also serves `/api` needs its own same-origin prefix in `nginx.conf.template` and the Vite dev proxy, with requests through `apiRequest` so the host token and 401 handling still apply. ControlTower no longer needs one: its API is part of `ai-control-service` under `/api`. Mock mode serves it from `apps/dashboard/mock/controltowerRoutes/`.
 

@@ -18,8 +18,10 @@ import { appResources, loadAppLocale } from './i18nResources';
 import { createQueryClient } from './queryClient';
 import { RemoteAppsProvider } from './federation/RemoteApps';
 import { fetchAllowedOrigins, fetchManifest, registerManifestRemotes } from './federation/manifest';
+import { RemoteAppLoaderContext } from '@openjcockpit/hub-contract';
 import { HubThemeProvider } from './federation/HubThemeProvider';
 import { loadRemoteApps, type RemoteApps } from './federation/loadRemoteApps';
+import { loadRemoteAppFrom } from './federation/loadRemoteAppFrom';
 
 const queryClient = createQueryClient();
 const i18n = createI18n({ locale: detectLocale(), resources: appResources });
@@ -62,7 +64,9 @@ void Promise.all([loadKeycloakConfig(), localeReady, loadRemotes()]).then(([, , 
             <QueryClientProvider client={queryClient}>
               <BrowserRouter>
                 <RemoteAppsProvider remotes={remotes}>
-                  <App />
+                  <RemoteAppLoaderContext.Provider value={loadRemoteAppFrom}>
+                    <App />
+                  </RemoteAppLoaderContext.Provider>
                 </RemoteAppsProvider>
               </BrowserRouter>
             </QueryClientProvider>

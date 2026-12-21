@@ -13,12 +13,12 @@
   margin-bottom: 16px;
 
   & table {
-    min-width: 760px;
+    min-width: 680px;
   }
 }
 
 .services-url {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .services-form-grid {

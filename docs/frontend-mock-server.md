@@ -10,13 +10,15 @@ From ``:
 npm run start:hub:mock
 ```
 
-This starts the same dev servers as `start:hub` (dashboard on 4000, remotes on 4403 to 4407) with `MOCK_API=1`. To run the dashboard alone:
+This starts the same dev servers as `start:hub` (dashboard on 4000, remotes on 4403 to 4409) with `MOCK_API=1`. To run the dashboard alone:
 
 ```
 npm run dev:mock -w @openjcockpit/dashboard
 ```
 
 You are signed in as `dev` with the `openjcockpit-admin` role. ControlTower's `/api/discovery-*` and `/api/projects/{id}/discovery/*` endpoints are mocked too (`mock/controltowerRoutes/`); every project gets demo interviews and specs on first use. Open http://localhost:4000, pick a project on the projects page and work as usual.
+
+Runtime Management lists two fixed runtimes. Opening `main` needs a real agent runtime: start one with profiles `dev,mock` in the OpenJCockpit-Agent-Runtime checkout. The dev server sends its pages and API calls straight to it (`AGENT_RUNTIME_URL`, default `http://localhost:8082`).
 
 ## How it works
 
