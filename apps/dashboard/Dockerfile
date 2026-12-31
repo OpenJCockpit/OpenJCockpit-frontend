@@ -1,5 +1,5 @@
 # Build context is the repository root (see docker-compose.yml): the dashboard is an Nx workspace project.
-FROM node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8 AS manifests
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS manifests
 # Collect every workspace package.json so a new lib needs no Dockerfile edit. This stage reruns on any
 # source change, but its output layer is content-addressed, so the npm ci layer below stays cached
 # until a manifest actually changes.
@@ -10,7 +10,7 @@ COPY e2e e2e
 RUN mkdir /manifests \
  && find apps libs e2e -name package.json -not -path '*/node_modules/*' | tar -cf - -T - | tar -xf - -C /manifests
 
-FROM node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8 AS build
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /app
 COPY package.json package-lock.json nx.json tsconfig.base.json vite.config.base.ts module-federation.shared.ts ./
 COPY --from=manifests /manifests ./
