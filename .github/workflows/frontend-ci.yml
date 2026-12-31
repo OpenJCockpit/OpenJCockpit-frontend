@@ -40,11 +40,11 @@ jobs:
       # The REST contract is owned by the backend repository; orval reads it from this checkout.
       OPENAPI_CONTRACT: ${{ github.workspace }}/.backend/shared/contracts/openapi.yaml
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -64,7 +64,7 @@ jobs:
       # Not covered by `affected`: a change to the backend contract does not touch libs/api. Checked against
       # the backend branch of the same name while it exists (a contract change still in a backend PR), otherwise main.
       - name: Fetch REST contract from the backend repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: OpenJCockpit/OpenJCockpit
           ref: ${{ needs.backend-ref.outputs.ref }}
@@ -117,7 +117,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/coverage-summary.md" --edit-last --create-if-none
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: frontend-coverage
@@ -127,7 +127,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: workspace-nx-logs
@@ -142,7 +142,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Trivy scan (dependencies, Dockerfiles, images)
         run: scripts/trivy-scan.sh all
@@ -155,7 +155,7 @@ jobs:
     env:
       IMAGE: openjcockpit-dashboard:ci
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image
         run: docker build -f apps/dashboard/Dockerfile --build-arg BUILD_SHA="$GITHUB_SHA" -t "$IMAGE" .
@@ -208,7 +208,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build images
         run: |
@@ -254,7 +254,7 @@ jobs:
     env:
       IMAGE: openjcockpit-${{ matrix.remote }}:ci
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image
         run: docker build -f deploy/remote/Dockerfile --build-arg REMOTE=${{ matrix.remote }} --build-arg BUILD_SHA="$GITHUB_SHA" -t "$IMAGE" .
